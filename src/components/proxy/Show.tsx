@@ -31,11 +31,12 @@ export function Ticks({ small = false }: { small?: boolean }) {
 }
 
 /**
- * A part of a screen at reading size. The frame is never wider than the part's own pixels × `max`,
- * so the interface is not blown up on large displays. On a phone a part too wide for the screen keeps
- * `min` × its pixels and is moved sideways with the finger: plain native scrolling, nothing driven by script.
+ * A part of a screen, as wide as the place it is given, up to its own pixels × `max` (it is live markup: it stays
+ * sharp at any size). `fit` is the share of its cell a smaller part takes so that it is shown at the same scale as
+ * the larger parts of the same screen around it. On a phone a part too wide for the screen keeps `min` × its pixels
+ * and is moved sideways with the finger: plain native scrolling, nothing driven by script.
  */
-export function Region({ id, rect, label, k, min = 0.86, max = 1.12, className = '', eager = false, children }: { id: ScreenId; rect: Rect; label: string; k?: string; min?: number; max?: number; className?: string; eager?: boolean; children?: ReactNode }) {
+export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, className = '', eager = false, children }: { id: ScreenId; rect: Rect; label: string; k?: string; min?: number; max?: number; fit?: string; className?: string; eager?: boolean; children?: ReactNode }) {
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
@@ -51,7 +52,7 @@ export function Region({ id, rect, label, k, min = 0.86, max = 1.12, className =
   }, []);
   return (
     <figure data-k={k} className={className}>
-      <div ref={wrap} className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maxWidth: w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
+      <div ref={wrap} className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maxWidth: fit ? `min(${fit}, ${w * max}px)` : w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
         <div style={{ width: `max(100%, ${w * min}px)` }}>
           <Proto id={id} region={rect} label={label} eager={eager} className="w-full bg-white" />
         </div>

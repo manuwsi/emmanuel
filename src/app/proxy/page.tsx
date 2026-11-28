@@ -27,7 +27,9 @@ type T = <V,>(fr: V, en: V) => V;
 const WARN = '#c9461f';
 const GRID = 'grid grid-cols-1 gap-x-3 md:grid-cols-12';
 /** The folio's own display voice: General Sans, medium, tight. Proxy's serif stays inside its screens. */
-const H = 'text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[30px] md:leading-[1.12]';
+const H = 'text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(30px,1.56vw,40px)] md:leading-[1.12]';
+/** How far a live part of the interface may grow past its own pixels on a wide window: it keeps the share of the window it has at 1440. */
+const BIG = 1.75;
 
 
 /** Parts of the screens, in the screens' own pixels: the same rectangle frames a part on the whole screen and enlarges it. */
@@ -253,10 +255,8 @@ function Beat({
       </div>
     </>
   );
-  // on a very wide window the close-ups keep their real size, so the plan takes the column they leave: it is seen larger,
-  // and no band of white is left between the two
-  const track = plan === 'right' ? 'lg:col-span-8 lg:col-start-1 min-[1800px]:col-span-7' : plan === 'left3' ? 'lg:col-span-9 lg:col-start-4' : 'lg:col-span-8 lg:col-start-5 min-[1800px]:col-span-7 min-[1800px]:col-start-6';
-  const pinned = plan === 'right' ? 'lg:col-span-4 lg:col-start-9 min-[1800px]:col-span-5 min-[1800px]:col-start-8' : plan === 'left3' ? 'lg:col-span-3 lg:col-start-1' : 'lg:col-span-4 lg:col-start-1 min-[1800px]:col-span-5';
+  const track = plan === 'right' ? 'lg:col-span-8 lg:col-start-1' : plan === 'left3' ? 'lg:col-span-9 lg:col-start-4' : 'lg:col-span-8 lg:col-start-5';
+  const pinned = plan === 'right' ? 'lg:col-span-4 lg:col-start-9' : plan === 'left3' ? 'lg:col-span-3 lg:col-start-1' : 'lg:col-span-4 lg:col-start-1';
   return (
     <article ref={ref} id={m.id} data-chapter={`${m.day} · ${m.time}`} className={`scroll-mt-28 ${last ? '' : 'pb-20 md:pb-[18vh]'}`}>
       <BeatHead m={m} label={state} />
@@ -427,8 +427,8 @@ function Case() {
             }}
             note={t('Un écran choisi, et tout suit : la présence et sa phrase.', 'Pick a screen and everything follows: the presence and its sentence.')}
             close={t(
-              'La même chose, à sa taille : la présence, et la phrase qui dit ce qu’il fait. Jamais l’une sans l’autre.',
-              'The same thing at its real size: the presence, and the sentence that says what it is doing. Never one without the other.'
+              'La même chose, de plus près : la présence, et la phrase qui dit ce qu’il fait. Jamais l’une sans l’autre.',
+              'The same thing, closer: the presence, and the sentence that says what it is doing. Never one without the other.'
             )}
           >
           <Note label={t('01 → Le produit', '01 → The product')} lede={t('Une interface calme, presque administrative : elle manipule de l’argent et des messages.', 'A calm, almost administrative interface: it handles money and messages.')} />
@@ -443,7 +443,7 @@ function Case() {
           <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
             <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
             <div className="text-black/70 md:col-span-5 md:pr-6">
-              <p>
+              <p className="max-w-[600px]">
                 {t('Le case suit Léa, designer indépendante, pendant trois semaines avec son agent. 10 écrans et un prototype codé. Les écrans de cette page ne sont pas des captures : c’est l’interface elle-même. ', 'The case follows Léa, a freelance designer, through three weeks with her agent. 10 screens and a coded prototype. The screens on this page are not captures: they are the interface itself. ')}
                 <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
                   {t('Ouvrir le prototype', 'Open the prototype')}
@@ -494,7 +494,7 @@ function Case() {
           <section className="pt-16 md:pt-[14vh]">
             {/* the levels, in the product: the part that matters at reading size on the left, its note on the right */}
             <div className={`hidden md:grid ${G12}`}>
-              <Region id="autonomie" rect={R.levels} min={0.8} max={0.9} label={t('Proxy, les niveaux d’autonomie par domaine', 'Proxy, autonomy levels per domain')} className="col-span-8" />
+              <Region id="autonomie" rect={R.levels} min={0.8} max={1.5} label={t('Proxy, les niveaux d’autonomie par domaine', 'Proxy, autonomy levels per domain')} className="col-span-8" />
               <div className={`${FT} col-span-3 col-start-10 text-black/60`}>
                 <p>
                   <span className="tabular-nums text-[#0a0a0a]">03</span> · <span className="text-[#0a0a0a]">{t('Les niveaux d’autonomie', 'Autonomy levels')}</span>
@@ -551,10 +551,10 @@ function Case() {
             >
               {/* from afar, the whole screen, which stays in place; from close, its two halves, which pass one after the other */}
               <div className={`${G8} gap-y-[9vh]`}>
-                <Region id="premier-jour" rect={R.day1Table} k="A" max={1} label={t('Détail : voir et faire, compte par compte', 'Detail: see and do, account by account')} className="col-span-8">
+                <Region id="premier-jour" rect={R.day1Table} k="A" max={BIG} label={t('Détail : voir et faire, compte par compte', 'Detail: see and do, account by account')} className="col-span-8">
                   {t('Deux colonnes, deux autorisations. Tout démarre en « Proposer », et l’agenda perso reste fermé.', 'Two columns, two permissions. Everything starts at “Propose”, and the personal calendar stays closed.')}
                 </Region>
-                <Region id="premier-jour" rect={R.day1Rules} k="B" max={1} label={t('Détail : ce qui ne changera jamais', 'Detail: what will never change')} className="col-span-4 col-start-5">
+                <Region id="premier-jour" rect={R.day1Rules} k="B" max={BIG} fit="83.4%" label={t('Détail : ce qui ne changera jamais', 'Detail: what will never change')} className="col-span-4 col-start-5">
                   {t('Ce qui ne changera jamais, quel que soit le niveau choisi.', 'What will never change, whatever level is chosen.')}
                 </Region>
               </div>
@@ -588,7 +588,7 @@ function Case() {
               title={t('Trois semaines plus tard, Proxy travaille depuis 8 h 30.', 'Three weeks later, Proxy has been at work since 8:30.')}
               lede={t('L’accueil répond à deux questions : que se passe-t-il, et est-ce que quelqu’un m’attend ?', 'The home screen answers two questions: what’s happening, and is anything waiting for me?')}
             >
-              <Region id="aujourdhui" rect={R.homeAsk} k="B" max={1} label={t('Détail : ce qui attend Léa', 'Detail: what is waiting for Léa')}>
+              <Region id="aujourdhui" rect={R.homeAsk} k="B" max={BIG} label={t('Détail : ce qui attend Léa', 'Detail: what is waiting for Léa')}>
                 {t('Est-ce que quelqu’un m’attend : deux demandes, avec la raison de chacune.', 'Is anything waiting for me: two requests, each with its reason.')}
               </Region>
             </Beat>
@@ -603,7 +603,7 @@ function Case() {
                 </Region>
               }
               wide={
-                <Region id="aujourdhui" rect={R.homeAlone} max={1} label={t('Détail : ce que Proxy peut faire seul', 'Detail: what Proxy can do alone')} className="lg:ml-auto lg:max-w-[380px]">
+                <Region id="aujourdhui" rect={R.homeAlone} max={BIG} label={t('Détail : ce que Proxy peut faire seul', 'Detail: what Proxy can do alone')} className="lg:ml-auto lg:max-w-[77.6%]">
                   {t('Pourquoi il a pu le faire : sur le même écran, le niveau de chaque domaine. Les fichiers sont au quatrième.', 'Why it could: on the same screen, the level of each domain. Files are at the fourth.')}
                 </Region>
               }
@@ -613,7 +613,7 @@ function Case() {
               more={<p>{t('« Agir, puis prévenir » garde une notification et un délai pour annuler. Cette marche intermédiaire permet de lâcher prise progressivement.', '“Act, then tell” keeps a notification and a window to undo. That middle step lets you let go gradually.')}</p>}
             >
               <div className={G8}>
-                <Region id="aujourdhui" rect={R.homeDone} max={1} label={t('Détail : ce que Proxy a fait ce matin', 'Detail: what Proxy did this morning')} className="col-span-8">
+                <Region id="aujourdhui" rect={R.homeDone} max={BIG} label={t('Détail : ce que Proxy a fait ce matin', 'Detail: what Proxy did this morning')} className="col-span-8">
                   <span className="tabular-nums text-[#0a0a0a]">02</span> · <span className="text-[#0a0a0a]">{t('Aujourd’hui', 'Today')}</span>. {t('À 09:42, la ligne dit ce qui a été fait, dans quel domaine, et jusqu’à quand on peut l’annuler.', 'At 09:42, the line says what was done, in which domain, and until when it can be undone.')}
                 </Region>
               </div>
@@ -649,10 +649,10 @@ function Case() {
               {/* the question at its size, because it answers the sentence above; then the message that would leave.
                   The whole screen stays on the left: it shows where each one sits */}
               <div className={`${G8} gap-y-[9vh]`}>
-                <Region id="question" rect={R.askWho} k="A" max={1} label={t('Détail : les deux Nadia', 'Detail: the two Nadias')} className="col-span-8">
+                <Region id="question" rect={R.askWho} k="A" max={BIG} label={t('Détail : les deux Nadia', 'Detail: the two Nadias')} className="col-span-8">
                   {t('Son hypothèse est mise en avant, avec ce qui la fonde, et la raison pour laquelle il demande au lieu de choisir.', 'Its best guess is highlighted, with what it rests on, and the reason why it asks instead of choosing.')}
                 </Region>
-                <Region id="question" rect={R.askMessage} k="B" max={1} label={t('Détail : le message préparé', 'Detail: the prepared message')} className="col-span-4 col-start-5">
+                <Region id="question" rect={R.askMessage} k="B" max={BIG} fit="95.6%" label={t('Détail : le message préparé', 'Detail: the prepared message')} className="col-span-4 col-start-5">
                   {t('Le message préparé reste visible à côté, pour juger sur pièce.', 'The prepared message stays visible alongside, so Léa judges on the evidence.')}
                 </Region>
               </div>
@@ -792,7 +792,7 @@ function Case() {
                 <Sentence
                   strip={
                     <div className="md:col-span-8 md:col-start-3">
-                      <Region id="arret" rect={R.pauseMail} max={1} label={t('Détail : le courriel et la consigne cachée', 'Detail: the email and the hidden instruction')} />
+                      <Region id="arret" rect={R.pauseMail} max={BIG} label={t('Détail : le courriel et la consigne cachée', 'Detail: the email and the hidden instruction')} />
                     </div>
                   }
                 >
@@ -816,7 +816,7 @@ function Case() {
                   ]}
                   className="col-span-3 col-start-10 row-start-2"
                 />
-                <Region id="arret" rect={R.pauseChecks} k="B" max={1} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')} className="col-span-8 row-start-2">
+                <Region id="arret" rect={R.pauseChecks} k="B" max={BIG} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')} className="col-span-8 row-start-2">
                   {t('Chaque vérification est montrée, y compris celle qui est conforme. Une fausse alerte se lève en un clic.', 'Every check is shown, including the one that passed. A false alert is cleared in one click.')}
                 </Region>
               </div>
@@ -852,13 +852,13 @@ function Case() {
               {/* three parts of one screen, hung together so they are read in one look: what happened, how to fix it, how to prevent it.
                   Each is framed on what is written, at its real size */}
               <div className={`${G9} gap-y-[7vh]`}>
-                <Region id="erreur" rect={R.errFacts} k="A" max={1} label={t('Détail : ce qui s’est passé', 'Detail: what happened')} className="col-span-5 col-start-1 row-start-1">
+                <Region id="erreur" rect={R.errFacts} k="A" max={BIG} label={t('Détail : ce qui s’est passé', 'Detail: what happened')} className="col-span-5 col-start-1 row-start-1">
                   {t('Les faits, heure par heure, y compris ce que Proxy ne pouvait pas voir.', 'The facts, hour by hour, including what Proxy could not see.')}
                 </Region>
-                <Region id="erreur" rect={R.errFix} k="B" max={1} label={t('Détail : réparer', 'Detail: the fix')} className="col-span-4 col-start-6 row-span-2 row-start-1 self-center">
+                <Region id="erreur" rect={R.errFix} k="B" max={BIG} fit="87.5%" label={t('Détail : réparer', 'Detail: the fix')} className="col-span-4 col-start-6 row-span-2 row-start-1 self-center">
                   {t('La réparation est prête, mais c’est Léa qui l’envoie. Le message reste le sien.', 'The fix is ready, but Léa is the one who sends it. The message stays hers.')}
                 </Region>
-                <Region id="erreur" rect={R.errNext} k="C" max={1} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')} className="col-span-5 col-start-1 row-start-2">
+                <Region id="erreur" rect={R.errNext} k="C" max={BIG} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')} className="col-span-5 col-start-1 row-start-2">
                   {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
                 </Region>
               </div>
@@ -912,12 +912,12 @@ function Case() {
               {/* the week itself, close; then the one thing Proxy suggests. The whole review stays on the right */}
               <div className={`${G8} gap-y-[9vh]`}>
                 <div className="col-span-4 col-start-5 row-start-2">
-                  <Region id="bilan" rect={R.weekOffer} k="B" min={0.8} max={1} label={t('Détail : ce que Proxy propose', 'Detail: what Proxy suggests')}>
+                  <Region id="bilan" rect={R.weekOffer} k="B" min={0.8} max={BIG} fit="83.4%" label={t('Détail : ce que Proxy propose', 'Detail: what Proxy suggests')}>
                     {t('Une seule proposition, appuyée sur douze réservations validées sans modification.', 'A single suggestion, backed by twelve bookings approved unchanged.')}
                   </Region>
                   <Notes className="mt-6" items={[{ k: 'C', text: t('Chaque chose retenue dit d’où elle vient, et s’oublie d’un geste.', 'Each thing it has learned says where it comes from, and is forgotten in one gesture.') }]} />
                 </div>
-                <Region id="bilan" rect={R.weekGrid} k="A" max={1} label={t('Détail : la semaine, une action par point', 'Detail: the week, one action per dot')} className="col-span-8 row-start-1">
+                <Region id="bilan" rect={R.weekGrid} k="A" max={BIG} label={t('Détail : la semaine, une action par point', 'Detail: the week, one action per dot')} className="col-span-8 row-start-1">
                   {t('La barre de droite montre le niveau actuel, et en pointillé celui que Proxy propose.', 'The bar on the right shows the current level, and dotted, the one Proxy suggests.')}
                 </Region>
               </div>

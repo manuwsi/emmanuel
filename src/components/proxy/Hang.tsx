@@ -122,10 +122,11 @@ export function PhoneDuo({
 }) {
   const t = useT() as T;
   const [, , w, h] = detail.rect;
-  // the three phones take the width of five of the week's nine columns when the detail is at its real size
+  // the three phones take 577 px when the detail is at its real size; the pair grows with the window, like the
+  // close-ups of the week (it is shown on wide screens only)
   const wall = 577;
   return (
-    <figure className={className} style={{ maxWidth: w + 12 + wall }}>
+    <figure className={className} style={{ maxWidth: `min(68.7%, ${(w + 12 + wall) * 1.75}px)` }}>
       <div className="flex items-start gap-3">
         <div className="min-w-0" style={{ flex: `${w} 1 0%`, boxShadow: EDGE }}>
           <Proto id={detail.id} region={detail.rect} label={detail.label} className="w-full bg-white" />

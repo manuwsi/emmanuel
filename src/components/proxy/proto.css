@@ -182,10 +182,15 @@ html.px-lift [data-hero-photo] {
   mask-image: radial-gradient(circle, #000 var(--dr, 7.2px), transparent calc(var(--dr, 7.2px) + 0.7px));
   -webkit-mask-size: 9px 9px; mask-size: 9px 9px;
 }
-@media (min-width: 768px) {
-  html.px-lift .px-lifted { box-shadow: 0 0 0 1px rgb(220 223 226 / clamp(0, calc((var(--lift, 1) - 0.46) * 5), 1)); }
-  html.px-lift .px-after-lift { opacity: clamp(0, calc((var(--lift, 1) - 0.66) * 5), 1); }
-}
+/* (the edge of the lifted screen and what appears around it once it has landed are written by the script, straight on
+   those few elements) */
+
+/* The seat: the picture stops at its own 2100 pixels across, whatever the density of the display. */
+.px-seat { --seat-cap: 2100px; }
+@media (min-resolution: 1.25dppx) { .px-seat { --seat-cap: 1680px; } }
+@media (min-resolution: 1.5dppx) { .px-seat { --seat-cap: 1400px; } }
+@media (min-resolution: 2dppx) { .px-seat { --seat-cap: 1050px; } }
+@media (min-resolution: 3dppx) { .px-seat { --seat-cap: 700px; } }
 
 /* A fold: the reasoning opens in place. The room is made first, then the text is printed in dots,
    the way the pictures of the folio arrive (the same mask, the same curve). */

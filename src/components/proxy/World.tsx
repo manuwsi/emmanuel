@@ -89,6 +89,10 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
     let raf = 0;
     let doc = { x: 0, y: 0, w: 1 };
     let smooth: Smooth | null = null;
+    const after = Array.from(stage.querySelectorAll<HTMLElement>('.px-after-lift'));
+    let shown = '';
+    let edged = '';
+    let printed = '';
 
     const measure = () => {
       el.style.transform = 'none';
@@ -113,9 +117,23 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
       const s0 = vh * 0.16;
       const s1 = Math.max(s0 + take * 1.5, doc.y - land);
       const u = clamp((y - s0) / (s1 - s0));
-      stage.style.setProperty('--lift', u.toFixed(4));
-      photo.style.setProperty('--dr', `${(7.2 * (1 - clamp((u - 0.08) / 0.42))).toFixed(2)}px`);
-      photo.style.visibility = u > 0.52 ? 'hidden' : 'visible';
+      // written straight on the few elements concerned: a property handed down the stage would restyle every screen in it, each frame
+      const show = clamp((u - 0.66) * 5).toFixed(3);
+      if (show !== shown) {
+        shown = show;
+        after.forEach((a) => (a.style.opacity = show));
+      }
+      const edge = clamp((u - 0.46) * 5).toFixed(3);
+      if (edge !== edged) {
+        edged = edge;
+        el.style.boxShadow = `0 0 0 1px rgb(220 223 226 / ${edge})`;
+      }
+      const dr = (7.2 * (1 - clamp((u - 0.08) / 0.42))).toFixed(2);
+      if (dr !== printed) {
+        printed = dr;
+        photo.style.setProperty('--dr', `${dr}px`);
+        photo.style.visibility = u > 0.52 ? 'hidden' : 'visible';
+      }
       if (y >= s1) {
         el.style.transform = '';
         el.style.clipPath = '';
@@ -137,6 +155,15 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
     const now = () => {
       if (raf) cancelAnimationFrame(raf);
       frame();
+    };
+    const plain = () => {
+      el.style.transform = '';
+      el.style.clipPath = '';
+      el.style.boxShadow = '';
+      after.forEach((a) => (a.style.opacity = ''));
+      photo.style.removeProperty('--dr');
+      photo.style.visibility = '';
+      shown = edged = printed = '';
     };
     const hook = () => {
       const l = (window as unknown as { __lenis?: Smooth }).__lenis ?? null;
@@ -165,11 +192,7 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
         measure();
         frame();
       } else {
-        el.style.transform = '';
-        el.style.clipPath = '';
-        stage.style.removeProperty('--lift');
-        photo.style.removeProperty('--dr');
-        photo.style.visibility = '';
+        plain();
       }
     };
     set();
@@ -193,10 +216,7 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
       hand.removeEventListener('change', set);
       calm.removeEventListener('change', set);
       html.classList.remove('px-lift');
-      el.style.transform = '';
-      el.style.clipPath = '';
-      photo.style.removeProperty('--dr');
-      photo.style.visibility = '';
+      plain();
     };
   }, [big, root]);
 }
@@ -276,8 +296,13 @@ export function ProductStage({
   return (
     <section ref={root} data-world="stage" className="px-moment relative z-[5] px-2 md:px-3" aria-label={t('Le produit : trois écrans, les trois états de Proxy', 'The product: three screens, Proxy’s three states')}>
       {/* the screen in use, and the three states as a contact strip */}
-      <div className="grid grid-cols-[minmax(0,1fr)_24vw] items-start gap-x-[5vw] pt-7 md:grid-cols-12 md:gap-x-3 md:pt-[13svh]">
-        <div className="min-w-0 md:col-span-8 md:col-start-2 md:w-[min(100%,calc(64svh*1.6))]">
+      {/* one group, in the middle of the window whatever its width: the screen as large as the height allows, the strip
+          next to it at a quarter of its width */}
+      <div
+        className="grid grid-cols-[minmax(0,1fr)_24vw] items-start gap-x-[5vw] pt-7 md:flex md:justify-center md:gap-x-[calc(var(--sw)*0.021)] md:pt-[13svh]"
+        style={{ ['--sw' as string]: 'min(calc(64svh * 1.6), calc((100vw - 24px) * 0.66))' }}
+      >
+        <div className="min-w-0 md:w-[var(--sw)] md:flex-none">
           <div className={`${FT} px-after-lift flex items-baseline justify-between gap-3 text-black/60`}>
             <span>
               <span className="text-[#0a0a0a]">{t('Dans le produit', 'In the product')}</span> · {screens[st].name}
@@ -301,7 +326,7 @@ export function ProductStage({
           </div>
         </div>
         {/* the strip: three screens seen from afar. Choosing one is choosing the state. It travels a touch slower than the screen */}
-        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 md:col-span-2 md:col-start-10 md:gap-5">
+        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
             <span className="text-[#0a0a0a]">{t('À vous', 'Your turn')}</span>
@@ -330,10 +355,10 @@ export function ProductStage({
       </div>
 
       {/* what it is, in words, in the margin; next to them, across the rest of the window, the presence and its sentence
-          at their real size. One row, edge to edge, under the screen that sits in the middle */}
+          seen from closer. One row, edge to edge, under the screen that sits in the middle */}
       <div className="grid grid-cols-1 items-start gap-x-3 gap-y-10 pb-4 pt-12 md:grid-cols-12 md:pt-[13svh]">
         <div className="md:col-span-6 min-[1400px]:col-span-3">{children}</div>
-        <figure className="hidden md:col-span-12 md:block md:w-full md:max-w-[960px] min-[1400px]:col-span-9 min-[1400px]:col-start-4 min-[1400px]:justify-self-end min-[1400px]:pt-[5px]">
+        <figure className="hidden md:col-span-12 md:block md:w-full md:max-w-[960px] min-[1400px]:col-span-9 min-[1400px]:col-start-4 min-[1400px]:max-w-none min-[1400px]:pt-[5px]">
           <div className="relative bg-white" style={{ aspectRatio: '960 / 196', boxShadow: EDGE }}>
             {ORDER.map((s) => (
               <div key={s} data-live={s} className={fade(s)} aria-hidden={s !== st}>
@@ -459,15 +484,17 @@ export function Sentence({ children, strip }: { children: ReactNode; strip?: Rea
 
 /**
  * The Thursday after: the seat Proxy chose and, in the column next to it, the sentence at the top and at the bottom the
- * line of the product that says where the choice comes from. Two natures, one height.
+ * line of the product that says where the choice comes from. Two natures, one height. The picture takes two thirds of
+ * the window but never more than its own pixels (2100 across): on a dense or very wide display it stops there, and
+ * the column stays against it.
  */
 export function WindowSeat({ id, rect, label, title, children }: { id: ScreenId; rect: Rect; label: string; title: ReactNode; children: ReactNode }) {
   const t = useT() as T;
   return (
-    <figure data-world="seat" className="grid grid-cols-1 gap-x-3 gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-      <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:-mt-[5px]">{title}</div>
+    <figure data-world="seat" className="px-seat grid grid-cols-1 gap-x-3 gap-y-6 lg:grid-cols-[minmax(0,min(66.3%,var(--seat-cap)))_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="lg:col-start-2 lg:row-start-1 lg:-mt-[5px]">{title}</div>
       {/* whole on a wide screen; on a phone it keeps its height and loses a little on each side */}
-      <div data-top-dark className="px-photo px-print relative aspect-[4/3] bg-[#17181a] md:aspect-[2100/1181] lg:col-span-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <div data-top-dark className="px-photo px-print relative aspect-[4/3] bg-[#17181a] md:aspect-[2100/1181] lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <Image
           src={`${DIR}/fenetre.jpg`}
           alt={t('Un siège vide côté fenêtre, dans un train, au petit matin. Dehors, une plaine d’hiver filée par la vitesse.', 'An empty window seat on a train, early in the morning. Outside, a winter plain blurred by speed.')}
@@ -477,9 +504,9 @@ export function WindowSeat({ id, rect, label, title, children }: { id: ScreenId;
           className="object-cover"
         />
       </div>
-      <div data-drift style={{ ['--drift' as string]: 28 }} className="lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end">
-        {/* the real line of the weekly review, never larger than its own pixels */}
-        <div className="bg-white" style={{ maxWidth: rect[2], boxShadow: `0 0 0 1px ${HAIR}` }}>
+      <div data-drift style={{ ['--drift' as string]: 28 }} className="lg:col-start-2 lg:row-start-2 lg:self-end">
+        {/* the real line of the weekly review, at the scale of the close-ups of the week */}
+        <div className="bg-white" style={{ maxWidth: `min(100%, ${rect[2] * 1.75}px)`, boxShadow: `0 0 0 1px ${HAIR}` }}>
           <Proto id={id} region={rect} label={label} className="w-full bg-white" />
         </div>
         <figcaption className="mt-2">

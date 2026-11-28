@@ -1,7 +1,10 @@
 # Proxy — les images d'univers
 
 Proxy est un logiciel : il n'a jamais de corps dans ces images, et les vrais écrans passent toujours avant elles.
-Une image calculée en direct par la page (« L'onde »), deux rendus 3D (Blender, Cycles) et une image générée.
+Sur la page aujourd'hui : une image calculée en direct (« L'onde »), un rendu 3D (la macro du courriel de 11:17) et une
+image générée (le siège côté fenêtre). Trois images ont été retirées le 28 novembre 2026, parce qu'elles avaient besoin
+de leur légende pour se justifier ou qu'elles faisaient passer Proxy pour un objet : l'ordinateur fermé de nuit, les
+mains au piano, les ciseaux et le fil. Leurs sources et leurs recettes restent ici ; la page ne les charge plus.
 
 ## L'onde
 
@@ -23,7 +26,7 @@ SINCE=9.36 python3 onde_shot.py stop.png 2160 2700 stop 10.2 2
 
 ## Les rendus 3D
 
-- `studio.py` — la scène. `E` : l'ordinateur de Léa, fermé, de nuit, petit dans le cadre (la seule image de l'ordinateur sur la page, le vendredi à 18 h). `C` : la macro du courriel de 11:17. `A`, le même ordinateur de jour, n'est plus utilisé par la page.
+- `studio.py` — la scène. `C` : la macro du courriel de 11:17, la seule utilisée par la page. `E` (l'ordinateur de Léa, fermé, de nuit) et `A` (le même, de jour) ne sont plus sur la page.
 - `comp.py` — le développement : la pièce et la lumière de Proxy sont rendues séparément, additionnées en linéaire, puis développées (halo, vignettage, grain).
 - `export.py` — compose les passes et écrit les images dans `public/proxy/world/`.
 
@@ -32,7 +35,7 @@ SINCE=9.36 python3 onde_shot.py stop.png 2160 2700 stop 10.2 2
 Il faut Blender en module Python (`pip install bpy`), plus `numpy`, `opencv-python`, `OpenEXR` et `Pillow`.
 
 ```
-# la nuit, vue de loin (4:5) : la pièce, puis la lumière seule, pour la grille et pour le point qui reste
+# la nuit, vue de loin (4:5), retirée de la page : la pièce, puis la lumière seule, pour la grille et pour le point qui reste
 python3 studio.py E 1400 160 --ar=4:5 --dist=1.9 --lens=50 --elev=24 --lx=0.10 --ly=0.25 --pass=base --exr --name=W-E-base
 for s in work0 done; do
   python3 studio.py E 1400 48 --ar=4:5 --dist=1.9 --lens=50 --elev=24 --lx=0.10 --ly=0.25 --pass=light --state=$s --exr --name=W-E-$s --border=0.12,0.33,0.58,0.56
@@ -48,6 +51,9 @@ Pour une sortie plus grande, changer la largeur (1400, 2100) : tout le reste sui
 
 Le texte du courriel de la macro est celui du prototype, mot pour mot.
 
-`fenetre.jpg`, `piano.jpg` et `fil.jpg` sont des images générées (1536 × 864, une génération chacune ; les prompts sont dans le document de direction artistique). `export.py` les fait entrer dans la série : même neutre froid, noirs arrêtés à l'encre, même grain. Sur `fil.jpg`, le fil est ramené à l'orange du produit (#C9461F). Les fichiers source sont à poser dans `gen/` (`train-1.png`, `piano-1.jpg`, `fil-1.jpg`). `python3 export.py buee` développe aussi la vitre embuée, gardée en réserve et absente de la page.
+`fenetre.jpg` est une image générée (1536 × 864, une génération ; le prompt est dans le document de direction
+artistique). `export.py` la fait entrer dans la série : même neutre froid, noirs arrêtés à l'encre, même grain. Le
+fichier source est à poser dans `gen/` (`train-1.png`). Par défaut `python3 export.py` n'écrit que les deux images de la
+page (`consigne`, `fenetre`) ; `python3 export.py nuit piano fil buee` redéveloppe celles qui n'y sont plus.
 
 Les rendus `.exr` et les textures ne sont pas versionnés.

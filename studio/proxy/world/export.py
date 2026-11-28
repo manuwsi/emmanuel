@@ -10,7 +10,7 @@ os.makedirs(DEST, exist_ok=True)
 ORANGE = (1.0, 0.115, 0.028)          # #c9461f as a light
 A_EXP = -1.6; A_GAIN = 1.78           # the reference exposure of the series (the day frame it was set on is no longer on the page)
 E_EXP = 1.0                           # the night frame
-want = sys.argv[1:] or ['nuit', 'consigne', 'fenetre', 'piano', 'fil']   # 'buee' : en réserve, à demander explicitement
+want = sys.argv[1:] or ['consigne', 'fenetre']   # 'nuit', 'piano', 'fil', 'buee' : retirées de la page, à demander explicitement
 have = lambda n: os.path.exists(f'{OUT}/{n}.exr')
 
 def jpg(a, name, q=90):

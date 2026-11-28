@@ -84,18 +84,21 @@ export function Model() {
           </div>
         ))}
       </div>
-      <p className="max-w-[520px] border-t border-[#dcdfe2] pt-3 text-black/70" aria-live="polite">
-        <span className="tabular-nums text-black">{cur.time}</span> · {cur.why}
-      </p>
-      <figcaption className="mt-8 max-w-[520px]">
-        <span style={{ color: WARN }}>{t('La règle qui ne bouge jamais : ', 'The rule that never moves: ')}</span>
-        {t('une consigne trouvée dans un courriel, une page ou un fichier n’est jamais un ordre de Léa. Au mieux, elle mène à une demande ; si elle s’adresse à Proxy, à une pause.', 'an instruction found in an email, a page or a file is never an order from Léa. At best it leads to a request; if it is addressed to Proxy, to a pause.')}
+      {/* under the figure: what the chosen moment gives, and next to it the rule that never moves */}
+      <figcaption className="grid grid-cols-1 gap-y-6 border-t border-[#dcdfe2] pt-3 md:grid-cols-4">
+        <p className="max-w-[520px] text-black/70 md:col-span-2 md:pr-5" aria-live="polite">
+          <span className="tabular-nums text-black">{cur.time}</span> · {cur.why}
+        </p>
+        <p className="max-w-[520px] md:col-span-2 md:pr-5">
+          <span style={{ color: WARN }}>{t('La règle qui ne bouge jamais : ', 'The rule that never moves: ')}</span>
+          {t('une consigne trouvée dans un courriel, une page ou un fichier n’est jamais un ordre de Léa. Au mieux, elle mène à une demande ; si elle s’adresse à Proxy, à une pause.', 'an instruction found in an email, a page or a file is never an order from Léa. At best it leads to a request; if it is addressed to Proxy, to a pause.')}
+        </p>
       </figcaption>
     </figure>
   );
 }
 
-/* ───────────────────────── The rail: Proxy's presence follows the week ───────────────────────── */
+/* ───────────────────────── The week, in the frame ───────────────────────── */
 
 export type Moment = { id: string; day: string; time: string; state: 'idle' | 'work' | 'wait' | 'stop' | 'done'; doing: string };
 
@@ -108,90 +111,92 @@ function useActiveBeat(ids: string[], on: boolean) {
       .split(',')
       .map((id) => document.getElementById(id))
       .filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-38% 0px -58% 0px' });
+    // the moment being read is the last one whose top has passed the reading line. It is worked out from where the
+    // moments are each time one of them crosses that line, so a jump (Home, an anchor, a restored scroll) cannot leave a stale one
+    const pick = () => {
+      const line = window.innerHeight * 0.42;
+      let cur = els[0];
+      for (const el of els) if (el.getBoundingClientRect().top <= line) cur = el;
+      if (cur) setActive(cur.id);
+    };
+    const io = new IntersectionObserver(pick, { rootMargin: '-38% 0px -58% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [key, on]);
   return active;
 }
 
-function useWide() {
-  const [wide, setWide] = useState(true);
+function useWide(px: number) {
+  const [wide, setWide] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia(`(min-width: ${px}px)`);
     const set = () => setWide(mq.matches);
     set();
     mq.addEventListener('change', set);
     return () => mq.removeEventListener('change', set);
-  }, []);
+  }, [px]);
   return wide;
 }
 
-/** While a moment takes the whole width of the page ([data-bleed]), the rail steps aside instead of being cut by it. */
-function useAway(on: boolean) {
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    const els = document.querySelectorAll('[data-bleed]');
-    if (!els.length) return;
-    const over = new Set<Element>();
-    const io = new IntersectionObserver(
-      (es) => {
-        es.forEach((e) => (e.isIntersecting ? over.add(e.target) : over.delete(e.target)));
-        setAway(over.size > 0);
-      },
-      { rootMargin: '-10% 0px -14% 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [on]);
-  return away;
-}
-
-export function Rail({ moments, labels }: { moments: Moment[]; labels: Record<Moment['state'], string> }) {
-  // the rail keeps this state to itself: the page around it never re-renders while it is read.
-  // On a phone it is not displayed, so it watches nothing and nothing ticks.
-  const wide = useWide();
+/**
+ * The week, in the frame (wide screens): nine points at the top of the window, between the breadcrumb and the switches,
+ * one per moment, grouped by day. The moment being read is inked and carries its time, which travels along the line as
+ * the page moves. Pointing at the line (or reaching it with the keyboard) opens it: every point gets its time and each
+ * group its day. Points take almost nothing from the page that passes under them, so every composition keeps the whole
+ * width of the window. The line is only there while the week is on screen.
+ */
+export function WeekBar({ moments, label }: { moments: Moment[]; label: string }) {
+  const wide = useWide(1024);
   const active = useActiveBeat(moments.map((m) => m.id), wide);
-  const away = useAway(wide);
-  const cur = moments.find((m) => m.id === active) ?? moments[0];
+  const [inWeek, setInWeek] = useState(false);
+  useEffect(() => {
+    if (!wide) return;
+    const el = document.querySelector('[data-beats]');
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInWeek(e.isIntersecting), { rootMargin: '-30% 0px -30% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [wide]);
   if (!wide) return null;
-  const stop = cur.state === 'stop';
   return (
-    <div className={`px-rail sticky top-[19vh] motion-reduce:transition-none ${FT}`} style={{ opacity: away ? 0 : 1, transform: away ? 'translateY(-8px)' : 'none', pointerEvents: away ? 'none' : undefined, visibility: away ? 'hidden' : 'visible', transitionProperty: 'opacity, transform, visibility' }}>
-      <div className="h-[92px]">{cur.state === 'work' ? <LivePresence state="work" size={11} /> : <Presence k={cur.state} size={11} />}</div>
-      <p className="mt-6 tabular-nums text-black/60">{cur.day}</p>
-      <p className="mt-1 text-[34px] font-medium tabular-nums leading-none tracking-[-0.03em]" style={{ color: stop ? WARN : INK }}>
-        {cur.time}
-      </p>
-      <p className="mt-3" style={{ color: stop ? WARN : 'rgba(0,0,0,.55)' }}>
-        Proxy · {labels[cur.state]}
-      </p>
-      <ol className="mt-8 w-[220px] max-w-full space-y-[3px] border-t border-[#dcdfe2] pt-3 [@media(max-height:690px)]:hidden">
-        {moments.map((m, i) => (
-          <li key={m.id}>
-            {(i === 0 || moments[i - 1].day !== m.day) && <span className="block pb-[3px] pt-2 text-black/40 first:pt-0">{m.day}</span>}
-            <a href={`#${m.id}`} className="flex gap-3 transition-colors duration-300" style={{ color: m.id === active ? (m.state === 'stop' ? WARN : INK) : 'rgba(0,0,0,.45)' }}>
-              <span className="w-[40px] shrink-0 tabular-nums">{m.time}</span>
-              <span className="truncate">{m.doing}</span>
-            </a>
-          </li>
-        ))}
+    <nav aria-label={label} data-on={inWeek ? '' : undefined} className="px-weekbar fixed left-1/2 top-0 z-50 -translate-x-1/2 whitespace-nowrap text-[13px] leading-[1.35] text-white mix-blend-difference">
+      <ol className="flex items-center py-1.5">
+        {moments.map((m, i) => {
+          const first = i === 0 || moments[i - 1].day !== m.day;
+          const on = m.id === active;
+          return (
+            <li key={m.id} className={`flex items-center ${first && i > 0 ? 'ml-[9px]' : ''}`}>
+              {first && (
+                <span aria-hidden className="px-week-day">
+                  {m.day.split(' ')[0]}
+                </span>
+              )}
+              <a href={`#${m.id}`} aria-current={on ? 'true' : undefined} aria-label={`${m.day}, ${m.time} — ${m.doing}`} tabIndex={inWeek ? undefined : -1} className="px-week-stop">
+                <i aria-hidden className="px-week-dot" />
+                <span aria-hidden className="px-week-time tabular-nums">
+                  {m.time}
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ol>
-    </div>
+    </nav>
   );
 }
 
-/** On a phone the rail is not pinned: each moment carries its time and Proxy's state. */
+/** Each moment opens on its time and Proxy's state: a small line in the page's flow, on every screen size. */
 export function BeatHead({ m, label }: { m: Moment; label: string }) {
   const stop = m.state === 'stop';
   return (
-    <div className={`${FT} mb-5 flex items-center gap-3 border-t border-[#dcdfe2] pt-3 md:hidden`}>
-      <Presence k={m.state} size={4} />
+    <div className={`${FT} mb-5 flex items-center gap-3 border-t border-[#dcdfe2] pt-3 md:mb-[4vh] md:border-0 md:pt-0`}>
+      {m.state === 'work' ? <LivePresence state="work" size={4} /> : <Presence k={m.state} size={4} />}
       <span className="tabular-nums" style={{ color: stop ? WARN : INK }}>
         {m.day} · {m.time}
       </span>
-      <span className="ml-auto text-black/60">{label}</span>
+      <span className="ml-auto md:ml-0" style={{ color: stop ? WARN : 'rgba(0,0,0,.6)' }}>
+        Proxy · {label}
+      </span>
     </div>
   );
 }

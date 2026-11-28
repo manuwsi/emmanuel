@@ -104,8 +104,6 @@
 
 /* one state of a screen gives way to the next */
 .px-swap { transition: opacity 700ms var(--px-out); }
-/* the rail steps aside when a moment takes the whole width, and comes back */
-.px-rail { transition: opacity 600ms var(--px-out), transform 600ms var(--px-out), visibility 600ms; }
 
 /* a link or a switch of the frame: it answers without a jolt */
 .px-quiet { transition: opacity 500ms var(--px-out), color 500ms var(--px-out), text-decoration-color 500ms var(--px-out); }
@@ -114,11 +112,80 @@
 .px-edge { box-shadow: 0 0 0 1px #dcdfe2; transition: box-shadow 600ms var(--px-out); }
 a:hover > .px-edge, a:focus-visible > .px-edge { box-shadow: 0 0 0 1px #121212; }
 
-/* A piece arrives on the wall once: a slow fade, a few pixels. Pieces that enter together follow each other by a breath. */
-html.px-js [data-hang] { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity 1500ms var(--px-out), transform 1700ms var(--px-out); transition-delay: calc(var(--hang-i, 0) * 110ms); }
-html.px-js [data-hang][data-in] { opacity: 1; transform: none; }
-html.px-js [data-hang][data-rest] { transition: none; }
-@media print { html.px-js [data-hang] { opacity: 1 !important; transform: none !important; } }
+/* ── The scroll, as the motor ───────────────────────────────────────────────────────────────────────
+   What belongs to the page is tied to the position of the page, and nothing takes the scroll over: a few pieces travel
+   a touch slower or faster than it, photographs are printed in dots as they come into the window, a plan stays in place
+   while its details pass. (The figures keep their own short build, played once when they are reached.) Wide screens
+   only; a phone keeps the plain page, and so does anyone who asked their system for less motion. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* a piece that travels a little slower (positive) or faster (negative) than the page: depth, in a few dozen pixels */
+    [data-drift] { animation: px-drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    /* a photograph that comes into the window is printed, the way the folio prints its pictures: the same dots, driven by
+       the scroll. The interface is never printed: a screen is simply there, sharp, from the first pixel */
+    .px-print {
+      --dr: 7.2px;
+      -webkit-mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.7px));
+      mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.7px));
+      -webkit-mask-size: 9px 9px; mask-size: 9px 9px;
+      animation: px-print linear both; animation-timeline: view(); animation-range: entry 0% entry 72%;
+    }
+  }
+}
+/* a picture that fills its frame can move a little slower than the frame itself: it is set a touch larger and slides inside */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .px-deep { scale: 1.12; animation: px-deep linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes px-deep { from { translate: 0 -4.6%; } to { translate: 0 4.6%; } }
+@keyframes px-drift { from { translate: 0 calc(var(--drift, 0) * 1px); } to { translate: 0 calc(var(--drift, 0) * -1px); } }
+/* the dots grow, touch, then close quickly: the last gaps between them are not left hanging on the picture */
+@keyframes px-print { from { --dr: 0px; } 66% { --dr: 4.6px; } to { --dr: 7.2px; } }
+
+/* The plan that stays in place: the mark of the part being read comes forward, the others step back. */
+.px-mark { transition: opacity 600ms var(--px-out), background-color 600ms var(--px-out); }
+article[data-k] .px-mark { opacity: 0.3; }
+article[data-k='A'] .px-mark[data-mark='A'], article[data-k='B'] .px-mark[data-mark='B'], article[data-k='C'] .px-mark[data-mark='C'] { opacity: 1; background-color: rgb(18 18 18 / 0.06); }
+
+/* The week in the frame: there while the week is on screen. */
+.px-weekbar { opacity: 0; visibility: hidden; transition: opacity 600ms var(--px-out), visibility 0s linear 600ms; }
+.px-weekbar[data-on] { opacity: 1; visibility: visible; transition: opacity 600ms var(--px-out), visibility 0s; }
+/* nine points; the one being read carries its time. Pointed at (or reached with the keyboard), the line opens:
+   each point gets its time, each group its day. It closes a moment after the hand has left. */
+.px-week-stop { display: inline-flex; align-items: center; height: 18px; padding: 0 3.5px; opacity: 0.38; transition: opacity 300ms var(--px-out), padding 460ms var(--px-inout); }
+.px-week-stop[aria-current], .px-week-stop:hover, .px-week-stop:focus-visible { opacity: 1; }
+.px-week-dot { display: block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.px-week-time, .px-week-day {
+  display: inline-block; overflow: hidden; max-width: 0; opacity: 0; vertical-align: top;
+  transition: max-width 460ms var(--px-inout) 140ms, margin 460ms var(--px-inout) 140ms, opacity 240ms var(--px-out) 140ms;
+}
+.px-week-stop[aria-current] .px-week-time, .px-weekbar:hover .px-week-time, .px-weekbar:focus-within .px-week-time { max-width: 3em; margin-left: 5px; opacity: 1; transition-delay: 0s; }
+.px-weekbar:hover .px-week-day, .px-weekbar:focus-within .px-week-day { max-width: 2.6em; margin-right: 3px; opacity: 0.38; transition-delay: 0s; }
+.px-weekbar:hover .px-week-stop, .px-weekbar:focus-within .px-week-stop { padding: 0 5px; }
+@media (prefers-reduced-motion: reduce) { .px-week-stop, .px-week-time, .px-week-day { transition: none; } }
+/* in the frame (white ink, in difference), the keyboard's ring is drawn in that same ink: it then shows on the white
+   page as on a picture */
+.px-page .mix-blend-difference :focus-visible, .px-page .mix-blend-difference:focus-visible { outline-color: #fff; }
+
+/* The opening. Without script the photograph simply leaves with the page. With it (html.px-lift), the photograph stays
+   while the screen comes out of it: the product's real screen is held over the laptop's, then grows to reading size as
+   the page scrolls, and the photograph un-prints behind it. */
+.px-hero-pin { position: relative; }
+html.px-lift .px-hero-pin { position: sticky; top: 0; }
+.px-lifted { box-shadow: 0 0 0 1px #dcdfe2; transform-origin: 0 0; }
+html.px-lift .px-hero-live { visibility: hidden; }
+/* until its markup is written, the live screen of the photograph lets the printed one show: the laptop is never blank */
+.px-hero-live .px-frame:has(.px:empty) { background-color: transparent; }
+html.px-lift [data-hero-photo] {
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dr, 7.2px), transparent calc(var(--dr, 7.2px) + 0.7px));
+  mask-image: radial-gradient(circle, #000 var(--dr, 7.2px), transparent calc(var(--dr, 7.2px) + 0.7px));
+  -webkit-mask-size: 9px 9px; mask-size: 9px 9px;
+}
+@media (min-width: 768px) {
+  html.px-lift .px-lifted { box-shadow: 0 0 0 1px rgb(220 223 226 / clamp(0, calc((var(--lift, 1) - 0.46) * 5), 1)); }
+  html.px-lift .px-after-lift { opacity: clamp(0, calc((var(--lift, 1) - 0.66) * 5), 1); }
+}
 
 /* A fold: the reasoning opens in place. The room is made first, then the text is printed in dots,
    the way the pictures of the folio arrive (the same mask, the same curve). */

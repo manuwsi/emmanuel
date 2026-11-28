@@ -131,7 +131,7 @@ export function SystemCloseUp() {
   return (
     <figure ref={ref} data-world="system" className="px-moment">
       {/* one sheet cut in six by hairlines: the product's own way of separating without boxing */}
-      <div ref={grid} data-hang className="grid grid-cols-2 gap-px bg-[#dcdfe2] p-px sm:grid-cols-3">
+      <div ref={grid} className="grid grid-cols-2 gap-px bg-[#dcdfe2] p-px sm:grid-cols-3">
         {plates.map((p, i) => (
           <PlateView key={p.k} p={p} on={on} i={i} cell={cell} />
         ))}

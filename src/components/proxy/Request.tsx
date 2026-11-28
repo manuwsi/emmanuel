@@ -84,7 +84,16 @@ export function Request() {
   const date = t('jeudi 4 décembre, 7 h 56.', 'Thursday 4 December, 7:56.');
   const price = t('89 €', '€89');
 
-  const rise = (ms: number): CSSProperties => ({ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(0.28em)', transition: `opacity 700ms ${EASE} ${ms}ms, transform 900ms ${EASE} ${ms}ms` });
+  // the request is printed, word after word, in the dots the presence is made of (the folio's own print). The printed
+  // area reaches a little past each line, so no descender is cut; once everything is printed the screens are left alone
+  const [built, setBuilt] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const id = setTimeout(() => setBuilt(true), 2600);
+    return () => clearTimeout(id);
+  }, [on]);
+  const print = { className: 'dot-in motion-reduce:!transition-none', 'data-in': on ? '' : undefined, 'data-done': built ? '' : undefined };
+  const rise = (ms: number): CSSProperties => ({ paddingBlock: '0.14em', marginBlock: '-0.14em', transition: `--dr 1150ms var(--ease-print) ${ms}ms` });
   const fade = (ms: number): CSSProperties => ({ opacity: on ? 1 : 0, transition: `opacity 700ms ease ${ms}ms` });
   /** What stands on the far side of the cut: white on ink, or a ghost of itself when Léa declines. */
   const far = (a = 1): CSSProperties => ({ color: gone ? `rgba(18,18,18,${0.16})` : `rgba(255,255,255,${a})`, transition: 'color 700ms ease' });
@@ -189,10 +198,10 @@ export function Request() {
 
         {/* the request, in Proxy's own voice */}
         <div className="absolute inset-x-0" style={{ top: '17.5%', ...NR, fontSize: 'min(9.4vw, 15svh, 148px)', lineHeight: 0.98 }}>
-          <p className="pl-3 motion-reduce:!transition-none" style={rise(350)}>{verb}</p>
+          <p {...print} className={`pl-3 ${print.className}`} style={rise(350)}>{verb}</p>
           <div className="relative grid" style={{ gridTemplateColumns: `${SEAM}% 1fr` }}>
-            <span className="pr-[0.46em] text-right motion-reduce:!transition-none" style={rise(500)}>Paris</span>
-            <span className="pl-[0.46em] motion-reduce:!transition-none" style={{ ...rise(820), color: gone ? 'rgba(18,18,18,.16)' : '#fff', transition: `${rise(820).transition}, color 700ms ease` }}>Lyon,</span>
+            <span {...print} className={`pr-[0.46em] text-right ${print.className}`} style={rise(500)}>Paris</span>
+            <span {...print} className={`pl-[0.46em] ${print.className}`} style={{ ...rise(820), color: gone ? 'rgba(18,18,18,.16)' : '#fff', transition: `${rise(820).transition}, color 700ms ease` }}>Lyon,</span>
             {/* the arrow is drawn, not typed: ink before the cut, white after it */}
             <svg aria-hidden viewBox="0 0 100 40" className="absolute motion-reduce:!transition-none" style={{ left: `${SEAM}%`, top: '0.385em', width: '0.7em', height: '0.28em', overflow: 'visible', opacity: on ? 1 : 0, transform: `translateX(${on ? '-50%' : '-125%'})`, transition: `opacity 600ms ease 650ms, transform 1000ms ${EASE} 650ms` }}>
               <defs>
@@ -209,7 +218,7 @@ export function Request() {
           </div>
           <div className="grid" style={{ gridTemplateColumns: `${SEAM}% 1fr`, fontSize: '0.37em', lineHeight: 1.1, marginTop: '0.5em' }}>
             <span />
-            <span className="motion-reduce:!transition-none" style={{ paddingLeft: 'calc(0.46em / 0.37)', ...rise(980), color: gone ? 'rgba(18,18,18,.16)' : 'rgba(255,255,255,.75)', transition: `${rise(980).transition}, color 700ms ease` }}>{date}</span>
+            <span {...print} style={{ paddingLeft: 'calc(0.46em / 0.37)', ...rise(980), color: gone ? 'rgba(18,18,18,.16)' : 'rgba(255,255,255,.75)', transition: `${rise(980).transition}, color 700ms ease` }}>{date}</span>
           </div>
         </div>
 
@@ -225,7 +234,7 @@ export function Request() {
             const sub = ghost ? 'rgba(18,18,18,.16)' : dark ? 'rgba(255,255,255,.6)' : MUT;
             const paid = s.warn && done;
             return (
-              <div key={k} className="absolute top-0 motion-reduce:!transition-none" style={{ left: k === 0 ? 12 : `${AT[k]}%`, opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(10px)', transition: `opacity 600ms ease ${1000 + k * 140}ms, transform 800ms ${EASE} ${1000 + k * 140}ms` }}>
+              <div key={k} className="absolute top-0 motion-reduce:!transition-none" style={{ left: k === 0 ? 12 : `${AT[k]}%`, opacity: on ? 1 : 0, transition: `opacity 700ms ${EASE} ${1100 + k * 160}ms` }}>
                 <span className="block h-[19px] w-[19px] rounded-full" style={{ background: s.warn ? (paid ? WARN : '#fff') : back ? 'transparent' : ink, boxShadow: s.warn ? `inset 0 0 0 2.5px ${WARN}` : back ? `inset 0 0 0 2px ${ink}` : undefined, transform: `scale(${done ? 1.16 : 1})`, transition: 'background-color 400ms ease, color 700ms ease, transform 500ms cubic-bezier(.3,1.6,.5,1)' }} />
                 <p className="mt-5 text-[11px]" style={{ ...GM, color: sub, transition: 'color 700ms ease' }}>{back ? '↺' : done ? '✓' : `0${k + 1}`}</p>
                 <p className={`mt-1 whitespace-nowrap text-[17px] font-medium leading-[1.2] tracking-[-0.01em] ${back ? 'line-through' : ''}`} style={{ color: s.warn && !ghost ? WARN : ink, transition: 'color 700ms ease' }}>{s.t}</p>

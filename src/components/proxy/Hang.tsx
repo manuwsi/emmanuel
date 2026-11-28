@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useLayoutEffect } from 'react';
+import { ReactNode } from 'react';
 import { useT } from '@/components/i18n';
 import { FT } from '@/components/project/ProjectPage';
 import { Proto, Rect } from './Proto';
@@ -15,48 +15,6 @@ type T = <V,>(fr: V, en: V) => V;
  * says where a white screen ends on a white page. What changes from one piece to the next is the piece.
  */
 export const EDGE = '0 0 0 1px #dcdfe2';
-
-/**
- * How things arrive on the wall. A piece (a screen, a part of one, a print) comes once, when it enters the window:
- * a slow fade and a few pixels, nothing else. Pieces that enter together follow each other by a breath.
- * Without script, or for those who asked for less motion, everything is simply there.
- */
-export function useHang() {
-  useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const html = document.documentElement;
-    const all = Array.from(document.querySelectorAll<HTMLElement>('[data-hang]'));
-    // what is already in the window when the page opens stays as it is: nothing blinks
-    const vh = window.innerHeight;
-    all.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top < vh && r.bottom > 0) {
-        el.dataset.in = '';
-        el.dataset.rest = '';
-      }
-    });
-    html.classList.add('px-js');
-    const io = new IntersectionObserver(
-      (entries) => {
-        const seen = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-        seen
-          .sort((p, q) => p.getBoundingClientRect().top - q.getBoundingClientRect().top || p.getBoundingClientRect().left - q.getBoundingClientRect().left)
-          .forEach((el, i) => {
-            io.unobserve(el);
-            el.style.setProperty('--hang-i', String(Math.min(i, 4)));
-            el.dataset.in = '';
-            window.setTimeout(() => (el.dataset.rest = ''), 1800 + Math.min(i, 4) * 110);
-          });
-      },
-      { rootMargin: '0px 0px -9% 0px', threshold: 0.01 }
-    );
-    all.forEach((el) => !('in' in el.dataset) && io.observe(el));
-    return () => {
-      io.disconnect();
-      html.classList.remove('px-js');
-    };
-  }, []);
-}
 
 /** Where each screen lives in the coded prototype: a plate is a way in, the real screen is one click away at its own size. */
 export const SCREEN_HREF: Record<ScreenId, string> = {
@@ -78,7 +36,8 @@ export const SCREEN_HREF: Record<ScreenId, string> = {
 /**
  * A whole screen seen from a distance: small, straight on the white wall, with a hairline for an edge.
  * It says where things are; the close-ups next to it say what they are. `marks` frames the parts that are enlarged.
- * The plate opens the real screen in the prototype.
+ * The plate opens the real screen in the prototype. When it stays in place while the close-ups pass next to it, the mark
+ * of the part being read comes forward (the moment sets `data-k` on its article).
  */
 export function Planche({
   id,
@@ -100,7 +59,7 @@ export function Planche({
   const t = useT() as T;
   const s = SCREENS[id];
   return (
-    <figure data-hang className={className}>
+    <figure className={className}>
       <a href={SCREEN_HREF[id]} className="group block" aria-label={`${label}. ${t('Ouvrir cet écran dans le prototype', 'Open this screen in the prototype')}`}>
         <div className="px-edge relative">
           <Proto id={id} label="" className="w-full bg-white" />
@@ -108,7 +67,8 @@ export function Planche({
             <span
               key={m.k}
               aria-hidden
-              className="absolute"
+              data-mark={m.k}
+              className="px-mark absolute"
               style={{ left: `${(m.rect[0] / s.w) * 100}%`, top: `${(m.rect[1] / s.h) * 100}%`, width: `${(m.rect[2] / s.w) * 100}%`, height: `${(m.rect[3] / s.h) * 100}%` }}
             >
               <Ticks small />
@@ -165,7 +125,7 @@ export function PhoneDuo({
   // the three phones take the width of five of the week's nine columns when the detail is at its real size
   const wall = 577;
   return (
-    <figure data-hang className={className} style={{ maxWidth: w + 12 + wall }}>
+    <figure className={className} style={{ maxWidth: w + 12 + wall }}>
       <div className="flex items-start gap-3">
         <div className="min-w-0" style={{ flex: `${w} 1 0%`, boxShadow: EDGE }}>
           <Proto id={detail.id} region={detail.rect} label={detail.label} className="w-full bg-white" />

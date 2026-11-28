@@ -151,7 +151,7 @@ export function Autonomy() {
                   <button
                     type="button"
                     {...grab}
-                    onPointerEnter={(e) => e.pointerType === 'mouse' && setDom(i)}
+                    onPointerMove={(e) => e.pointerType === 'mouse' && dom !== i && setDom(i)}
                     onFocus={() => setDom(i)}
                     onBlur={() => setDom(null)}
                     onKeyDown={(e) => {
@@ -173,7 +173,7 @@ export function Autonomy() {
           {levels.map((l, i) => {
             const dim = focus !== null && focus !== i + 1;
             return (
-              <button key={l.name} type="button" onPointerEnter={(e) => e.pointerType === 'mouse' && setLv(i + 1)} onFocus={() => setLv(i + 1)} onBlur={() => setLv(null)} onClick={() => setLv(lv === i + 1 ? null : i + 1)} aria-pressed={lv === i + 1} className="block pr-8 text-left transition-opacity duration-300" style={{ opacity: dim ? 0.3 : 1 }}>
+              <button key={l.name} type="button" onPointerMove={(e) => e.pointerType === 'mouse' && lv !== i + 1 && setLv(i + 1)} onFocus={() => setLv(i + 1)} onBlur={() => setLv(null)} onClick={() => setLv(lv === i + 1 ? null : i + 1)} aria-pressed={lv === i + 1} className="block pr-8 text-left transition-opacity duration-300" style={{ opacity: dim ? 0.3 : 1 }}>
                 <span className="block text-black/60" style={GM}>0{i + 1}</span>
                 <span className="block font-medium">{l.name}</span>
                 <span className="mt-2 block text-black/60">{l.does}</span>

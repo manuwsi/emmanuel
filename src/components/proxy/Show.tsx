@@ -2,7 +2,6 @@
 
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import DotIn from '@/components/dot/DotIn';
 import { useT } from '@/components/i18n';
 import { Proto, Rect, useScaleFallback } from './Proto';
 import { ScreenId } from './screens';
@@ -51,8 +50,8 @@ export function Region({ id, rect, label, k, min = 0.86, max = 1.12, className =
     return () => ro.disconnect();
   }, []);
   return (
-    <figure data-hang className={className}>
-      <div ref={wrap} className="px-part relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maxWidth: w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
+    <figure data-k={k} className={className}>
+      <div ref={wrap} className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maxWidth: w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
         <div style={{ width: `max(100%, ${w * min}px)` }}>
           <Proto id={id} region={rect} label={label} eager={eager} className="w-full bg-white" />
         </div>
@@ -118,19 +117,19 @@ export function LaptopPhoto({ alt, priority = false, className = '', style }: { 
     <div className={`relative ${className}`} style={{ aspectRatio: '4 / 3', ...style }}>
       <Image src="/proxy/photo-laptop-v4.jpg" alt={alt} fill priority={priority} quality={90} sizes="(min-width: 768px) 75vw, 100vw" className="object-contain" />
       {/* on a phone the photograph is enough: its screen is too small there for a live one to add anything */}
-      <div ref={ref} className="absolute hidden md:block" style={{ left: `${(656 / 2560) * 100}%`, top: `${(218 / 1920) * 100}%`, width: `${(1248 / 2560) * 100}%` }} aria-hidden>
+      <div ref={ref} className="px-hero-live absolute hidden md:block" style={{ left: `${(656 / 2560) * 100}%`, top: `${(218 / 1920) * 100}%`, width: `${(1248 / 2560) * 100}%` }} aria-hidden>
         <Proto id="aujourdhui" region={LAPTOP_SCREEN} label="" eager className="w-full bg-white" />
       </div>
     </div>
   );
 }
 
-/** A photograph, whole: never cropped, never enlarged beyond its pixels. */
+/** A photograph, whole: never cropped, never enlarged beyond its pixels. It prints in dots as it comes into the window. */
 export function Photo({ src, alt, className = '', sizes = '(min-width: 768px) 40vw, 100vw' }: { src: string; alt: string; className?: string; sizes?: string }) {
   return (
-    <DotIn className={`px-photo ${className}`}>
+    <div className={`px-photo px-print ${className}`}>
       <Image src={src} alt={alt} width={2560} height={1920} quality={90} sizes={sizes} className="block h-auto w-full" />
-    </DotIn>
+    </div>
   );
 }
 

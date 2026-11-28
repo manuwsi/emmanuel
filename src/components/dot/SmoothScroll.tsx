@@ -13,6 +13,7 @@ type L = { raf: (t: number) => void; destroy: () => void; scrollTo: (t: number |
 export default function SmoothScroll() {
   const pathname = usePathname();
   const off = pathname?.startsWith('/soutrame') && !pathname.startsWith('/soutrame-ecommerce');
+  const tuned = pathname === '/proxy';
 
   useEffect(() => {
     if (off || reducedMotion()) return;
@@ -21,7 +22,8 @@ export default function SmoothScroll() {
     let alive = true;
     import('@studio-freight/lenis').then(({ default: Lenis }) => {
       if (!alive) return;
-      lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 }) as unknown as L;
+      // Proxy is being tuned first: a slightly quicker answer to the wheel and the same long, soft tail
+      lenis = new Lenis(tuned ? { lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 } : { lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 }) as unknown as L;
       (window as unknown as { __lenis?: L }).__lenis = lenis;
       const loop = (t: number) => {
         lenis?.raf(t);
@@ -35,7 +37,7 @@ export default function SmoothScroll() {
       lenis?.destroy();
       delete (window as unknown as { __lenis?: L }).__lenis;
     };
-  }, [off]);
+  }, [off, tuned]);
 
   // a new page always starts at the top
   useEffect(() => {

@@ -97,7 +97,7 @@ function Chart({ vertical, on, active, pick, lanes, nowLabel, undoLabel }: { ver
             return a.info === undefined ? (
               <span key={k} className="absolute block motion-reduce:!transition-none" style={base}>{dot}</span>
             ) : (
-              <button key={k} type="button" aria-pressed={sel} onClick={() => pick(a.info!)} onPointerEnter={(e) => e.pointerType === 'mouse' && pick(a.info!)} onFocus={() => pick(a.info!)} className="absolute block rounded-full p-2 motion-reduce:!transition-none" style={base}>
+              <button key={k} type="button" aria-pressed={sel} onClick={() => pick(a.info!)} onPointerMove={(e) => e.pointerType === 'mouse' && !sel && pick(a.info!)} onFocus={() => pick(a.info!)} className="absolute block rounded-full p-2 motion-reduce:!transition-none" style={base}>
                 {dot}
               </button>
             );

@@ -133,3 +133,10 @@
   .phase[data-air='wide'] .figure { animation: breathe 5.2s ease-in-out infinite; transform-origin: 0 60%; }
 }
 @keyframes breathe { 0%, 100% { opacity: 0.62; transform: scale(0.985); } 45% { opacity: 1; transform: scale(1); } }
+
+/* renders made for the whole window: glued to the phase above, on its exact ground */
+.wide { margin: -8px -8px 0; padding: 0 0 18px; }
+@media (min-width: 768px) { .wide { margin: -8px -12px 0; padding: 0 0 3vh; } }
+.wideCap { padding: 12px 8px 0; font-size: 13px; line-height: 1.6; max-width: 62ch; }
+@media (min-width: 768px) { .wideCap { padding: 2vh 12px 0; } }
+.night { padding-top: 3vh !important; }

@@ -281,6 +281,17 @@ function Glance({ t }: { t: T }) {
   );
 }
 
+/** A render made for the whole window, on the exact ground of its phase; a portrait framing on a phone. */
+function Wide({ name, alt, ground, note, dark = false }: { name: string; alt: string; ground: string; note?: React.ReactNode; dark?: boolean }) {
+  return (
+    <figure className={`fine-wide ${styles.wide}`} style={{ background: ground, color: dark ? '#e9e7e2' : '#0a0a0a' }}>
+      <Image src={`/elan/${name}.jpg`} alt={alt} width={3840} height={2160} sizes="100vw" quality={90} className="hidden h-auto w-full md:block" />
+      <Image src={`/elan/${name}-portrait.jpg`} alt="" width={1620} height={2160} sizes="100vw" quality={88} className="block h-auto w-full md:hidden" />
+      {note && <figcaption className={styles.wideCap}>{note}</figcaption>}
+    </figure>
+  );
+}
+
 function Caption({ children }: { children: React.ReactNode }) {
   return <span className="block text-[13px] text-black/55">{children}</span>;
 }
@@ -481,15 +492,7 @@ export default function Page() {
           </div>
         </div>
       </Phase>
-      <Media
-        src="/elan/macro.jpg"
-        alt={t(
-          'Gros plan 3D : le chiffre domine, la trame de points dessine la vitesse en bas de l’écran',
-          '3D close-up: the number dominates, the dot field draws the pace at the bottom of the screen'
-        )}
-        width={1700}
-        height={1062}
-      />
+      <Wide name="r-effort" ground="#f3f3f1" alt={t('Rendu 3D, très gros plan : le verre vu en angle rasant, le chiffre 320 domine, la trame de points au premier plan', '3D render, extreme close-up: the glass at a grazing angle, the figure 320 dominates, the field of dots in the foreground')} note={<span className="opacity-60">{t('Rendu 3D.', '3D render.')}</span>} />
 
       {/* too fast: the one dark room of the page. The film of a session, then the moment the glass turns rose */}
       <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. La couleur n’est jamais seule à porter l’information, le mot la répète toujours.', '“Slow down”, “Speed up”: an instruction rather than a statement. Colour never carries the information alone, the word always repeats it.')}</p>}>
@@ -499,18 +502,8 @@ export default function Page() {
           ))}
         </div>
       </Phase>
+      <Wide dark name="r-night" ground="#030303" alt={t('Rendu 3D de nuit : l’écran rosé affiche « Trop vite, 3:48 /km, ralentis », sa lumière laisse une traînée le long du balancement du bras', '3D night render: the rose screen reads “Trop vite, 3:48 /km, ralentis”, its light leaves a trail along the swing of the arm')} note={<><span className="opacity-60">{t('Rendu 3D · la traînée est simulée.', '3D render · the trail is simulated.')}</span> {t('La lumière de l’écran, étirée par le balancement du bras.', 'The light of the screen, drawn out by the swing of the arm.')}</>} />
       <div className={`fine-wide ${styles.night}`}>
-        <div className={styles.nightShot}>
-          <Media
-        src="/elan/night.jpg"
-        alt={t(
-          'Rendu 3D de nuit : l’écran passe au rosé quand l’allure est trop rapide, le mot « Trop vite » le dit aussi',
-          '3D night render: the screen turns rose when the pace is too fast, and the words “Trop vite” say it too'
-        )}
-        width={1700}
-        height={1062}
-      />
-        </div>
         <div className={styles.nightFilm}>
           <Media video src="/motion/elan-interval.mp4" width={1920} height={1080} alt={t('Animation : trois montres passent d’un écran de séance au suivant, décalées', 'Animation: three watches move from one session screen to the next, out of step')} />
         </div>
@@ -535,6 +528,8 @@ export default function Page() {
           ))}
         </div>
       </Phase>
+
+      <Wide name="r-rest" ground="#edf1f6" alt={t('Rendu 3D : la montre en récupération, écran bleuté, 0:42, puis 400 m', '3D render: the watch in recovery, bluish screen, 0:42, then 400 m')} note={<span className="opacity-60">{t('Rendu 3D.', '3D render.')}</span>} />
 
       <Phase flip tone="plain" air="open" lap={8} lapLabel={t('Huit répétitions terminées', 'Eight repetitions done')} word={t('Après · iPhone', 'After · iPhone')} figure="7 / 8" title={t('À l’arrivée, le verdict d’abord.', 'At the finish, the verdict first.')} text={<p>{t('Sept répétitions sur huit dans la cible. Le détail vient ensuite, pour qui le veut : chaque répétition avec son écart, et l’empreinte de la séance.', 'Seven repetitions out of eight on target. The detail comes after, for those who want it: each repetition with its gap, and the session’s fingerprint.')}</p>}>
         <div className={styles.endRow}>

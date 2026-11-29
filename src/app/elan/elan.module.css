@@ -44,3 +44,74 @@
 .smoke {
   background: linear-gradient(165deg, #2b2d32 0%, #45484f 55%, #666a72 100%);
 }
+
+/* ───────── Élan, told as one session ───────── */
+.page { }
+.phase { margin: 0 -8px; padding: var(--air) 8px; background: var(--ground); color: var(--ink); --ground: transparent; --ink: #0a0a0a; --air: 13vh; }
+@media (min-width: 768px) { .phase { margin: 0 -12px; padding: var(--air) 12px; } }
+/* the ground takes the faintest tint of the glass in that state */
+.phase[data-tone='effort'] { --ground: #f3f3f1; }
+.phase[data-tone='rest'] { --ground: #edf1f6; --ink: #1b2a3d; }
+.phase[data-tone='fast'] { --ground: #030303; --ink: #f3dfe0; padding-bottom: 5vh; }
+/* the room follows the effort */
+.phase[data-air='tight'] { --air: 7vh; }
+.phase[data-air='open'] { --air: 15vh; }
+.phase[data-air='wide'] { --air: 24vh; }
+.phaseGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 12px; align-items: start; }
+@media (min-width: 1024px) {
+  .phaseGrid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .phaseSay { grid-column: 1 / span 5; grid-row: 1; }
+  .phaseShow { grid-column: 7 / -1; grid-row: 1; align-self: center; }
+  .phaseSay.flip { grid-column: 8 / -1; }
+  .phaseShow.flipShow { grid-column: 1 / span 6; }
+}
+/* the figure the watch shows at that moment, as large as the page allows */
+.figure { margin: 0.16em 0 0.2em -0.04em; font-size: clamp(76px, 11.5vw, 290px); font-weight: 500; line-height: 0.84; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figure small { margin-left: 0.12em; font-size: 0.2em; font-weight: 500; letter-spacing: -0.02em; opacity: 0.6; }
+.phase[data-tone='fast'] .figure { color: #f0a9ae; }
+.phase[data-tone='rest'] .figure { color: #3d5b82; }
+.phase[data-air='wide'] .figure { font-size: clamp(64px, 7.5vw, 190px); }
+/* watch screens: three sizes, none above their 440 pixels on any display */
+.wS, .wM, .wL { margin: 0; }
+.wS { width: clamp(96px, 9.5vw, var(--w-cap-s)); --w-cap-s: 220px; }
+.wM { width: clamp(120px, 12.5vw, var(--w-cap)); }
+.wL { width: clamp(200px, 21vw, var(--w-cap)); }
+.wS, .wM, .wL { --w-cap: 440px; }
+@media (min-resolution: 1.25dppx) { .wS, .wM, .wL { --w-cap: 352px; } }
+@media (min-resolution: 1.5dppx) { .wS, .wM, .wL { --w-cap: 293px; } }
+@media (min-resolution: 2dppx) { .wS, .wM, .wL { --w-cap: 220px; } }
+@media (min-resolution: 3dppx) { .wS, .wM, .wL { --w-cap: 147px; } }
+.watchRow { display: flex; flex-wrap: wrap; gap: 20px 3.2vw; align-items: flex-start; }
+.startRow, .effortRow { display: flex; flex-wrap: wrap; gap: 40px 5vw; align-items: center; }
+.endRow { display: grid; gap: 44px; }
+.phonesRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-items: start; }
+@media (min-width: 768px) { .phonesRow { grid-template-columns: repeat(3, minmax(0, 300px)); gap: 12px 2vw; } }
+
+/* the read in three beats, at its real speed */
+.glance { display: block; text-align: left; }
+.glanceRun { display: block; }
+.face { position: relative; display: block; width: clamp(180px, 17vw, 330px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #2b2c2e, #111213 72%); color: #fff; }
+.gTint { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(214, 214, 210, 0.34), rgba(120, 121, 120, 0.12) 70%); }
+.gWord { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(11px, 0.95vw, 18px); letter-spacing: 0.01em; opacity: 0.85; }
+.gNum { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: clamp(54px, 5.6vw, 108px); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
+.gNum small { margin-left: 0.08em; font-size: 0.24em; letter-spacing: 0; opacity: 0.7; }
+.beats { display: flex; gap: 22px; margin-top: 16px; font-size: 13px; line-height: 1.4; }
+.beat { display: grid; }
+.glanceRun[data-run] .gTint, .glanceRun[data-run] .gWord, .glanceRun[data-run] .gNum, .glanceRun[data-run] .beat { animation: beat 180ms linear both; }
+.glanceRun[data-run] .gTint, .glanceRun[data-run] .beat:nth-child(1) { animation-delay: 200ms; }
+.glanceRun[data-run] .gWord, .glanceRun[data-run] .beat:nth-child(2) { animation-delay: 500ms; }
+.glanceRun[data-run] .gNum, .glanceRun[data-run] .beat:nth-child(3) { animation-delay: 1000ms; }
+@keyframes beat { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glanceRun[data-run] * { animation: none !important; } }
+
+/* The night: the one dark room of the page. The picture and the film sit in it at their own size, never enlarged
+   beyond their pixels, and the picture's edges fade into the room. */
+.night { margin: -8px -8px 0; background: #030303; padding: 4vh 8px 10vh; }
+@media (min-width: 768px) { .night { margin: -8px -12px 0; padding: 2vh 12px 11vh; } }
+.nightFilm, .nightShot { margin: 0 auto; }
+.nightShot { max-width: min(100%, var(--shot)); --shot: 1700px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.nightFilm { max-width: min(100%, var(--film)); --film: 1920px; margin-top: 8vh; }
+@media (min-resolution: 1.25dppx) { .nightFilm { --film: 1536px; } .nightShot { --shot: 1360px; } }
+@media (min-resolution: 1.5dppx) { .nightFilm { --film: 1280px; } .nightShot { --shot: 1133px; } }
+@media (min-resolution: 2dppx) { .nightFilm { --film: 960px; } .nightShot { --shot: 850px; } }
+@media (min-resolution: 3dppx) { .nightFilm { --film: 640px; } .nightShot { --shot: 567px; } }

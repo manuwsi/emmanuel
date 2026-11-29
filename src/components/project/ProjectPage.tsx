@@ -25,7 +25,10 @@ export function ProjectPage({
   lede,
   hero,
   children,
+  className = '',
 }: {
+  /** A hook for one case's own composition; the others are untouched. */
+  className?: string;
   title: string;
   subtitle: string;
   meta: Meta;
@@ -47,7 +50,7 @@ export function ProjectPage({
   ];
 
   return (
-    <main className="relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a] [scroll-snap-type:none]">
+    <main className={`relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a] [scroll-snap-type:none] ${className}`}>
       <Header crumb={title} />
 
       <div className="px-2 pt-24 md:px-3 md:pt-[24vh]">

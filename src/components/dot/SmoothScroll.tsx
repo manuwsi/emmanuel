@@ -17,6 +17,10 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     if (off || reducedMotion()) return;
+    // On Proxy, on a touch screen, the library is not started at all. It would not smooth anything there (a finger
+    // moves the page natively), yet it still listens to every touch with the right to hold it, which makes the system
+    // wait for the page's script before each gesture: the page then answers the finger late whenever it is busy.
+    if (tuned && window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
     let lenis: L | null = null;
     let raf = 0;
     let alive = true;

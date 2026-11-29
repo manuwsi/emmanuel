@@ -100,7 +100,9 @@ export function Onde({ state, tick, alt, onLive, view = 'wide' }: { state: Shown
       let lamp = 0;
       let lampTo = 0;
       let now: Shown = 'work';
-      let scale = Math.min(window.devicePixelRatio || 1, 2);
+      // a phone draws the water with fewer pixels from the start and gives up sooner: its graphics chip also has the page to move
+      const phone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      let scale = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
       let raf = 0;
       let last = 0;
       let dead = false;
@@ -186,7 +188,7 @@ export function Onde({ state, tick, alt, onLive, view = 'wide' }: { state: Shown
         acc += dt;
         count += 1;
         if (count === 50) {
-          if (acc / count > 0.04) {
+          if (acc / count > (phone ? 0.026 : 0.04)) {
             if (cuts < 3) {
               cuts += 1;
               scale *= 0.75;

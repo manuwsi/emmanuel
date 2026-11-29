@@ -34,6 +34,37 @@ export function TrustLine() {
     if (!el || !tr) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pts = Array.from(tr.querySelectorAll<HTMLElement>('[data-x]'));
+    // On a touch screen the system moves the page on its own thread, and a script that follows the scroll is always a
+    // little behind it. Nothing follows the finger there: the line plays once, when it is reached.
+    if (!calm.matches && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      const w = tr.clientWidth;
+      pts.forEach((pt) => {
+        pt.style.transform = `translate3d(${-((Number(pt.dataset.x) - 1.5) / 100) * w}px,0,0)`;
+        (pt.lastElementChild as HTMLElement).style.opacity = '0';
+      });
+      setLate(false);
+      let timer = 0;
+      const once = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          once.disconnect();
+          pts.forEach((pt, i) => {
+            const name = pt.lastElementChild as HTMLElement;
+            pt.style.transition = `transform 1400ms cubic-bezier(0.165, 0.84, 0.44, 1) ${i * 110}ms`;
+            pt.style.transform = 'translate3d(0,0,0)';
+            name.style.transition = `opacity 600ms ease ${900 + i * 110}ms`;
+            name.style.opacity = '1';
+          });
+          timer = window.setTimeout(() => setLate(true), 900);
+        },
+        { rootMargin: '0px 0px -30% 0px' }
+      );
+      once.observe(el);
+      return () => {
+        once.disconnect();
+        window.clearTimeout(timer);
+      };
+    }
     let raf = 0;
     let near = false;
     let was = -1;

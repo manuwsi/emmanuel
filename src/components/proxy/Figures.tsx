@@ -18,6 +18,10 @@ export function useSeen<E extends Element>(threshold = 0.35) {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setOn(true);
+    // On a phone a figure is often taller than the window, and a share of its own height is reached late (the request
+    // of 10:40 waited for 62 % of the window to be filled before it built itself) or never. There, a figure is
+    // "reached" when its top has come a quarter of the way up the window.
+    const narrow = window.matchMedia('(max-width: 767px)').matches;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -25,7 +29,7 @@ export function useSeen<E extends Element>(threshold = 0.35) {
           io.disconnect();
         }
       },
-      { threshold }
+      narrow ? { rootMargin: '0px 0px -24% 0px', threshold: 0 } : { threshold }
     );
     io.observe(el);
     return () => io.disconnect();

@@ -492,7 +492,15 @@ export default function Page() {
           </div>
         </div>
       </Phase>
-      <Wide name="r-effort" ground="#f3f3f1" alt={t('Rendu 3D, très gros plan : le verre vu en angle rasant, le chiffre 320 domine, la trame de points au premier plan', '3D render, extreme close-up: the glass at a grazing angle, the figure 320 dominates, the field of dots in the foreground')} note={<span className="opacity-60">{t('Rendu 3D.', '3D render.')}</span>} />
+      <Media
+        src="/elan/macro.jpg"
+        alt={t(
+          'Gros plan 3D : le chiffre domine, la trame de points dessine la vitesse en bas de l’écran',
+          '3D close-up: the number dominates, the dot field draws the pace at the bottom of the screen'
+        )}
+        width={1700}
+        height={1062}
+      />
 
       {/* too fast: the one dark room of the page. The film of a session, then the moment the glass turns rose */}
       <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. La couleur n’est jamais seule à porter l’information, le mot la répète toujours.', '“Slow down”, “Speed up”: an instruction rather than a statement. Colour never carries the information alone, the word always repeats it.')}</p>}>
@@ -528,8 +536,6 @@ export default function Page() {
           ))}
         </div>
       </Phase>
-
-      <Wide name="r-rest" ground="#edf1f6" alt={t('Rendu 3D : la montre en récupération, écran bleuté, 0:42, puis 400 m', '3D render: the watch in recovery, bluish screen, 0:42, then 400 m')} note={<span className="opacity-60">{t('Rendu 3D.', '3D render.')}</span>} />
 
       <Phase flip tone="plain" air="open" lap={8} lapLabel={t('Huit répétitions terminées', 'Eight repetitions done')} word={t('Après · iPhone', 'After · iPhone')} figure="7 / 8" title={t('À l’arrivée, le verdict d’abord.', 'At the finish, the verdict first.')} text={<p>{t('Sept répétitions sur huit dans la cible. Le détail vient ensuite, pour qui le veut : chaque répétition avec son écart, et l’empreinte de la séance.', 'Seven repetitions out of eight on target. The detail comes after, for those who want it: each repetition with its gap, and the session’s fingerprint.')}</p>}>
         <div className={styles.endRow}>

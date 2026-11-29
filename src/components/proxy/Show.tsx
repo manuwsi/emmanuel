@@ -52,7 +52,7 @@ export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, classN
   }, []);
   return (
     <figure data-k={k} className={className}>
-      <div ref={wrap} className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maxWidth: fit ? `min(${fit}, ${w * max}px)` : w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
+      <div ref={wrap} className={`relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${over ? 'max-md:-mr-2' : ''}`} style={{ maxWidth: fit ? `min(${fit}, ${w * max}px)` : w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
         <div style={{ width: `max(100%, ${w * min}px)` }}>
           <Proto id={id} region={rect} label={label} eager={eager} className="w-full bg-white" />
         </div>

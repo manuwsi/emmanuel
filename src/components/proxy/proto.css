@@ -237,3 +237,36 @@ html.px-lift [data-hero-photo] {
 @media (prefers-reduced-motion: reduce) {
   .px-moment, .px-moment * { transition-duration: 0.01ms !important; transition-delay: 0ms !important; animation: none !important; }
 }
+
+/* ───────── The week: three moments in full, the others in one picture ─────────
+   In the gallery a moment that is not one of the three is its sentence and the whole screen, large; its parts seen
+   from close are one gesture away, in the study. */
+[data-reading="gallery"] .px-study { display: none; }
+@media (min-width: 1024px) {
+  [data-reading="gallery"] .px-minor .px-minor-say { grid-column: var(--g); }
+  [data-reading="gallery"] .px-minor .px-minor-plan { grid-column: var(--g); }
+  [data-reading="gallery"] .px-minor .px-mark { display: none; }
+}
+
+/* ───────── The trust line ───────── */
+.px-trust-name { position: absolute; }
+@media (max-width: 767px) {
+  .px-trust-name { left: 34px; top: 0; transform: translateY(-50%); white-space: nowrap; }
+}
+@media (min-width: 768px) {
+  .px-trust-name { top: 2.3em; left: 0; width: 8.6em; transform: translateX(-50%); text-align: center; line-height: 1.3; color: rgba(0, 0, 0, 0.7); }
+  .px-trust-name[data-row="1"] { top: 5.1em; }
+  .px-trust-name[data-end="first"] { left: -0.73em; transform: none; text-align: left; }
+  .px-trust-name[data-end="last"] { left: auto; right: -0.73em; transform: none; text-align: right; }
+}
+
+/* ───────── On a phone, nothing stays over what is being read ─────────
+   The name and the links at the bottom of the screen are there on the opening and at the end of the page; in between
+   they step back, so that no line of the case passes under them. */
+@media (max-width: 767px) {
+  .px-page > a.bottom-0, .px-page > nav.bottom-0 { transition: opacity 350ms var(--px-out), visibility 0s; }
+  .px-page[data-mid] > a.bottom-0, .px-page[data-mid] > nav.bottom-0 { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 350ms var(--px-out), visibility 0s linear 350ms; }
+}
+
+/* the three moments the week turns on are a little larger on the line of the week */
+.px-week-stop[href="#m1040"] .px-week-dot, .px-week-stop[href="#m1117"] .px-week-dot, .px-week-stop[href="#m1431"] .px-week-dot { width: 8px; height: 8px; }

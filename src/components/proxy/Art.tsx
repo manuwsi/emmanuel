@@ -33,13 +33,18 @@ export function TrustLine() {
     const tr = track.current;
     if (!el || !tr) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // a phone reads the line from top to bottom: the domains come down it instead of crossing the window
+    const tall = window.matchMedia('(max-width: 767px)');
     const pts = Array.from(tr.querySelectorAll<HTMLElement>('[data-x]'));
+    const from = (pt: HTMLElement, e: number) => {
+      const d = -(1 - e) * ((Number(pt.dataset.x) - 1.5) / 100);
+      return tall.matches ? `translate3d(0,${d * tr.clientHeight}px,0)` : `translate3d(${d * tr.clientWidth}px,0,0)`;
+    };
     // On a touch screen the system moves the page on its own thread, and a script that follows the scroll is always a
     // little behind it. Nothing follows the finger there: the line plays once, when it is reached.
     if (!calm.matches && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-      const w = tr.clientWidth;
       pts.forEach((pt) => {
-        pt.style.transform = `translate3d(${-((Number(pt.dataset.x) - 1.5) / 100) * w}px,0,0)`;
+        pt.style.transform = from(pt, 0);
         (pt.lastElementChild as HTMLElement).style.opacity = '0';
       });
       setLate(false);
@@ -50,9 +55,9 @@ export function TrustLine() {
           once.disconnect();
           pts.forEach((pt, i) => {
             const name = pt.lastElementChild as HTMLElement;
-            pt.style.transition = `transform 1400ms cubic-bezier(0.165, 0.84, 0.44, 1) ${i * 110}ms`;
+            pt.style.transition = `transform 1300ms cubic-bezier(0.165, 0.84, 0.44, 1) ${i * 110}ms`;
             pt.style.transform = 'translate3d(0,0,0)';
-            name.style.transition = `opacity 600ms ease ${900 + i * 110}ms`;
+            name.style.transition = `opacity 600ms ease ${800 + i * 110}ms`;
             name.style.opacity = '1';
           });
           timer = window.setTimeout(() => setLate(true), 900);
@@ -75,17 +80,20 @@ export function TrustLine() {
       const p = calm.matches ? 1 : clamp((vh * 0.94 - el.getBoundingClientRect().top) / (vh * 0.52));
       if (p === was) return;
       was = p;
-      const w = tr.clientWidth;
       pts.forEach((pt, i) => {
         // each domain leaves a little after the one before, and slows down as it reaches its place
         const e = inOut(clamp((p - i * 0.06) / 0.74));
-        pt.style.transform = `translate3d(${-(1 - e) * ((Number(pt.dataset.x) - 1.5) / 100) * w}px,0,0)`;
+        pt.style.transform = from(pt, e);
         (pt.lastElementChild as HTMLElement).style.opacity = String(clamp((e - 0.8) / 0.2));
       });
       setLate(p > 0.5);
     };
     const ask = () => {
       if (near && !raf) raf = requestAnimationFrame(draw);
+    };
+    const again = () => {
+      was = -1;
+      ask();
     };
     const io = new IntersectionObserver(
       ([e]) => {
@@ -97,45 +105,37 @@ export function TrustLine() {
     io.observe(el);
     draw();
     window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    calm.addEventListener('change', ask);
+    window.addEventListener('resize', again);
+    calm.addEventListener('change', again);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', ask);
-      window.removeEventListener('resize', ask);
-      calm.removeEventListener('change', ask);
+      window.removeEventListener('resize', again);
+      calm.removeEventListener('change', again);
     };
   }, []);
   return (
-    <figure ref={ref}>
-      <div className="flex justify-between text-[14px] leading-[1.6] md:text-[13px]">
-        <span>{t('Proxy demande tout', 'Proxy asks for everything')}</span>
+    <figure ref={ref} className="px-trust text-[15px] md:text-[clamp(13px,0.92vw,22px)]">
+      <div className="flex items-baseline justify-between leading-[1.3]">
+        <span className="font-medium md:text-[1.45em] md:tracking-[-0.02em]">{t('Proxy demande tout', 'Proxy asks for everything')}</span>
         <span className="hidden tabular-nums text-black/60 md:inline">{late ? t('Trois semaines plus tard', 'Three weeks later') : t('Premier jour', 'Day one')}</span>
-        <span>{t('Proxy agit en silence', 'Proxy acts silently')}</span>
+        <span className="font-medium max-md:hidden md:text-[1.45em] md:tracking-[-0.02em]">{t('Proxy agit en silence', 'Proxy acts silently')}</span>
       </div>
-      <div ref={track} className="relative mt-6 h-[150px] md:h-[110px]">
-        <div className="absolute left-0 right-0 top-[9px] h-px bg-black/20" />
-        <div className="absolute left-0 top-[4px] h-[11px] w-px bg-black/40" />
-        <div className="absolute right-0 top-[4px] h-[11px] w-px bg-black/40" />
+      <div ref={track} className="relative mt-5 h-[330px] md:mt-[1.7em] md:h-[8.2em]">
+        <div className="absolute bg-black/25 max-md:bottom-0 max-md:left-[9px] max-md:top-0 max-md:w-px md:left-0 md:right-0 md:top-[0.73em] md:h-px" />
+        <div className="absolute bg-black/40 max-md:left-[4px] max-md:top-0 max-md:h-px max-md:w-[11px] md:left-0 md:top-[0.3em] md:h-[0.86em] md:w-px" />
+        <div className="absolute bg-black/40 max-md:bottom-0 max-md:left-[4px] max-md:h-px max-md:w-[11px] md:right-0 md:top-[0.3em] md:h-[0.86em] md:w-px" />
         {doms.map((d, i) => (
-          <div key={d.name} data-x={d.x} className="absolute top-0 w-0" style={{ left: `${d.x}%` }}>
-            <span className="block h-[19px] w-[19px] -translate-x-1/2 rounded-full border-[5px] border-white" style={{ background: INK }} />
-            <span
-              className="absolute w-[96px] text-[12px] leading-snug text-black/60 md:w-[130px] md:text-[13px]"
-              style={{
-                top: i % 2 ? 70 : 30,
-                left: i === 0 ? -13.5 : i === doms.length - 1 ? 'auto' : 0,
-                right: i === doms.length - 1 ? -13.5 : 'auto',
-                transform: i === 0 || i === doms.length - 1 ? 'none' : 'translateX(-50%)',
-                textAlign: i === 0 ? 'left' : i === doms.length - 1 ? 'right' : 'center',
-              }}
-            >
+          <div key={d.name} data-x={d.x} className="absolute max-md:left-0 max-md:top-[calc(var(--x)*1%)] max-md:h-0 md:left-[calc(var(--x)*1%)] md:top-0 md:w-0" style={{ ['--x' as string]: d.x }}>
+            <span className="block h-[19px] w-[19px] rounded-full border-[5px] border-white max-md:-translate-y-1/2 md:h-[1.46em] md:w-[1.46em] md:-translate-x-1/2 md:border-[0.38em]" style={{ background: INK }} />
+            <span className="px-trust-name" data-row={i % 2} data-end={i === 0 ? 'first' : i === doms.length - 1 ? 'last' : undefined}>
               {d.name}
             </span>
           </div>
         ))}
       </div>
+      <p className="mt-5 font-medium leading-[1.3] md:hidden">{t('Proxy agit en silence', 'Proxy acts silently')}</p>
     </figure>
   );
 }

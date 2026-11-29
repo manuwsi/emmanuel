@@ -29,6 +29,10 @@ const GRID = 'grid grid-cols-1 gap-x-3 md:grid-cols-12';
 /** The folio's own display voice: General Sans, medium, tight. Proxy's serif stays inside its screens. */
 const H = 'text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(30px,1.56vw,40px)] md:leading-[1.12]';
 /** How far a live part of the interface may grow past its own pixels on a wide window: it keeps the share of the window it has at 1440. */
+// the statement of a chapter, and of the three moments the week turns on: one size above the rest
+const HX = 'text-[26px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[clamp(38px,2.6vw,64px)] md:leading-[1.06] md:tracking-[-0.035em]';
+// the title of a moment told in one picture
+const HM = 'text-[21px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[clamp(22px,1.3vw,32px)] md:leading-[1.16]';
 const BIG = 1.75;
 
 
@@ -52,6 +56,9 @@ const R = {
   weekOffer: [1040, 76, 400, 236],
   weekKept: [1040, 312, 400, 212],
   errNext: [40, 548, 600, 194],
+  // the same two, framed on their text alone: on a phone they then fit the screen at reading size
+  errFactsPhone: [40, 288, 484, 256],
+  errNextPhone: [40, 548, 484, 194],
   // the presence and its sentence, on the three screens that carry a state
   nowWork: [40, 84, 960, 196],
   nowWait: [40, 100, 960, 196],
@@ -86,11 +93,11 @@ function Note({ label, lede, more, children, className = '' }: { label: string; 
 /** The 30-second read: three short statements. */
 function Summary({ items }: { items: { k: string; v: string }[] }) {
   return (
-    <div className={`grid grid-cols-1 gap-6 border-t border-[#dcdfe2] pt-3 md:grid-cols-12 md:gap-3 ${FT}`}>
+    <div className="grid grid-cols-1 gap-x-3 gap-y-9 border-t border-[#dcdfe2] pt-3 xl:grid-cols-12">
       {items.map((x) => (
-        <div key={x.k} className="md:col-span-4">
-          <span className="block text-black/60">{x.k}</span>
-          <p className="mt-1 max-w-[46ch]">{x.v}</p>
+        <div key={x.k} className="xl:col-span-4">
+          <span className={`${FT} block text-black/60`}>{x.k}</span>
+          <p className={`${H} mt-3 max-w-[22em] xl:mt-[3vh] xl:pr-[9%]`}>{x.v}</p>
         </div>
       ))}
     </div>
@@ -150,7 +157,6 @@ function Bleed({ children, className = '' }: { children: ReactNode; className?: 
  */
 const STACK = 'items-start gap-x-3 max-lg:gap-y-10 max-lg:[&>*]:!col-start-1 max-lg:[&>*]:![grid-row:auto] max-lg:[&>*]:!mt-0';
 const G12 = `grid grid-cols-12 max-lg:[&>*]:!col-span-12 ${STACK}`;
-const G9 = `grid grid-cols-9 max-lg:[&>*]:!col-span-9 ${STACK}`;
 const G8 = `grid grid-cols-8 max-lg:[&>*]:!col-span-8 ${STACK}`;
 
 /** What a tick on a plate points at, when that part is not enlarged next to it. */
@@ -192,7 +198,9 @@ function Beat({
   sayClass = 'col-span-5',
   wideClass = 'col-span-4 col-start-9',
   last = false,
+  major,
 }: {
+  major?: string;
   m: Moment;
   title: string;
   state: string;
@@ -243,7 +251,8 @@ function Beat({
   // one gesture away in the gallery and unfolded in the study
   const say = (
     <>
-      <h3 className={`${H} max-w-[21ch]`}>{title}</h3>
+      {major && <p className={`${FT} mb-3 tabular-nums text-black/60 md:mb-[2vh]`}>{major}</p>}
+      <h3 className={major ? `${HX} max-w-[19ch]` : `${HM} max-w-[24ch]`}>{title}</h3>
       <div className={`${FT} mt-4 max-w-[440px] text-black/70`}>
         <p>{lede}</p>
         {(body || more) && (
@@ -258,7 +267,7 @@ function Beat({
   const track = plan === 'right' ? 'lg:col-span-8 lg:col-start-1' : plan === 'left3' ? 'lg:col-span-9 lg:col-start-4' : 'lg:col-span-8 lg:col-start-5';
   const pinned = plan === 'right' ? 'lg:col-span-4 lg:col-start-9' : plan === 'left3' ? 'lg:col-span-3 lg:col-start-1' : 'lg:col-span-4 lg:col-start-1';
   return (
-    <article ref={ref} id={m.id} data-chapter={`${m.day} · ${m.time}`} className={`scroll-mt-28 ${last ? '' : 'pb-20 md:pb-[18vh]'}`}>
+    <article ref={ref} id={m.id} data-chapter={`${m.day} · ${m.time}`} className={`scroll-mt-28 ${major ? 'px-major' : 'px-minor'} ${last ? '' : major ? 'pb-24 md:pb-[22vh] md:pt-[5vh]' : 'pb-16 md:pb-[13vh]'}`}>
       <BeatHead m={m} label={state} />
       {/* on a phone: the words, then the pictures composed for a phone */}
       <div className="md:hidden">
@@ -273,16 +282,16 @@ function Beat({
               {wide && <div className={`row-start-1 lg:pt-[7px] ${wideClass}`}>{wide}</div>}
             </div>
             {lead}
-            {children && <div className="mt-10 lg:mt-[10vh]">{children}</div>}
+            {children && <div className={`mt-10 lg:mt-[10vh] ${major ? '' : 'px-study'}`}>{children}</div>}
           </>
         ) : (
           <div className="grid grid-cols-1 gap-x-3 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-            <div className={`lg:row-start-1 ${track}`}>{say}</div>
+            <div className={`px-minor-say lg:row-start-1 ${track}`} style={{ ['--g' as string]: plan === 'right' ? '1 / span 4' : '9 / span 4' }}>{say}</div>
             {/* the plan: it spans the whole moment and stays in the window while the rest passes */}
-            <div className={`max-lg:mt-10 max-lg:w-[62%] lg:row-span-2 lg:row-start-1 ${pinned}`}>
+            <div className={`px-minor-plan max-lg:mt-10 max-lg:w-[62%] lg:row-span-2 lg:row-start-1 ${pinned}`} style={{ ['--g' as string]: plan === 'right' ? '5 / span 8' : '1 / span 8' }}>
               <div className="lg:sticky lg:top-[16vh] lg:pt-[7px]">{wide}</div>
             </div>
-            {children && <div className={`mt-10 lg:row-start-2 lg:mt-[9vh] ${track}`}>{children}</div>}
+            {children && <div className={`mt-10 lg:row-start-2 lg:mt-[9vh] ${track} ${major ? '' : 'px-study'}`}>{children}</div>}
           </div>
         )}
       </div>
@@ -336,8 +345,29 @@ function Case() {
                   [t('Outils', 'Tools'), t('Prototype codé en HTML/CSS, avec Claude', 'Prototype coded in HTML/CSS, with Claude')],
   ];
 
+  // on a phone the bottom bar is there on the opening and at the end; while the case is being read it steps back
+  const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = page.current;
+    if (!el) return;
+    const rests = Array.from(el.querySelectorAll('[data-nav-rest]'));
+    const [top, end] = [rests[0], rests[rests.length - 1]];
+    let atTop = true;
+    let atEnd = false;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (e.target === top) atTop = e.isIntersecting;
+        else if (e.target === end) atEnd = e.isIntersecting || e.boundingClientRect.top < 0;
+      });
+      el.toggleAttribute('data-mid', !atTop && !atEnd);
+    });
+    io.observe(top);
+    if (end !== top) io.observe(end);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <main className="px-page relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
+    <main ref={page} className="px-page relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="Proxy" />
       <ReadingSwitch />
       <WeekBar moments={moments} label={t('Les moments de la semaine', 'The moments of the week')} />
@@ -380,7 +410,7 @@ function Case() {
         {/* on a phone: the same opening, in reading order, and nothing moves with the scroll */}
         <section className="px-2 pb-12 pt-[72px] md:hidden">
           <LivePresence state="work" size={7} />
-          <h1 className="mt-6 text-[76px] font-medium leading-[0.86] tracking-[-0.05em]">Proxy</h1>
+          <h1 data-nav-rest className="mt-6 text-[76px] font-medium leading-[0.86] tracking-[-0.05em]">Proxy</h1>
           <p className={`${FT} mt-4 text-black/60`}>{t('Agent IA personnel, pensé autour de la supervision humaine', 'A personal AI agent, designed around human oversight')}</p>
           <p className={`${H} mt-5 max-w-[15em]`}>{t('Laisser un agent IA agir à sa place, et garder la main sur ce qu’il fait.', 'Let an AI agent act on your behalf, and stay in control of what it does.')}</p>
           <div className="-mx-2 mt-7">
@@ -455,12 +485,12 @@ function Case() {
               </Why>
             </div>
             <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-            <div className="md:col-span-12 md:pt-6">
+            <div className="md:col-span-12 md:pt-[5vh]">
               <Summary
                 items={[
-                  { k: t('Le problème', 'The problem'), v: t('Avec un agent IA, la supervision se joue au moment de l’action. L’avant (ce qu’on l’autorise à faire) et l’après (ce qu’il a fait) restent peu travaillés.', 'With an AI agent, supervision happens at the moment of action. The before (what it is allowed to do) and the after (what it did) get little attention.') },
-                  { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Un agent personnel et son interface : des règles par domaine, des demandes de validation, un journal avec délai d’annulation et un bilan de la semaine.', 'A personal agent and its interface: rules per domain, approval requests, a log with an undo window and a weekly summary.') },
-                  { k: t('Le parti pris', 'The stance'), v: t('La confiance se règle domaine par domaine : tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'Trust is set domain by domain: everything starts on “Propose”, then each domain finds its level.') },
+                  { k: t('Le problème', 'The problem'), v: t('Un agent IA se surveille au moment où il agit. Ce qu’on l’autorise à faire, avant, et ce qu’il a fait, après, restent peu travaillés.', 'An AI agent is supervised while it acts. What it is allowed to do, before, and what it did, after, get little attention.') },
+                  { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Des règles par domaine, des demandes de validation, un journal avec délai d’annulation, un bilan de la semaine.', 'Rules per domain, approval requests, a log with an undo window, a weekly review.') },
+                  { k: t('Le parti pris', 'The stance'), v: t('La confiance se règle domaine par domaine. Tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'Trust is set domain by domain. Everything starts on “Propose”, then each domain finds its level.') },
                 ]}
               />
             </div>
@@ -468,27 +498,26 @@ function Case() {
 
           {/* 02 — THE PROBLEM: the label in the margin, the sentence on the axis the summary has just set, the figure across the window */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
-            <p className={`${H} max-w-[24ch] md:col-span-7 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</p>
+            <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</p>
             <Note label={t('02 → Le problème', '02 → The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
               <p>{t('ChatGPT agent demande la permission avant les actions qui ont des conséquences ; Claude dans Chrome fonctionne par autorisations, site par site. L’OWASP classe l’injection de prompt au premier rang des risques des applications LLM.', 'ChatGPT agent asks for permission before actions with consequences; Claude in Chrome works with site-by-site permissions. OWASP ranks prompt injection as the top risk for LLM applications.')}</p>
               <p>{t('Or le bon réglage dépend de la tâche : Léa veut ses factures classées sans qu’on lui demande, mais relire chaque courriel à un nouveau client.', 'Yet the right setting depends on the task: Léa wants her invoices filed without being asked, but to read every email to a new client.')}</p>
             </Note>
-            <figure className="md:col-span-12 md:pt-[9vh]">
+            <figure className="md:col-span-12 md:pt-[7vh]">
               <TrustLine />
               <Cap className="mt-4 md:ml-[calc((100%+12px)/3)]">{t('Au premier jour, tout est réglé sur « Proposer ». Trois semaines plus tard, chaque domaine a trouvé sa place.', 'On day one, everything is set to “Propose”. Three weeks later, each domain has found its place.')}</Cap>
             </figure>
           </section>
 
-          {/* 03 — THE MODEL */}
-          <section className="grid grid-cols-1 gap-x-3 pt-24 md:grid-cols-12 md:pt-[20vh]">
-            <Note label={t('03 → Le modèle', '03 → The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} className="md:col-span-4">
+          {/* 03 — THE MODEL: the label in the margin, the sentence on the axis, the four levels as one ramp across the page */}
+          <div className="-mx-2 pt-24 md:-mx-3 md:pt-[20vh]">
+            <Autonomy
+              margin={
+                <Note label={t('03 → Le modèle', '03 → The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
             <p>{t('Avant les écrans, j’ai posé ce modèle, et appuyé ses règles sur la recherche publiée. Chaque écran du case en est un état.', 'Before the screens, I laid out this model, and grounded its rules in published research. Every screen in the case is one of its states.')}</p>
             </Note>
-          </section>
-
-          {/* the four levels, as one ramp across the page */}
-          <div className="-mx-2 pt-12 md:-mx-3 md:pt-[8vh]">
-            <Autonomy />
+              }
+            />
           </div>
 
           <section className="pt-16 md:pt-[14vh]">
@@ -661,6 +690,7 @@ function Case() {
             {/* 10:40 */}
             <Beat
               m={M.m1040}
+              major={t('Moment clé · 1 / 3', 'Key moment · 1 / 3')}
               state={stateLabel.wait}
               phone={
                 <>
@@ -736,8 +766,8 @@ function Case() {
               wide={
                 <Planche id="journal" n="07" name={t('Le journal, dans le produit', 'The log, in the product')} label={t('Proxy, le journal de la journée', 'Proxy, the day’s log')} />
               }
-              sayClass="col-span-5 col-start-8"
-              wideClass="col-span-4 col-start-1"
+              sayClass="col-span-4 col-start-9"
+              wideClass="col-span-7 col-start-1"
               title={t('Le billet est réservé, et tout est écrit dans le journal.', 'The ticket is booked, and everything is written in the log.')}
               lede={t('Une ligne par domaine, une note par action. Sa forme dit le niveau d’autonomie, sa traîne le temps qu’il reste pour l’annuler.', 'One line per domain, one note per action. Its shape tells the autonomy level, its tail the time left to undo it.')}
             >
@@ -758,6 +788,7 @@ function Case() {
             {/* 11:17 */}
             <Beat
               m={M.m1117}
+              major={t('Moment clé · 2 / 3', 'Key moment · 2 / 3')}
               state={stateLabel.stop}
               phone={
                 <>
@@ -822,15 +853,12 @@ function Case() {
               </div>
             </Beat>
 
-            {/* 14:31 */}
+            {/* 14:31 — the third of the three moments the week turns on. The mistake is said, repaired, prevented:
+                three parts of one screen, laid on their own ground across the window */}
             <Beat
               m={M.m1431}
+              major={t('Moment clé · 3 / 3', 'Key moment · 3 / 3')}
               state={stateLabel.wait}
-              phone={
-                <Region id="erreur" rect={R.errFix} min={0} label={t('Détail : réparer', 'Detail: the fix')}>
-                  <span className="tabular-nums text-[#0a0a0a]">09</span> · <span className="text-[#0a0a0a]">{t('Proxy s’est trompé', 'Proxy got it wrong')}</span>. {t('La réparation est prête, mais c’est Léa qui l’envoie. Le message reste le sien.', 'The fix is ready, but Léa is the one who sends it. The message stays hers.')}
-                </Region>
-              }
               wide={
                 <Planche
                   id="erreur"
@@ -844,25 +872,51 @@ function Case() {
                   ]}
                 />
               }
-              plan="left3"
+              plan="head"
+              sayClass="col-span-6"
+              wideClass="col-span-5 col-start-8"
               title={t('Proxy a accepté une réunion sur un créneau déjà pris.', 'Proxy accepted a meeting in a slot that was already taken.')}
               lede={t('Un agent finira par se tromper, autant dessiner ce moment.', 'An agent will end up making mistakes, so I designed that moment.')}
               body={<p>{t('L’agenda pro était libre ; l’agenda perso, fermé depuis le premier jour. L’écran dit ce qui s’est passé sans minimiser, propose une réparation prête que Léa relit, puis demande comment éviter que ça recommence.', 'The work calendar was free; the personal one, closed since day one. The screen says what happened without playing it down, offers a ready fix that Léa reviews, then asks how to prevent it happening again.')}</p>}
-            >
-              {/* three parts of one screen, hung together so they are read in one look: what happened, how to fix it, how to prevent it.
-                  Each is framed on what is written, at its real size */}
-              <div className={`${G9} gap-y-[7vh]`}>
-                <Region id="erreur" rect={R.errFacts} k="A" max={BIG} label={t('Détail : ce qui s’est passé', 'Detail: what happened')} className="col-span-5 col-start-1 row-start-1">
-                  {t('Les faits, heure par heure, y compris ce que Proxy ne pouvait pas voir.', 'The facts, hour by hour, including what Proxy could not see.')}
-                </Region>
-                <Region id="erreur" rect={R.errFix} k="B" max={BIG} fit="87.5%" label={t('Détail : réparer', 'Detail: the fix')} className="col-span-4 col-start-6 row-span-2 row-start-1 self-center">
-                  {t('La réparation est prête, mais c’est Léa qui l’envoie. Le message reste le sien.', 'The fix is ready, but Léa is the one who sends it. The message stays hers.')}
-                </Region>
-                <Region id="erreur" rect={R.errNext} k="C" max={BIG} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')} className="col-span-5 col-start-1 row-start-2">
-                  {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
-                </Region>
-              </div>
-            </Beat>
+              after={
+                <Bleed className="mt-12 !bg-[#f1f2f4] md:mt-[10vh]">
+                  <ol className="grid grid-cols-1 gap-x-3 gap-y-12 px-2 py-14 md:px-3 md:py-[12vh] lg:grid-cols-12 lg:gap-y-[9vh]">
+                    <li className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
+                      <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Dire ce qui s’est passé.', 'Say what happened.')}</p>
+                      <div className="md:hidden">
+                        <Region id="erreur" rect={R.errFactsPhone} k="A" min={0} label={t('Détail : ce qui s’est passé', 'Detail: what happened')}>
+                        {t('Les faits, heure par heure, y compris ce que Proxy ne pouvait pas voir.', 'The facts, hour by hour, including what Proxy could not see.')}
+                        </Region>
+                      </div>
+                      <div className="hidden md:block">
+                        <Region id="erreur" rect={R.errFacts} k="A" min={0.8} max={BIG} label={t('Détail : ce qui s’est passé', 'Detail: what happened')}>
+                        {t('Les faits, heure par heure, y compris ce que Proxy ne pouvait pas voir.', 'The facts, hour by hour, including what Proxy could not see.')}
+                        </Region>
+                      </div>
+                    </li>
+                    <li className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center">
+                      <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Réparer, sans envoyer à sa place.', 'Repair, without sending for her.')}</p>
+                      <Region id="erreur" rect={R.errFix} k="B" min={0} max={BIG} label={t('Détail : réparer', 'Detail: the fix')}>
+                        {t('La réparation est prête, mais c’est Léa qui l’envoie. Le message reste le sien.', 'The fix is ready, but Léa is the one who sends it. The message stays hers.')}
+                      </Region>
+                    </li>
+                    <li className="lg:col-span-6 lg:col-start-1 lg:row-start-2">
+                      <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Éviter que ça recommence.', 'Keep it from happening again.')}</p>
+                      <div className="md:hidden">
+                        <Region id="erreur" rect={R.errNextPhone} k="C" min={0} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')}>
+                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
+                        </Region>
+                      </div>
+                      <div className="hidden md:block">
+                        <Region id="erreur" rect={R.errNext} k="C" min={0.8} max={BIG} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')}>
+                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
+                        </Region>
+                      </div>
+                    </li>
+                  </ol>
+                </Bleed>
+              }
+            />
 
             {/* FRIDAY */}
             <Beat
@@ -950,21 +1004,63 @@ function Case() {
             </OndePiece>
           </section>
 
-          {/* 06 — STEPPING BACK */}
+          {/* 06 — STEPPING BACK: nothing here was tested. What would be, in what order, and what would prove the decisions wrong */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
-            <div className="md:col-span-7 md:col-start-5 md:row-start-1">
-              <p className={`${H} max-w-[22ch]`}>{t('Ces principes ne dépendent d’aucun modèle. Ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model. They could equip any agent.')}</p>
-              <p className={`${FT} mt-4`}>
-                <a href="/proxy/prototype/index.html" className="px-quiet underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+            <div className="md:col-span-8 md:col-start-5 md:row-start-1">
+              <p className={`${HX} max-w-[22ch]`}>{t('Rien ici n’a encore été testé avec des utilisateurs. Voici ce que je vérifierais d’abord, et ce qui me donnerait tort.', 'None of this has been tested with users yet. Here is what I would check first, and what would prove me wrong.')}</p>
+            </div>
+            <Note label={t('06 → Avec du recul', '06 → Stepping back')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
+              <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>
+              <p>{t('Ces principes ne dépendent d’aucun modèle : ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model: they could equip any agent.')}</p>
+            </Note>
+            <div className="text-[14px] leading-[1.6] md:col-span-8 md:col-start-5 md:mt-[4vh] md:text-[clamp(13px,0.78vw,17px)]">
+              <div className="hidden grid-cols-8 gap-x-3 border-t border-[#dcdfe2] pb-2 pt-3 text-black/60 md:grid">
+                <span className="col-span-3">{t('Les trois hypothèses les plus risquées', 'The three riskiest assumptions')}</span>
+                <span className="col-span-2 col-start-4">{t('Ce que j’observerais', 'What I would watch')}</span>
+                <span className="col-span-3 col-start-6">{t('Ce qui me donnerait tort', 'What would prove me wrong')}</span>
+              </div>
+              {[
+                {
+                  h: t('Tout démarrer sur « Proposer » installe la confiance.', 'Starting everything on “Propose” builds trust.'),
+                  o: t('À partir de combien de demandes on valide sans lire : le temps passé sur chacune, les validations en rafale.', 'After how many requests people approve without reading: time spent on each, approvals in bursts.'),
+                  w: t('Des validations machinales dès la première semaine. Il faudrait démarrer plus haut là où une erreur ne coûte rien.', 'Mechanical approvals from the first week. The start would have to be higher wherever a mistake costs nothing.'),
+                },
+                {
+                  h: t('Le journal et le délai d’annulation suffisent pour ce qui n’est pas demandé.', 'The log and the undo window are enough for what is not asked.'),
+                  o: t('Si le journal est ouvert sans y être invité, et si une action à annuler est repérée dans le délai.', 'Whether the log is opened unprompted, and whether an action worth undoing is spotted within the window.'),
+                  w: t('Un journal qu’on n’ouvre qu’après un problème. Il faudrait prévenir, au lieu d’attendre qu’on vienne lire.', 'A log only opened after something went wrong. Proxy would have to tell, instead of waiting to be read.'),
+                },
+                {
+                  h: t('On règle l’autonomie domaine par domaine.', 'People set autonomy domain by domain.'),
+                  o: t('Qui revient sur ses niveaux après le premier jour, et ce que deviennent les propositions du bilan.', 'Who goes back to their levels after day one, and what becomes of the review’s suggestions.'),
+                  w: t('Des réglages jamais retouchés, ou tous montés d’un coup. Quatre niveaux seraient trop fins.', 'Settings never touched again, or all raised at once. Four levels would be too fine.'),
+                },
+              ].map((x, i) => (
+                <div key={i} className="grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[#dcdfe2] py-4 md:grid-cols-8 md:py-[2.2vh]">
+                  <p className={`${HM} md:col-span-3 md:pr-[8%]`}>
+                    <span className="tabular-nums text-black/40">{i + 1}</span> {x.h}
+                  </p>
+                  <p className="max-md:mt-1 md:col-span-2 md:col-start-4 md:pr-4">
+                    <span className="text-black/60 md:hidden">{t('J’observerais : ', 'I would watch: ')}</span>
+                    {x.o}
+                  </p>
+                  <p className="md:col-span-3 md:col-start-6 md:max-w-[44ch]">
+                    <span className="text-black/60 md:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
+                    {x.w}
+                  </p>
+                </div>
+              ))}
+              <p className="border-t border-[#dcdfe2] pt-3 text-black/70 md:grid md:grid-cols-8 md:gap-x-3 md:pt-[2.2vh]">
+                <span className={`${HM} block text-[#0a0a0a] max-md:mb-2 md:col-span-3`}>{t('Par quoi je commencerais.', 'Where I would start.')}</span>
+                <span className="md:col-span-5 md:col-start-4 md:max-w-[64ch]">
+                {t('Cinq sessions sur le prototype, avec des personnes qui délèguent déjà, autour de trois moments : le premier jour, la demande de 10 h 40, l’erreur. Puis trois semaines d’usage réel, suivies par trois indicateurs : validations sans modification, annulations, domaines montés d’un niveau. ', 'Five sessions on the prototype, with people who already delegate, around three moments: day one, the 10:40 request, the mistake. Then three weeks of real use, followed by three indicators: unchanged approvals, undos, domains moved up a level. ')}
+                <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
                   {t('Ouvrir le prototype cliquable', 'Open the clickable prototype')} →
                 </a>
+                </span>
               </p>
             </div>
-            <Note label={t('06 → Avec du recul', '06 → Stepping back')} more={t('La suite', 'What comes next')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
-            <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>
-            <p>{t('Prochaine étape : cinq sessions avec des personnes qui délèguent déjà, sur trois missions. Trois indicateurs suivront ensuite la confiance en usage : validations sans modification, annulations, domaines montés d’un niveau.', 'Next step: five sessions with people who already delegate, on three missions. Three indicators will then track trust in use: unchanged approvals, undos, domains moved up a level.')}</p>
-            </Note>
-          <div className={`${FT} space-y-1 border-t border-[#dcdfe2] pt-3 text-black/60 md:col-span-7 md:col-start-5 md:mt-10`}>
+          <div className={`${FT} space-y-1 border-t border-[#dcdfe2] pt-3 text-black/60 md:col-span-8 md:col-start-5 md:mt-[8vh]`}>
             <p className="text-[#0a0a0a]">{t('Sources', 'Sources')}</p>
             <p>{t('Léa, ses clients et les montants sont fictifs.', 'Léa, her clients and the amounts are fictional.')}</p>
             <p><a className="underline underline-offset-2" href="https://openai.com/index/introducing-chatgpt-agent/" target="_blank" rel="noreferrer">OpenAI, Introducing ChatGPT agent</a></p>
@@ -977,6 +1073,7 @@ function Case() {
           </section>
         </div>
 
+        <div data-nav-rest aria-hidden className="h-px" />
         <NextProject path={pathname} whole />
       </div>
     </main>

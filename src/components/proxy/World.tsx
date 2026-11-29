@@ -299,7 +299,7 @@ export function ProductStage({
       {/* one group, in the middle of the window whatever its width: the screen as large as the height allows, the strip
           next to it at a quarter of its width */}
       <div
-        className="grid grid-cols-[minmax(0,1fr)_24vw] items-start gap-x-[5vw] pt-7 md:flex md:justify-center md:gap-x-[calc(var(--sw)*0.021)] md:pt-[13svh]"
+        className="pt-7 md:flex md:justify-center md:gap-x-[calc(var(--sw)*0.021)] md:pt-[13svh]"
         style={{ ['--sw' as string]: 'min(calc(64svh * 1.6), calc((100vw - 24px) * 0.66))' }}
       >
         <div className="min-w-0 md:w-[var(--sw)] md:flex-none">
@@ -326,7 +326,7 @@ export function ProductStage({
           </div>
         </div>
         {/* the strip: three screens seen from afar. Choosing one is choosing the state. It travels a touch slower than the screen */}
-        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
+        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
             <span className="text-[#0a0a0a]">{t('À vous', 'Your turn')}</span>
@@ -358,6 +358,21 @@ export function ProductStage({
           seen from closer. One row, edge to edge, under the screen that sits in the middle */}
       <div className="grid grid-cols-1 items-start gap-x-3 gap-y-10 pb-4 pt-12 md:grid-cols-12 md:pt-[13svh]">
         <div className="md:col-span-6 min-[1400px]:col-span-3">{children}</div>
+        {/* on a phone the three states are not chosen, they are read: the screen above is Proxy at work; here are the two others,
+            the top of the same phone screen, at its size */}
+        <div className="space-y-10 md:hidden">
+          {(['wait', 'stop'] as Shown[]).map((s) => (
+            <figure key={s}>
+              <div style={{ boxShadow: EDGE }}>
+                <Proto id={screens[s].phone} region={PHONE_TOP} label={screens[s].label} className="w-full bg-white" />
+              </div>
+              <figcaption className="mt-3 flex items-center gap-2 text-[14px] leading-[1.5]" style={s === 'stop' ? { color: WARN } : undefined}>
+                <i aria-hidden className="block h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: s === 'stop' ? WARN : '#121212' }} />
+                {labels[s]}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
         <figure className="hidden md:col-span-12 md:block md:w-full md:max-w-[960px] min-[1400px]:col-span-9 min-[1400px]:col-start-4 min-[1400px]:max-w-none min-[1400px]:pt-[5px]">
           <div className="relative bg-white" style={{ aspectRatio: '960 / 196', boxShadow: EDGE }}>
             {ORDER.map((s) => (

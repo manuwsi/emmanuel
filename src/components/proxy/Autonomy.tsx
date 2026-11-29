@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
 import { useSeen } from './Figures';
 import { GM, INK, Kind, Mark, T, Tail, useSize } from './marks';
 import './proto.css';
 
-const H = 'text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[30px] md:leading-[1.12]';
+const HX = 'text-[26px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[30px] lg:text-[clamp(38px,2.6vw,64px)] lg:leading-[1.06] lg:tracking-[-0.035em]';
 
 /** How high each domain's name sits above the ramp: one line each, so names never collide wherever the pins are moved. */
 const UP = [152, 68, 124, 96, 40];
@@ -35,7 +35,7 @@ function Sign({ level }: { level: number }) {
  * Autonomy as a printed ramp: four densities for four levels. The denser the screen of dots, the more Proxy does without Léa.
  * Her five domains are pinned where she set them.
  */
-export function Autonomy() {
+export function Autonomy({ margin }: { margin?: ReactNode }) {
   const t = useT() as T;
   const [ref, on] = useSeen<HTMLElement>(0.2);
   const band = useRef<HTMLDivElement>(null);
@@ -84,8 +84,9 @@ export function Autonomy() {
   return (
     <section ref={ref} aria-label={t('Les quatre niveaux d’autonomie et les réglages de Léa', 'The four autonomy levels and Léa’s settings')} className="px-moment relative w-full bg-white text-[#0a0a0a]">
       <div className="grid grid-cols-1 gap-x-3 gap-y-5 px-2 md:px-3 lg:grid-cols-12">
-        <p className={`${H} max-w-[22em] lg:col-span-6 xl:col-span-5`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
-        <div className="max-w-[440px] text-[14px] leading-[1.5] lg:col-span-3 lg:col-start-10 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
+        {margin && <div className="lg:col-span-3 lg:row-start-1 lg:pt-[9px]">{margin}</div>}
+        <p className={`${HX} max-w-[22em] lg:col-span-5 lg:col-start-5 lg:row-start-1`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
+        <div className="max-w-[440px] text-[14px] leading-[1.5] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:pt-[9px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
             <>
               <p className="text-black/60">{t('Toujours vrai, quel que soit le niveau', 'Always true, whatever the level')}</p>

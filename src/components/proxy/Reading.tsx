@@ -21,6 +21,11 @@ function anchor(): HTMLElement | null {
   const els = document.elementsFromPoint(window.innerWidth * 0.62, window.innerHeight * 0.5) as HTMLElement[];
   for (const el of els) {
     if (el.closest('[data-fold-in]') || getComputedStyle(el).position === 'fixed') continue;
+    // a moment told in one picture is laid out differently in the two readings (its picture changes size, its parts
+    // appear under it): what must not move there is its sentence
+    const minor = el.closest<HTMLElement>('article.px-minor');
+    const title = minor && Array.from(minor.querySelectorAll<HTMLElement>('h3')).find((h) => h.offsetParent);
+    if (title) return title;
     const block = el.closest<HTMLElement>('figure, h3, article, section');
     if (block) return block;
   }

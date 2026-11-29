@@ -226,6 +226,23 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
  * three states next to it as a contact strip (the strip is the switch), and under it the presence and its sentence
  * at their real size. The group is set on the middle of the window, a little to the left: the eye lands on the screen.
  */
+/** A long way down the page, taken in one breath: it leaves slowly, travels, and lands slowly on the moment. */
+function travel(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - Math.round(window.innerHeight * 0.1));
+  const l = (window as unknown as { __lenis?: { scrollTo: (y: number, o: { duration?: number; easing?: (t: number) => number; immediate?: boolean; force?: boolean }) => void } }).__lenis;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (l) l.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+  } else if (l) l.scrollTo(y, { duration: 2.4, easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2) });
+  else window.scrollTo({ top: y, behavior: 'smooth' });
+  // the keyboard lands there too
+  el.setAttribute('tabindex', '-1');
+  el.style.outline = 'none';
+  el.focus({ preventScroll: true });
+}
+
 export function ProductStage({
   labels,
   screens,
@@ -234,7 +251,7 @@ export function ProductStage({
   children,
 }: {
   labels: Record<Shown, string>;
-  screens: Record<Shown, { id: ScreenId; phone: ScreenId; rect: Rect; name: string; label: string; says: string }>;
+  screens: Record<Shown, { id: ScreenId; phone: ScreenId; rect: Rect; name: string; label: string; says: string; to?: { id: string; time: string } }>;
   note: ReactNode;
   close: ReactNode;
   /** what the product is, in words: placed under the screen, on the left */
@@ -291,6 +308,23 @@ export function ProductStage({
   }, []);
   const pct = Math.round(k * 100);
   // one state gives way to the next without a cut
+  // each state is a moment of the week: one line under it leads there
+  const go = (s: Shown) => {
+    const to = screens[s].to;
+    if (!to) return null;
+    return (
+      <a
+        href={`#${to.id}`}
+        onClick={(e) => {
+          e.preventDefault();
+          travel(to.id);
+        }}
+        className="px-quiet whitespace-nowrap text-[13px] leading-[1.6] text-black/60 underline decoration-black/25 underline-offset-[3px] hover:text-[#0a0a0a] hover:decoration-black"
+      >
+        {t('Voir ce moment', 'See this moment')} · <span className="tabular-nums">{to.time}</span> ↓
+      </a>
+    );
+  };
   const fade = (s: Shown) => `px-swap absolute inset-0 ${s === st ? '' : 'pointer-events-none opacity-0'}`;
 
   return (
@@ -335,7 +369,8 @@ export function ProductStage({
           {ORDER.map((s) => {
             const on = s === st;
             return (
-              <button key={s} type="button" aria-pressed={on} onClick={() => setSt(s)} className="group block text-left">
+              <div key={s}>
+              <button type="button" aria-pressed={on} onClick={() => setSt(s)} className="group block w-full text-left">
                 <div data-live={s} className={`px-quiet bg-white ${on ? '' : 'opacity-60 group-hover:opacity-100'}`} style={{ boxShadow: on ? '0 0 0 1px #121212' : '0 0 0 1px #dcdfe2' }}>
                   <div className="hidden md:block">
                     <Proto id={screens[s].id} label="" className="w-full bg-white" />
@@ -349,6 +384,8 @@ export function ProductStage({
                   {labels[s]}
                 </span>
               </button>
+              <p className="pl-[15px]">{go(s)}</p>
+              </div>
             );
           })}
         </div>
@@ -369,6 +406,7 @@ export function ProductStage({
               <figcaption className="mt-3 flex items-center gap-2 text-[14px] leading-[1.5]" style={s === 'stop' ? { color: WARN } : undefined}>
                 <i aria-hidden className="block h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: s === 'stop' ? WARN : '#121212' }} />
                 {labels[s]}
+                <span className="ml-auto">{go(s)}</span>
               </figcaption>
             </figure>
           ))}

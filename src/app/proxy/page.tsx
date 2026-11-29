@@ -440,6 +440,7 @@ function Case() {
                 name: t('Aujourd’hui', 'Today'),
                 label: t('Proxy, l’écran d’accueil : ce qu’il fait en ce moment', 'Proxy, the home screen: what it is doing right now'),
                 says: t('« Proxy compare deux offres de coworking pour janvier. »', '“Proxy is comparing two coworking offers for January.”'),
+                to: { id: 'm0830', time: '08:30' },
               },
               wait: {
                 id: 'validation',
@@ -448,6 +449,7 @@ function Case() {
                 name: t('La demande', 'The request'),
                 label: t('Proxy attend la décision de Léa', 'Proxy is waiting for Léa’s decision'),
                 says: t('« Réserver Paris → Lyon, jeudi 4 décembre, 7 h 56. »', '“Book Paris → Lyon, Thursday 4 December, 7:56.”'),
+                to: { id: 'm1040', time: '10:40' },
               },
               stop: {
                 id: 'arret',
@@ -456,6 +458,7 @@ function Case() {
                 name: t('La pause', 'The pause'),
                 label: t('Proxy s’est mis en pause', 'Proxy has paused'),
                 says: t('« Un courriel demande de changer le RIB d’un fournisseur. »', '“An email asks to change a supplier’s bank details.”'),
+                to: { id: 'm1117', time: '11:17' },
               },
             }}
             note={t('Un écran choisi, et tout suit : la présence et sa phrase.', 'Pick a screen and everything follows: the presence and its sentence.')}

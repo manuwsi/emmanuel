@@ -6,7 +6,8 @@ import { useT } from '@/components/i18n';
 const INK = '#0a0a0a';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+// leaves and arrives gently, without the surge in the middle that a long distance makes brutal
+const soft = (x: number) => 0.5 - Math.cos(Math.PI * x) / 2;
 
 /* ---------------------------------------------------------------------------------------------- */
 
@@ -72,27 +73,39 @@ export function TrustLine() {
     }
     let raf = 0;
     let near = false;
-    let was = -1;
-    const draw = () => {
-      raf = 0;
+    // where the scroll says the line should be, and where it is shown: the second follows the first without haste, so
+    // that a quick turn of the wheel never throws the domains across the window. They always take their time to arrive.
+    let shown = -1;
+    let last = 0;
+    const goal = () => {
       const vh = window.innerHeight;
-      // 0 when the line comes into the window, 1 once it has travelled to a little above the middle
-      const p = calm.matches ? 1 : clamp((vh * 0.94 - el.getBoundingClientRect().top) / (vh * 0.52));
-      if (p === was) return;
-      was = p;
+      // 0 once the line is inside the window, 1 when it reaches the middle: the place where it is read
+      return calm.matches ? 1 : clamp((vh * 0.86 - el.getBoundingClientRect().top) / (vh * 0.36));
+    };
+    const draw = (now: number) => {
+      raf = 0;
+      const to = goal();
+      if (shown < 0 || calm.matches) shown = to;
+      else {
+        // never faster than the whole journey in 3 s, in either direction; a slow scroll is followed exactly
+        const step = Math.min(64, Math.max(0, now - last)) / 3000;
+        shown = to > shown ? Math.min(to, shown + step) : Math.max(to, shown - step);
+      }
+      last = now;
       pts.forEach((pt, i) => {
         // each domain leaves a little after the one before, and slows down as it reaches its place
-        const e = inOut(clamp((p - i * 0.06) / 0.74));
+        const e = soft(clamp((shown - i * 0.06) / 0.74));
         pt.style.transform = from(pt, e);
         (pt.lastElementChild as HTMLElement).style.opacity = String(clamp((e - 0.8) / 0.2));
       });
-      setLate(p > 0.5);
+      setLate(shown > 0.5);
+      if (shown !== to && near) raf = requestAnimationFrame(draw);
     };
     const ask = () => {
       if (near && !raf) raf = requestAnimationFrame(draw);
     };
     const again = () => {
-      was = -1;
+      shown = -1;
       ask();
     };
     const io = new IntersectionObserver(
@@ -103,7 +116,7 @@ export function TrustLine() {
       { rootMargin: '25% 0px 25% 0px' }
     );
     io.observe(el);
-    draw();
+    draw(performance.now());
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', again);
     calm.addEventListener('change', again);

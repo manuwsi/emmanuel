@@ -1038,7 +1038,7 @@ function Case() {
               ].map((x, i) => (
                 <div key={i} className="grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[#dcdfe2] py-4 md:grid-cols-8 md:py-[2.2vh]">
                   <p className={`${HM} md:col-span-3 md:pr-[8%]`}>
-                    <span className="tabular-nums text-black/40">{i + 1}</span> {x.h}
+                    <span className="tabular-nums text-black/60">{i + 1}</span> {x.h}
                   </p>
                   <p className="max-md:mt-1 md:col-span-2 md:col-start-4 md:pr-4">
                     <span className="text-black/60 md:hidden">{t('J’observerais : ', 'I would watch: ')}</span>

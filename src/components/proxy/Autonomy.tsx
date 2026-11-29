@@ -85,7 +85,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
     <section ref={ref} aria-label={t('Les quatre niveaux d’autonomie et les réglages de Léa', 'The four autonomy levels and Léa’s settings')} className="px-moment relative w-full bg-white text-[#0a0a0a]">
       <div className="grid grid-cols-1 gap-x-3 gap-y-5 px-2 md:px-3 lg:grid-cols-12">
         {margin && <div className="lg:col-span-3 lg:row-start-1 lg:pt-[9px]">{margin}</div>}
-        <p className={`${HX} max-w-[22em] lg:col-span-5 lg:col-start-5 lg:row-start-1`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
+        <p className={`${HX} max-w-[22em] lg:col-span-5 lg:col-start-5 lg:row-start-1 lg:pr-[5%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
         <div className="max-w-[440px] text-[14px] leading-[1.5] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:pt-[9px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
             <>

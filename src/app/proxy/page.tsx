@@ -526,7 +526,7 @@ function Case() {
           <section className="pt-16 md:pt-[14vh]">
             {/* the levels, in the product: the part that matters at reading size on the left, its note on the right */}
             <div className={`hidden md:grid ${G12}`}>
-              <Region id="autonomie" rect={R.levels} min={0.8} max={1.5} label={t('Proxy, les niveaux d’autonomie par domaine', 'Proxy, autonomy levels per domain')} className="col-span-8" />
+              <Region id="autonomie" rect={R.levels} min={0.66} max={1.5} label={t('Proxy, les niveaux d’autonomie par domaine', 'Proxy, autonomy levels per domain')} className="col-span-8" />
               <div className={`${FT} col-span-3 col-start-10 text-black/60`}>
                 <p>
                   <span className="tabular-nums text-[#0a0a0a]">03</span> · <span className="text-[#0a0a0a]">{t('Les niveaux d’autonomie', 'Autonomy levels')}</span>
@@ -826,7 +826,7 @@ function Case() {
                 <Sentence
                   strip={
                     <div className="md:col-span-8 md:col-start-3">
-                      <Region id="arret" rect={R.pauseMail} max={BIG} label={t('Détail : le courriel et la consigne cachée', 'Detail: the email and the hidden instruction')} />
+                      <Region id="arret" rect={R.pauseMail} min={0.62} max={BIG} label={t('Détail : le courriel et la consigne cachée', 'Detail: the email and the hidden instruction')} />
                     </div>
                   }
                 >
@@ -854,7 +854,7 @@ function Case() {
                 />
                 <div className="col-span-8 row-start-2">
                   <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Dire ce qui a été vérifié, même ce qui est conforme.', 'Say what was checked, including what passed.')}</p>
-                  <Region id="arret" rect={R.pauseChecks} k="B" max={BIG} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')}>
+                  <Region id="arret" rect={R.pauseChecks} k="B" min={0.66} max={BIG} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')}>
                   {t('Chaque vérification est montrée, y compris celle qui est conforme. Une fausse alerte se lève en un clic.', 'Every check is shown, including the one that passed. A false alert is cleared in one click.')}
                   </Region>
                 </div>
@@ -1019,7 +1019,7 @@ function Case() {
               <p>{t('Ces principes ne dépendent d’aucun modèle : ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model: they could equip any agent.')}</p>
             </Note>
             <div className="text-[14px] leading-[1.6] md:col-span-8 md:col-start-5 md:mt-[4vh] md:text-[clamp(13px,0.78vw,17px)]">
-              <div className="hidden grid-cols-8 gap-x-3 border-t border-[#dcdfe2] pb-2 pt-3 text-black/60 md:grid">
+              <div className="hidden grid-cols-8 gap-x-3 border-t border-[#dcdfe2] pb-2 pt-3 text-black/60 lg:grid">
                 <span className="col-span-3">{t('Les trois hypothèses les plus risquées', 'The three riskiest assumptions')}</span>
                 <span className="col-span-2 col-start-4">{t('Ce que j’observerais', 'What I would watch')}</span>
                 <span className="col-span-3 col-start-6">{t('Ce qui me donnerait tort', 'What would prove me wrong')}</span>
@@ -1041,23 +1041,23 @@ function Case() {
                   w: t('Des réglages jamais retouchés, ou tous montés d’un coup. Quatre niveaux seraient trop fins.', 'Settings never touched again, or all raised at once. Four levels would be too fine.'),
                 },
               ].map((x, i) => (
-                <div key={i} className="grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[#dcdfe2] py-4 md:grid-cols-8 md:py-[2.2vh]">
-                  <p className={`${HM} md:col-span-3 md:pr-[8%]`}>
+                <div key={i} className="grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[#dcdfe2] py-4 lg:grid-cols-8 md:py-[2.2vh]">
+                  <p className={`${HM} lg:col-span-3 lg:pr-[8%]`}>
                     <span className="tabular-nums text-black/60">{i + 1}</span> {x.h}
                   </p>
-                  <p className="max-md:mt-1 md:col-span-2 md:col-start-4 md:pr-4">
-                    <span className="text-black/60 md:hidden">{t('J’observerais : ', 'I would watch: ')}</span>
+                  <p className="max-lg:mt-1 lg:col-span-2 lg:col-start-4 lg:pr-4">
+                    <span className="text-black/60 lg:hidden">{t('J’observerais : ', 'I would watch: ')}</span>
                     {x.o}
                   </p>
-                  <p className="md:col-span-3 md:col-start-6 md:max-w-[44ch]">
-                    <span className="text-black/60 md:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
+                  <p className="lg:col-span-3 lg:col-start-6 md:max-w-[44ch]">
+                    <span className="text-black/60 lg:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
                     {x.w}
                   </p>
                 </div>
               ))}
-              <p className="border-t border-[#dcdfe2] pt-3 text-black/70 md:grid md:grid-cols-8 md:gap-x-3 md:pt-[2.2vh]">
-                <span className={`${HM} block text-[#0a0a0a] max-md:mb-2 md:col-span-3`}>{t('Par quoi je commencerais.', 'Where I would start.')}</span>
-                <span className="md:col-span-5 md:col-start-4 md:max-w-[64ch]">
+              <p className="border-t border-[#dcdfe2] pt-3 text-black/70 lg:grid lg:grid-cols-8 lg:gap-x-3 md:pt-[2.2vh]">
+                <span className={`${HM} block text-[#0a0a0a] max-lg:mb-2 lg:col-span-3`}>{t('Par quoi je commencerais.', 'Where I would start.')}</span>
+                <span className="lg:col-span-5 lg:col-start-4 md:max-w-[64ch]">
                 {t('Cinq sessions sur le prototype, avec des personnes qui délèguent déjà, autour de trois moments : le premier jour, la demande de 10 h 40, l’erreur. Puis trois semaines d’usage réel, suivies par trois indicateurs : validations sans modification, annulations, domaines montés d’un niveau. ', 'Five sessions on the prototype, with people who already delegate, around three moments: day one, the 10:40 request, the mistake. Then three weeks of real use, followed by three indicators: unchanged approvals, undos, domains moved up a level. ')}
                 <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
                   {t('Ouvrir le prototype cliquable', 'Open the clickable prototype')} →

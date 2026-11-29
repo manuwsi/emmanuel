@@ -7,6 +7,48 @@ import { SCREENS, ScreenId } from './screens';
 /** x, y, width, height in the screen's own pixels (1440 × 900 for desktop screens, 390 × 844 on the phone). */
 export type Rect = readonly [number, number, number, number];
 
+/* Every frame on the page waits here. They are written one at a time while the page is at rest, the nearest first,
+   so that this work (the whole markup of a screen each time) never lands under a moving finger or a turning wheel.
+   A frame reached before its turn is still written at once, as before. */
+type Waiting = { el: HTMLElement; fill: () => void };
+const waiting = new Set<Waiting>();
+let pump = 0;
+let moved = 0;
+let wired = false;
+function rest() {
+  if (pump || !waiting.size) return;
+  if (!wired) {
+    wired = true;
+    const note = () => {
+      moved = performance.now();
+    };
+    window.addEventListener('scroll', note, { passive: true });
+    window.addEventListener('touchmove', note, { passive: true });
+    window.addEventListener('wheel', note, { passive: true });
+  }
+  pump = window.setTimeout(() => {
+    pump = 0;
+    if (document.readyState !== 'complete' || performance.now() - moved < 260) return rest();
+    const vh = window.innerHeight;
+    let best: Waiting | null = null;
+    let near = Infinity;
+    waiting.forEach((w) => {
+      if (w.el.offsetParent === null) return;
+      const r = w.el.getBoundingClientRect();
+      const d = r.bottom < 0 ? -r.bottom : r.top > vh ? r.top - vh : 0;
+      if (d < near) {
+        near = d;
+        best = w;
+      }
+    });
+    // what is left is not displayed at this width: it keeps its own watch
+    if (!best) return;
+    waiting.delete(best);
+    (best as Waiting).fill();
+    rest();
+  }, 90);
+}
+
 /**
  * Writes a screen's markup into its frame, once. The frame keeps its place by its proportions alone,
  * so the markup can arrive late without moving anything: a screen is built when it comes near the viewport,
@@ -31,7 +73,19 @@ export function useScreenMarkup(frame: React.RefObject<HTMLElement | null>, targ
       { rootMargin: '120% 0px' }
     );
     io.observe(el);
-    return () => io.disconnect();
+    const w: Waiting = {
+      el,
+      fill: () => {
+        io.disconnect();
+        fill();
+      },
+    };
+    waiting.add(w);
+    rest();
+    return () => {
+      io.disconnect();
+      waiting.delete(w);
+    };
   }, [frame, target, id, eager]);
 }
 

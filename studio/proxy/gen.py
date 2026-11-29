@@ -18,7 +18,9 @@ DESK = {
     'erreur': '09-erreur.html',
     'bilan': '10-bilan.html',
 }
-PHONE = {'m-accueil': 'm-accueil.html', 'm-journal': 'm-journal.html', 'm-pause': 'm-pause.html'}
+PHONE = {'m-accueil': 'm-accueil.html', 'm-journal': 'm-journal.html', 'm-pause': 'm-pause.html',
+         # the phone views of three screens that only existed on a computer
+         'm-premier-jour': 'm-premier-jour.html', 'm-question': 'm-question.html', 'm-bilan': 'm-bilan.html'}
 
 
 def clean(html: str) -> str:

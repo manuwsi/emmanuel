@@ -68,6 +68,9 @@ const R = {
   phoneDone: [0, 424, 390, 178],
   phonePause: [0, 48, 390, 416],
   phoneLog: [0, 0, 390, 462],
+  phoneDay1: [0, 0, 390, 844],
+  phoneAsk: [0, 0, 390, 766],
+  phoneWeek: [0, 0, 390, 766],
 } as const;
 
 /**
@@ -556,7 +559,7 @@ function Case() {
               m={M.j1}
               state={stateLabel.idle}
               phone={
-                <Region id="premier-jour" rect={R.day1Table} min={0.8} label={t('Détail : voir et faire, compte par compte', 'Detail: see and do, account by account')}>
+                <Region id="m-premier-jour" rect={R.phoneDay1} min={0} label={t('Proxy sur téléphone : le premier jour, compte par compte', 'Proxy on a phone: day one, account by account')}>
                   <span className="tabular-nums text-[#0a0a0a]">01</span> · <span className="text-[#0a0a0a]">{t('Le premier jour', 'Day one')}</span>. {t('Deux colonnes, deux autorisations. Tout démarre en « Proposer », et l’agenda perso reste fermé.', 'Two columns, two permissions. Everything starts at “Propose”, and the personal calendar stays closed.')}
                 </Region>
               }
@@ -669,7 +672,7 @@ function Case() {
               }
               phone={
                 <>
-                  <Region id="question" rect={R.askWho} min={0.8} label={t('Détail : les deux Nadia', 'Detail: the two Nadias')}>
+                  <Region id="m-question" rect={R.phoneAsk} min={0} label={t('Proxy sur téléphone : les deux Nadia', 'Proxy on a phone: the two Nadias')}>
                     <span className="tabular-nums text-[#0a0a0a]">04</span> · <span className="text-[#0a0a0a]">{t('Proxy pose une question', 'Proxy asks a question')}</span>. {t('Son hypothèse est mise en avant, avec ce qui la fonde, et la raison pour laquelle il demande au lieu de choisir.', 'Its best guess is highlighted, with what it rests on, and the reason why it asks instead of choosing.')}
                   </Region>
                 </>
@@ -832,10 +835,12 @@ function Case() {
               </Bleed>
               {/* under the strip: what it is. Then what Proxy checked, on the left, and on the right, small, where both sit on the screen */}
               <div className={`${G12} gap-y-[8vh] pt-5`}>
-                <Notes
-                  className="col-span-4 col-start-3"
+                <div className="col-span-5 col-start-3">
+                  <p className={`${HM} mb-4 md:mb-[2vh]`}>{t('Montrer la consigne, là où elle est écrite.', 'Show the instruction, right where it is written.')}</p>
+                  <Notes
                   items={[{ k: 'A', text: t('Dans le produit, la même phrase : surlignée là où elle se trouve dans le courriel.', 'In the product, the same sentence: highlighted right where it sits in the email.') }]}
-                />
+                  />
+                </div>
                 <Planche
                   id="arret"
                   n="08"
@@ -847,9 +852,12 @@ function Case() {
                   ]}
                   className="col-span-3 col-start-10 row-start-2"
                 />
-                <Region id="arret" rect={R.pauseChecks} k="B" max={BIG} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')} className="col-span-8 row-start-2">
+                <div className="col-span-8 row-start-2">
+                  <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Dire ce qui a été vérifié, même ce qui est conforme.', 'Say what was checked, including what passed.')}</p>
+                  <Region id="arret" rect={R.pauseChecks} k="B" max={BIG} label={t('Détail : ce que Proxy a vérifié', 'Detail: what Proxy checked')}>
                   {t('Chaque vérification est montrée, y compris celle qui est conforme. Une fausse alerte se lève en un clic.', 'Every check is shown, including the one that passed. A false alert is cleared in one click.')}
-                </Region>
+                  </Region>
+                </div>
               </div>
             </Beat>
 
@@ -925,11 +933,8 @@ function Case() {
               state={stateLabel.done}
               phone={
                 <>
-                  <Region id="bilan" rect={R.weekGrid} min={0.8} label={t('Détail : la semaine, une action par point', 'Detail: the week, one action per dot')}>
-                    <span className="tabular-nums text-[#0a0a0a]">10</span> · <span className="text-[#0a0a0a]">{t('Le bilan de la semaine', 'The weekly review')}</span>. {t('La barre de droite montre le niveau actuel, et en pointillé celui que Proxy propose.', 'The bar on the right shows the current level, and dotted, the one Proxy suggests.')}
-                  </Region>
-                  <Region id="bilan" rect={R.weekOffer} min={0} label={t('Détail : ce que Proxy propose', 'Detail: what Proxy suggests')}>
-                    {t('Une seule proposition, appuyée sur douze réservations validées sans modification.', 'A single suggestion, backed by twelve bookings approved unchanged.')}
+                  <Region id="m-bilan" rect={R.phoneWeek} min={0} label={t('Proxy sur téléphone : le bilan de la semaine', 'Proxy on a phone: the weekly review')}>
+                    <span className="tabular-nums text-[#0a0a0a]">10</span> · <span className="text-[#0a0a0a]">{t('Le bilan de la semaine', 'The weekly review')}</span>. {t('La semaine en six chiffres, puis une seule proposition, appuyée sur douze réservations validées sans modification.', 'The week in six figures, then a single suggestion, backed by twelve bookings approved unchanged.')}
                   </Region>
                 </>
               }

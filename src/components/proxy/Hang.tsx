@@ -31,6 +31,9 @@ export const SCREEN_HREF: Record<ScreenId, string> = {
   'm-accueil': '/proxy/prototype/m-accueil.html',
   'm-journal': '/proxy/prototype/m-journal.html',
   'm-pause': '/proxy/prototype/m-pause.html',
+  'm-premier-jour': '/proxy/prototype/m-premier-jour.html',
+  'm-question': '/proxy/prototype/m-question.html',
+  'm-bilan': '/proxy/prototype/m-bilan.html',
 };
 
 /**

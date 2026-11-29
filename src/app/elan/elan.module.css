@@ -115,3 +115,21 @@
 @media (min-resolution: 1.5dppx) { .nightFilm { --film: 1280px; } .nightShot { --shot: 1133px; } }
 @media (min-resolution: 2dppx) { .nightFilm { --film: 960px; } .nightShot { --shot: 850px; } }
 @media (min-resolution: 3dppx) { .nightFilm { --film: 640px; } .nightShot { --shot: 567px; } }
+
+/* the session at once: a dark strip across the window, the eight repetitions named under it */
+.trace { margin: 0 -8px; background: #030303; color: #e9e7e2; padding: 0 0 22px; }
+@media (min-width: 768px) { .trace { margin: 0 -12px; padding: 5vh 0 4vh; } }
+.traceLaps { display: none; }
+@media (min-width: 768px) {
+  .traceLaps { display: grid; grid-template-columns: repeat(7, 1fr 0.62fr) 1fr; padding: 0 4.5%; margin-top: -3vw; font-size: clamp(11px, 0.72vw, 15px); line-height: 1.3; font-variant-numeric: tabular-nums; text-align: center; opacity: 0.9; }
+  .traceLaps span { opacity: 0.5; }
+  .traceLaps span[data-fast] { opacity: 1; color: #f4969f; }
+  .traceLaps em { display: block; font-style: normal; }
+}
+.traceCap { padding: 14px 8px 0; font-size: 13px; line-height: 1.6; max-width: 62ch; }
+@media (min-width: 768px) { .traceCap { padding: 3vh 12px 0; } }
+/* in recovery the figure breathes, slowly; nothing else on the page moves by itself */
+@media (prefers-reduced-motion: no-preference) {
+  .phase[data-air='wide'] .figure { animation: breathe 5.2s ease-in-out infinite; transform-origin: 0 60%; }
+}
+@keyframes breathe { 0%, 100% { opacity: 0.62; transform: scale(0.985); } 45% { opacity: 1; transform: scale(1); } }

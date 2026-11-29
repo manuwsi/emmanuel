@@ -344,7 +344,7 @@ export default function Page() {
           {t('J’ai comparé Garmin, Apple Watch, Runna et Strava. Un premier échange avec un coureur qui pratique le fractionné a confirmé l’essentiel : en courant, il ne regarde que la distance restante et l’allure.', 'I compared Garmin, Apple Watch, Runna and Strava. A first conversation with a runner who does intervals confirmed the essentials: while running, he only looks at distance left and pace.')}
         </p>
       </Chapter>
-      <ol className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
+      <ol className="fine-r grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
         {problems(t).map((p) => (
           <li key={p.title} className="bg-white p-6 md:p-8 flex flex-col gap-4">
             <span className="text-[13px] text-black/55">{p.when}</span>
@@ -360,11 +360,11 @@ export default function Page() {
           {t('En une seconde, on lit une partie d’écran, toujours dans le même ordre. La montre est conçue pour cette lecture en trois temps.', 'In one second you read part of a screen, always in the same order. The watch is built for that three-step reading.')}
         </p>
       </Chapter>
-      <div className="space-y-3">
+      <div className="fine-r space-y-3">
         <ol className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
           {glance(t).map((g) => (
             <li key={g.title} className="bg-white p-6 md:p-8 flex flex-col gap-3">
-              <span className="text-[8vw] md:text-[1.5vw] font-medium leading-[0.95] tracking-[-0.04em]">{g.time}</span>
+              <span className="text-[15vw] font-medium leading-[0.88] tracking-[-0.05em] md:text-[clamp(48px,5vw,128px)]">{g.time}</span>
               <h4 className="pt-3 font-medium">{g.title}</h4>
               <p className="text-sm text-black/60 leading-relaxed">{g.text}</p>
             </li>
@@ -431,6 +431,23 @@ export default function Page() {
         width={1700}
         height={956}
       />
+
+      {/* the whole session at once, as the light of the screen would trace it: the rhythm of the page that follows */}
+      <figure className={`fine-wide ${styles.trace}`}>
+        <Image src="/elan/seance.jpg" alt={t('Tracé lumineux d’une séance : huit salves serrées pour les efforts, sept ondes lentes pour les récupérations, la cinquième salve rosée et plus haute', 'Light trace of a session: eight tight bursts for the efforts, seven slow waves for the recoveries, the fifth burst rose and taller')} width={3840} height={1180} sizes="100vw" quality={90} className="hidden h-auto w-full md:block" />
+        <Image src="/elan/seance-portrait.jpg" alt="" width={1620} height={3000} sizes="100vw" quality={88} className="block h-auto w-full md:hidden" />
+        <div className={styles.traceLaps} aria-hidden>
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} style={{ gridColumn: 2 * i + 1 }} data-fast={i === 4 ? '' : undefined}>
+              {i + 1}
+              {i === 4 && <em>{t('trop vite', 'too fast')}</em>}
+            </span>
+          ))}
+        </div>
+        <figcaption className={styles.traceCap}>
+          <span className="opacity-60">{t('Image de concept · tracé simulé.', 'Concept image · simulated trace.')}</span> {t('Une séance entière, comme une pose longue de l’écran au poignet : huit efforts, sept récupérations, la cinquième répétition partie trop vite.', 'A whole session, like a long exposure of the screen on the wrist: eight efforts, seven recoveries, the fifth repetition gone too fast.')}
+        </figcaption>
+      </figure>
 
       <Phase tone="plain" air="open" lap={0} lapLabel={t('Avant la première répétition', 'Before the first repetition')} word={t('Avant · iPhone', 'Before · iPhone')} figure="8 × 400" unit="m" title={t('La séance d’hier est déjà là.', 'Yesterday’s session is already there.')} text={<p>{t('On l’ajuste d’un geste, une répétition de plus ou cinq secondes plus vite, puis on l’envoie à la montre. La séance s’écrit comme une phrase : on touche une valeur pour la modifier.', 'You adjust it in one gesture, one more repetition or five seconds faster, then send it to the watch. The session is written like a sentence: touch a value to change it.')}</p>}>
         <div className={styles.phonesRow}>

@@ -9,7 +9,7 @@ import DotText from '@/components/dot/DotText';
 import { FT } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
 import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
-import { FadeCurve, FadeLab, LibraryList, LibraryMap, LivePrototype, WakeFilm } from '@/components/pause/Figures';
+import { FadeCurve, FadeLab, LibraryList, LibraryMap, LivePrototype, Film } from '@/components/pause/Figures';
 // the folds and quiet links share the folio's reading system, written for Proxy
 import '@/components/proxy/proto.css';
 
@@ -144,6 +144,16 @@ function Case() {
             <figure className="md:col-span-8 md:col-start-5 xl:col-span-9 xl:col-start-4 md:self-end">
               <Pic priority cap className="md:mr-0" src="/pause/pause-plinth.jpg" alt={t('Écran posé sur un socle de pierre dans un studio sombre, PAUSE affiche Metal Gear Solid Δ', 'Screen on a stone plinth in a dark studio, PAUSE showing Metal Gear Solid Δ')} w={PHOTO.width} h={PHOTO.height} sizes="(max-width: 768px) 100vw, 75vw" />
               <Cap dark className="md:text-right md:ml-auto">{concept} · {t('l’écran montre la vraie interface.', 'the screen shows the real interface.')}</Cap>
+            </figure>
+          </div>
+        </Room>
+
+        {/* the room turns on: the prototype from start-up to a sleeping game waking up */}
+        <Room className="pb-16 md:pb-[12vh]">
+          <div className={`${GRID} gap-y-6`}>
+            <figure className="md:col-span-10 md:col-start-2">
+              <Film src="/pause/opening.mp4" poster="/pause/opening-poster.jpg" label={t('Film du prototype : le démarrage, l’accueil qui se forme en points, puis Metal Gear Solid Δ qui se réveille', 'Film of the prototype: start-up, the home screen forming in dots, then Metal Gear Solid Δ waking up')} />
+              <Cap dark>{t('Le prototype, filmé à vitesse réelle : le démarrage, puis un jeu endormi qui se réveille.', 'The prototype, filmed at real speed: start-up, then a sleeping game waking up.')}</Cap>
             </figure>
           </div>
         </Room>
@@ -286,7 +296,7 @@ function Case() {
           <div className={`${GRID} gap-y-6`}>
             <p className={`${FT} text-white/55 md:col-span-3 md:self-end`}>{t('Filmé sur le prototype, en temps réel : on fait défiler vite, on s’arrête sur Metal Gear Solid Δ, puis on revient sur Final Fantasy VII Remake.', 'Filmed on the prototype, in real time: a fast scroll, a stop on Metal Gear Solid Δ, then back to Final Fantasy VII Remake.')}</p>
             <figure className="md:col-span-9">
-              <WakeFilm t={t} />
+              <Film src="/pause/wake.mp4" poster="/pause/wake-poster.jpg" label={t('Film du prototype : défilement rapide de la bibliothèque, arrêt sur Metal Gear Solid Δ qui se réveille, puis Final Fantasy VII Remake', 'Film of the prototype: fast scroll through the library, a stop on Metal Gear Solid Δ which wakes up, then Final Fantasy VII Remake')} />
             </figure>
           </div>
         </Room>

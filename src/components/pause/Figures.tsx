@@ -379,8 +379,8 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
   );
 }
 
-/** The wake-up, filmed on the real prototype. It plays only while it is on screen; with reduced motion it waits to be asked. */
-export function WakeFilm({ t }: { t: T }) {
+/** A film of the real prototype, at real speed. It plays only while it is on screen; with reduced motion it waits to be asked. */
+export function Film({ src, poster, label }: { src: string; poster: string; label: string }) {
   const v = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(false);
   useEffect(() => {
@@ -396,8 +396,8 @@ export function WakeFilm({ t }: { t: T }) {
   return (
     <video
       ref={v}
-      src="/pause/wake.mp4"
-      poster="/pause/wake-poster.jpg"
+      src={src}
+      poster={poster}
       muted
       loop
       playsInline
@@ -405,7 +405,7 @@ export function WakeFilm({ t }: { t: T }) {
       controls={still}
       width={2560}
       height={1440}
-      aria-label={t('Film du prototype : défilement rapide de la bibliothèque, arrêt sur Metal Gear Solid Δ qui se réveille, puis Final Fantasy VII Remake', 'Film of the prototype: fast scroll through the library, a stop on Metal Gear Solid Δ which wakes up, then Final Fantasy VII Remake')}
+      aria-label={label}
       className="block h-auto w-full bg-[#0a0a0b]"
     />
   );

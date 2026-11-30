@@ -41,12 +41,12 @@ export const projects: Project[] = [
     group: 'featured',
   },
   {
-    title: same('Élan'),
-    subtitle: { fr: '2026 — Montre connectée et iOS', en: '2026 — Smartwatch and iOS' },
-    image: '/elan/cover-v2.jpg',
+    title: same('Erg'),
+    subtitle: { fr: '2026 — Objet connecté et iOS', en: '2026 — Wearable and iOS' },
+    image: '/erg/cover.jpg',
     size: [1667, 1250],
-    hover: '/elan/cover.jpg',
-    link: '/elan',
+    hover: '/erg/cover-hover.jpg',
+    link: '/erg',
     group: 'featured',
   },
   {

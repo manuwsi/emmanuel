@@ -293,10 +293,10 @@ export default function Page() {
   return (
     <ProjectPage
       className={styles.page}
-      title="Élan"
+      title="Erg"
       subtitle={t(
-        'Une appli de fractionné qu’on lit d’un coup d’œil. Concept pour montre et iPhone.',
-        'An interval-training app you read at a glance. A concept for watch and iPhone.'
+        'Une appli de fractionné qu’on lit d’un coup d’œil. Concept pour une manchette et l’iPhone.',
+        'An interval-training app you read at a glance. A concept for a cuff and iPhone.'
       )}
       meta={{
         year: '2026',
@@ -309,8 +309,8 @@ export default function Page() {
           <Media
           src="/elan/b/avant.jpg"
           alt={t(
-            'Photographie de concept en noir et blanc : un coureur immobile en tenue technique blanche, entre deux cellules de chronométrage, la manchette Élan au poignet gauche',
-            'Black and white concept photograph: a runner standing still in white technical clothing between two timing gates, the Élan cuff on the left wrist'
+            'Photographie de concept en noir et blanc : un coureur immobile en tenue technique blanche, entre deux cellules de chronométrage, la manchette Erg au poignet gauche',
+            'Black and white concept photograph: a runner standing still in white technical clothing between two timing gates, the Erg cuff on the left wrist'
           )}
           width={2688}
           height={1792}
@@ -389,6 +389,23 @@ export default function Page() {
           </div>
         </div>
       </div>
+
+      {/* THE NAME: why Élan became Erg */}
+      <Chapter title={t('Le nom', 'The name')} lede={t('Erg : une mer de dunes, et une unité de travail.', 'Erg: a sea of dunes, and a unit of work.')}>
+        <p>
+          {t(
+            'Le projet s’appelait Élan. Le mot allait bien avec le geste, mais il est déjà partout, y compris dans le sport. Erg désigne les grandes mers de dunes du Sahara, et c’est aussi une unité de travail en physique. Un fractionné, c’est ça : du travail découpé en morceaux, et une crête que le vent arrache sans la défaire.',
+            'The project was called Élan. The word suited the gesture, but it is everywhere already, sport included. An erg is one of the great seas of dunes in the Sahara, and also a unit of work in physics. That is what an interval session is: work cut into pieces, and a crest the wind tears at without undoing it.'
+          )}
+        </p>
+      </Chapter>
+      <Media
+        src={t('/erg/nom-fr.jpg', '/erg/nom-en.jpg')}
+        alt={t('Une crête de dune noire dont le vent arrache le sable, avec le mot erg et ses deux sens : mer de dunes du Sahara, unité de travail', 'A black dune crest with the wind tearing sand off it, with the word erg and its two meanings: a sea of dunes in the Sahara, a unit of work')}
+        width={1696}
+        height={704}
+        caption={<span className="opacity-60">{t('Image de concept · dune générée.', 'Concept image · generated dune.')}</span>}
+      />
 
       {/* THE PRINCIPLE, before the run: what the eye does in one second, and how the screen is built for it */}
       <Chapter n={3} title={t('Le principe', 'The principle')} lede={t('Une lecture en trois temps : la teinte, le mot, le chiffre.', 'A three-step read: tint, word, figure.')}>

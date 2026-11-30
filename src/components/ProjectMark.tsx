@@ -32,13 +32,13 @@ const GRIDS: Record<string, number[][]> = {
     [0, 0, 0, 0, 0],
     [1, 0, 1, 0, 1],
   ],
-  // Élan: a ring of dots, a short arc lit: one interval in progress
-  elan: [
-    [0, 1, 2, 2, 0],
-    [1, 0, 0, 0, 2],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [0, 1, 1, 1, 0],
+  // Erg: a dune crest rising, the sand torn off its top
+  erg: [
+    [0, 0, 0, 1, 2],
+    [0, 0, 0, 2, 1],
+    [0, 0, 1, 1, 0],
+    [0, 1, 1, 0, 0],
+    [1, 1, 0, 0, 0],
   ],
   // Foil: a diagonal catching the light
   foil: [

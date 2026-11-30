@@ -45,8 +45,8 @@ export default function AboutPage() {
           'OKCC × L’Oréal Professionnel mission: designed and produced AI-generated animated videos.'
         ),
         t(
-          'En parallèle, je conçois mes propres produits (Dailies, Élan, Foil, Colosse, le site Soutrame).',
-          'Alongside, I design my own products (Dailies, Élan, Foil, Colosse, the Soutrame store).'
+          'En parallèle, je conçois mes propres produits (Dailies, Erg, Foil, Colosse, le site Soutrame).',
+          'Alongside, I design my own products (Dailies, Erg, Foil, Colosse, the Soutrame store).'
         ),
       ],
     },

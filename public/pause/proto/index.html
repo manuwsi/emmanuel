@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAUSE — prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pause.css">
+</head>
+<body>
+<div id="frame">
+  <div id="stage" aria-live="polite">
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div id="veil" aria-hidden="true"></div>
+
+    <!-- HEADER -->
+    <header id="top">
+      <div class="brand"><span class="word">PAUSE</span><span class="dot"></span></div>
+      <nav class="tabs">
+        <button class="tab focusable" data-zone="head" data-act="home">Games</button>
+        <button class="tab focusable" data-zone="head" data-act="library">Library</button>
+      </nav>
+      <div class="right">
+        <button class="ico focusable" data-zone="head" data-act="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+        <button class="ico focusable" data-zone="head" data-act="menu" aria-label="Quick menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" class="f"/><circle cx="12" cy="12" r="1.6" class="f"/><circle cx="18" cy="12" r="1.6" class="f"/></svg></button>
+        <span class="avatar">EI</span>
+        <span class="clock" id="clock">--:--</span>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section id="home" class="screen">
+      <div id="rowWrap"><div id="row"></div></div>
+      <div id="info">
+        <div class="state"><span class="meter" id="meter"></span><span id="stateTxt"></span></div>
+        <h1 id="title"></h1>
+        <div class="actions">
+          <button class="btn primary focusable" data-zone="act" data-act="play"><span class="pd"></span>Play</button>
+          <button class="btn focusable" data-zone="act" data-act="detail">Details</button>
+        </div>
+      </div>
+      <aside id="facts">
+        <div><span class="k">Last session</span><span id="fLast"></span></div>
+        <div><span class="k">Time played</span><span id="fTime"></span></div>
+        <div><span class="k">On disk</span><span id="fSize"></span></div>
+      </aside>
+    </section>
+
+    <!-- DETAIL -->
+    <section id="detail" class="screen">
+      <div class="dWrap">
+        <p class="kick" id="dKick"></p>
+        <h1 id="dTitle"></h1>
+        <div class="actions">
+          <button class="btn primary focusable" data-zone="dact" data-act="play"><span class="pd"></span>Play</button>
+          <button class="btn focusable" data-zone="dact" data-act="back">Back</button>
+        </div>
+        <dl id="dFacts"></dl>
+      </div>
+      <div class="dState">
+        <p class="k">State</p>
+        <div class="bigMeter" id="dMeter"></div>
+        <p id="dStateTxt" class="stateName"></p>
+        <p id="dExplain" class="explain"></p>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="library" class="screen">
+      <div class="libHead">
+        <h2>Library <span id="libCount"></span></h2>
+        <div class="sorts" id="sorts"></div>
+        <div class="legend"><span class="lg"><i class="m m4"></i>Awake</span><span class="lg"><i class="m m2"></i>Resting</span><span class="lg"><i class="m m1"></i>Asleep</span></div>
+      </div>
+      <div id="gridWrap"><div id="grid"></div></div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="search" class="screen">
+      <div class="sHead"><span class="k">Search your library</span><div id="query"><span id="qText"></span><span class="caret"></span></div></div>
+      <div id="keys"></div>
+      <div class="sRes"><p class="k" id="resLbl"></p><div id="results"></div></div>
+    </section>
+
+    <!-- MENU -->
+    <div id="menu" aria-hidden="true">
+      <div class="mPanel">
+        <div class="mCard now"><span class="k">Now</span><span id="mClock" class="mBig"></span><span id="mDate" class="sub"></span></div>
+        <button class="mCard focusable" data-zone="menu" data-act="resume"><span class="k">Resume</span><span id="mResume" class="mMid"></span><span class="sub">Last played</span></button>
+        <button class="mCard focusable" data-zone="menu" data-act="fade"><span class="k">Fading</span><span id="mFade" class="mMid"></span><span class="sub">Dormant games lose dots</span></button>
+        <button class="mCard focusable" data-zone="menu" data-act="motion"><span class="k">Motion</span><span id="mMotion" class="mMid"></span><span class="sub">Waves and reveals</span></button>
+        <button class="mCard focusable" data-zone="menu" data-act="sound"><span class="k">Sound</span><span id="mSound" class="mMid"></span><span class="sub">Interface sounds</span></button>
+        <div class="mCard info"><span class="k">Library snapshot</span><span class="mMid" id="mSnap"></span><span class="sub">Read from a real Steam install</span></div>
+      </div>
+    </div>
+
+    <!-- BOOT / PROFILE -->
+    <section id="boot" class="screen">
+      <canvas id="bootCv" aria-hidden="true"></canvas>
+      <div id="profile">
+        <button class="pAvatar focusable" data-zone="boot" data-act="start" aria-label="Start as Emmanuel">EI</button>
+        <p class="pName">Emmanuel</p>
+        <p class="pHint" id="pHint"></p>
+      </div>
+    </section>
+
+    <!-- LAUNCH -->
+    <section id="launch" class="screen">
+      <p class="lK">Starting</p>
+      <p id="lName"></p>
+      <p class="lNote">Prototype — in the app, Steam takes over from here.</p>
+    </section>
+
+    <div id="hints"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="pause.js"></script>
+</body>
+</html>

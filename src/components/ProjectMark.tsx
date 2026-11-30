@@ -40,6 +40,14 @@ const GRIDS: Record<string, number[][]> = {
     [1, 0, 0, 0, 1],
     [0, 1, 1, 1, 0],
   ],
+  // PAUSE: the pause sign, two bars of dots
+  pause: [
+    [0, 1, 0, 1, 0],
+    [0, 2, 0, 2, 0],
+    [0, 2, 0, 2, 0],
+    [0, 2, 0, 2, 0],
+    [0, 1, 0, 1, 0],
+  ],
   // Foil: a diagonal catching the light
   foil: [
     [2, 1, 0, 0, 0],

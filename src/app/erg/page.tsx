@@ -769,6 +769,11 @@ function Case() {
               <div className={styles.phonesRow}>{['progression', 'resume'].map((f) => phone(f))}</div>
             </div>
           </Phase>
+          {/* the end of the session, as the sand would keep it */}
+          <figure className="fine-wide -mx-2 md:-mx-3">
+            <Image src="/erg/foulee.jpg" alt={t('Photographie de concept : une ligne de pas monte une pente de dune claire vers la crête, les empreintes se resserrent', 'Concept photograph: a line of footprints climbs a pale dune slope towards the crest, the prints closing up')} width={1696} height={704} sizes="100vw" quality={90} className="block h-auto w-full" />
+            <Cap className="mt-2 px-2 md:px-3">{t('Image de concept · photographie générée. Les dernières répétitions ralentissent d’une à quatre secondes : le résumé le montre, répétition par répétition.', 'Concept image · generated photograph. The last repetitions slow down by one to four seconds: the summary shows it, repetition by repetition.')}</Cap>
+          </figure>
         </div>
 
         {/* 06 — THE SYSTEM */}

@@ -103,7 +103,8 @@ function GlassStage({ t }: { t: T }) {
             sizes="(max-width: 768px) 88vw, 1040px"
             className="absolute inset-0 h-full w-full transition-opacity duration-[900ms] ease-[var(--ease-state)]"
             style={{ opacity: i === on ? 1 : 0 }}
-            priority={i === 0}
+            loading="eager"
+            quality={92}
           />
         ))}
       </div>
@@ -222,6 +223,9 @@ function Glance({ t }: { t: T }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [beat, setBeat] = useState(-1);
   const [run, setRun] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [loaded, setLoaded] = useState(0);
+  // the three layers are fetched with the page, and the read only starts once they are all decoded: nothing pops in late
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -229,13 +233,22 @@ function Glance({ t }: { t: T }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        setRun(1);
+        setSeen(true);
       },
-      { threshold: 0.6 }
+      { threshold: 0.5 }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  useEffect(() => {
+    if (seen && loaded >= 3) setRun((n) => (n === 0 ? 1 : n));
+  }, [seen, loaded]);
+  // never wait forever on a slow network
+  useEffect(() => {
+    if (!seen) return;
+    const id = window.setTimeout(() => setLoaded(3), 2500);
+    return () => window.clearTimeout(id);
+  }, [seen]);
   useEffect(() => {
     if (!run) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -254,9 +267,9 @@ function Glance({ t }: { t: T }) {
   return (
     <div>
       <button ref={ref} type="button" onClick={() => setRun((n) => n + 1)} className="block w-full text-left" aria-label={t('Rejouer la lecture en trois temps', 'Replay the three-beat read')}>
-        <span className="relative block w-full overflow-hidden rounded-full" style={{ aspectRatio: '1040 / 440' }}>
+        <span className="relative block w-full overflow-hidden rounded-full" style={{ aspectRatio: '2080 / 880' }}>
           {[0, 1, 2].map((i) => (
-            <Image key={i} src={`/elan/w2/glance-${i}.webp`} alt="" width={1040} height={440} sizes="(max-width: 768px) 92vw, 720px" className="absolute inset-0 h-full w-full transition-opacity duration-150 ease-linear" style={{ opacity: beat >= i ? 1 : 0 }} />
+            <Image key={i} src={`/elan/w2/glance2-${i}.webp`} alt="" width={2080} height={880} loading="eager" onLoad={() => setLoaded((n) => n + 1)} sizes="(max-width: 768px) 92vw, 960px" quality={92} className="absolute inset-0 h-full w-full transition-opacity duration-[220ms] ease-out" style={{ opacity: beat >= i ? 1 : 0 }} />
           ))}
         </span>
       </button>

@@ -128,7 +128,7 @@ export default function Run({ t }: { t: T }) {
       <div className="-mx-2 bg-[#0b0c0e] px-[6vw] pb-8 pt-[8vh] text-white md:-mx-3 md:px-[12vw] md:pb-10 md:pt-[12vh]">
         <div className={`relative mx-auto max-w-[1040px] ${buzzNow ? styles.buzz : ''}`} style={{ aspectRatio: `${G.W} / ${G.H}` }}>
           {(['calme', 'effort', 'vite', 'recup'] as const).map((b) => (
-            <Image key={b} src={`/elan/w2/base-${b}.webp`} alt="" width={G.W} height={G.H} sizes="(max-width: 768px) 88vw, 1040px" className="absolute inset-0 h-full w-full transition-opacity duration-300 ease-out" style={{ opacity: s.base === b ? 1 : 0 }} />
+            <Image key={b} src={`/elan/w2/base-${b}.webp`} alt="" width={G.W} height={G.H} sizes="(max-width: 768px) 88vw, 1040px" loading="eager" quality={92} className="absolute inset-0 h-full w-full transition-opacity duration-300 ease-out" style={{ opacity: s.base === b ? 1 : 0 }} />
           ))}
           <svg viewBox={`0 0 ${G.W} ${G.H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`${s.word} · ${s.fig}${s.unit ? ' ' + s.unit : ''} · ${s.sub}`}>
             {DOTS.map(([x, y], i) => (

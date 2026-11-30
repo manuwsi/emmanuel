@@ -310,9 +310,9 @@ const C = {
   night: { ink: '#ecebe4', bg: '#0b0b0a', sig: '#d6ff4a', red: '#ff5b4a', amb: '#ffb547', water: '#7fb2d9', rgb: '236,235,228' },
 };
 
-export function ColosseSystem() {
+export function ColosseSystem({ night: initial = false }: { night?: boolean } = {}) {
   const t = useT() as T;
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState(initial);
   const m = night ? C.night : C.day;
   const line = `rgba(${m.rgb},.2)`;
   const mut = `rgba(${m.rgb},.55)`;

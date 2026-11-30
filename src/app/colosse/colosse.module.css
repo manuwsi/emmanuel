@@ -1,0 +1,33 @@
+/* Colosse: the page is a section. Its paper and ink are variables, driven by depth while scrolling (see Descent in page.tsx). */
+@font-face { font-family: DSGM; font-weight: 400; src: url('/proxy/prototype/fonts/geist-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: DSGM; font-weight: 500; src: url('/proxy/prototype/fonts/geist-mono-latin-500-normal.woff2') format('woff2'); }
+
+.page {
+  --paper: #ffffff;
+  --ink: #0a0a0a;
+  --ink-rgb: 10, 10, 10;
+  --line: rgba(var(--ink-rgb), 0.16);
+  --mute: rgba(var(--ink-rgb), 0.6);
+  --faint: rgba(var(--ink-rgb), 0.42);
+  --veil: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.mute { color: var(--mute); }
+.faint { color: var(--faint); }
+.line { border-color: var(--line); }
+.mono { font-family: DSGM, ui-monospace, monospace; }
+
+/* a plate: a drawing with its own frame, never a card with a shadow */
+.plate { border: 1px solid var(--line); }
+
+/* the big figure of the critical moment */
+.clock { font-variant-numeric: tabular-nums; letter-spacing: -0.05em; line-height: 0.85; }
+
+/* the red of the decision, the only colour of the page */
+.red { color: #e3382a; }
+
+/* a quiet fade for figures entering the view */
+.rise { opacity: 0; transform: translateY(14px); transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.rise[data-in='1'] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rise { opacity: 1; transform: none; transition: none; } }

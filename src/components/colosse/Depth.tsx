@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useScroll, useMotionValueEvent } from 'framer-motion';
 import { useT } from '../i18n';
 
-/** Fixed depth gauge: scrolling the page is digging down, from the street to the tunnel axis (22 m). */
+/** Fixed depth gauge: scrolling the page is digging down, from the street to the tunnel axis (22 m). It draws in the page's ink, so it follows the descent into the dark. */
 const AXIS = 22;
 const LAYERS = [
   { to: 3.5, fr: 'Remblais', en: 'Fill' },
@@ -12,7 +12,7 @@ const LAYERS = [
   { to: 27.8, fr: 'Calcaire grossier', en: 'Coarse limestone' },
 ];
 
-export default function Depth() {
+export default function Depth({ end = 0.78, rise = 0.9 }: { end?: number; rise?: number }) {
   const t = useT();
   const { scrollYProgress } = useScroll();
   const [p, setP] = useState(0);
@@ -24,7 +24,8 @@ export default function Depth() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const d = Math.min(AXIS, Math.max(0, (p / 0.92) * AXIS));
+  // down to the axis over the first part of the page, then back up with the morning crew
+  const d = p < end ? (p / end) * AXIS : Math.max(0, AXIS * (1 - (p - end) / Math.max(0.01, rise - end)));
   const layer = LAYERS.find((l) => d <= l.to) ?? LAYERS[LAYERS.length - 1];
   const H = 260;
 
@@ -37,19 +38,19 @@ export default function Depth() {
       <div className="hidden min-[1600px]:flex items-start gap-2">
         <div className="text-right pt-0.5">
           <div className="text-[13px] tabular-nums leading-none">−{d.toFixed(1).replace('.', ',')} m</div>
-          <div className="text-[11px] text-black/55 mt-1 whitespace-nowrap">{t(layer.fr, layer.en)}</div>
+          <div className="text-[11px] opacity-55 mt-1 whitespace-nowrap">{t(layer.fr, layer.en)}</div>
         </div>
         <svg width="18" height={H} className="overflow-visible">
           {Array.from({ length: AXIS + 1 }).map((_, i) => (
-            <line key={i} x1={i % 5 ? 10 : 4} x2="18" y1={(i / AXIS) * H} y2={(i / AXIS) * H} stroke="#0a0a0a" strokeOpacity={i % 5 ? 0.25 : 0.6} strokeWidth="1" />
+            <line key={i} x1={i % 5 ? 10 : 4} x2="18" y1={(i / AXIS) * H} y2={(i / AXIS) * H} stroke="currentColor" strokeOpacity={i % 5 ? 0.25 : 0.6} strokeWidth="1" />
           ))}
-          <line x1="18" x2="18" y1="0" y2={H} stroke="#0a0a0a" strokeOpacity=".3" />
-          <circle cx="11" cy={(d / AXIS) * H} r="3.5" fill="#0a0a0a" />
+          <line x1="18" x2="18" y1="0" y2={H} stroke="currentColor" strokeOpacity=".3" />
+          <circle cx="11" cy={(d / AXIS) * H} r="3.5" fill="currentColor" />
         </svg>
       </div>
       {/* mobile: one line */}
-      <div className="min-[1600px]:hidden text-[12px] tabular-nums bg-white/90 px-1.5 py-0.5">
-        −{d.toFixed(1).replace('.', ',')} m · <span className="text-black/55">{t(layer.fr, layer.en)}</span>
+      <div className="min-[1600px]:hidden text-[12px] tabular-nums px-1.5 py-0.5" style={{ background: 'color-mix(in srgb, var(--paper, #fff) 90%, transparent)' }}>
+        −{d.toFixed(1).replace('.', ',')} m · <span className="opacity-55">{t(layer.fr, layer.en)}</span>
       </div>
     </div>
   );

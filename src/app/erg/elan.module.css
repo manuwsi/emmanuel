@@ -140,3 +140,8 @@
 .wideCap { padding: 12px 8px 0; font-size: 13px; line-height: 1.6; max-width: 62ch; }
 @media (min-width: 768px) { .wideCap { padding: 2vh 12px 0; } }
 .night { padding-top: 3vh !important; }
+
+/* the playable session: the glass shivers when the wrist would feel a vibration */
+.buzz { animation: ergBuzz 70ms linear 4; }
+@keyframes ergBuzz { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .buzz { animation: none; } }

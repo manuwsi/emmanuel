@@ -269,7 +269,7 @@ function Glance({ t }: { t: T }) {
           </li>
         ))}
       </ol>
-      <p className={`${FT} mt-4 text-black/55`}>{t('À vitesse réelle. Appuyer sur le verre pour rejouer. Ces durées sont des objectifs de conception, pas des mesures.', 'At real speed. Press the glass to replay. These durations are design goals, not measurements.')}</p>
+      <p className={`${FT} mt-4 text-black/55`}>{t('À vitesse réelle, durées cibles. Appuyer sur le verre pour rejouer.', 'At real speed, target durations. Press the glass to replay.')}</p>
     </div>
   );
 }
@@ -618,7 +618,7 @@ function Case() {
             <figure className="md:col-span-4 md:col-start-9 md:self-end">
               <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 100vw, 32vw" quality={90} className="block h-auto w-full" />
             </figure>
-            <Cap className="md:col-span-7">{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Triptyque : manchette rendue en 3D, bras et dune générés ; les 48° sont un calcul.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Triptych: cuff rendered in 3D, arm and dune generated; the 48° is a calculation.')}</Cap>
+            <Cap className="md:col-span-7">{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Triptyque : manchette rendue en 3D, bras et dune générés.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Triptych: cuff rendered in 3D, arm and dune generated.')}</Cap>
           </div>
         </section>
       </div>
@@ -797,17 +797,27 @@ function Case() {
         {/* 07 — STEPPING BACK: nothing here has been run with. What would be checked first, and what would prove it wrong */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
           <div className="md:col-span-8 md:col-start-5 md:row-start-1">
-            <p className={`${HX} max-w-[22ch]`}>{t('Personne n’a encore couru avec. Voici ce que je vérifierais d’abord, et ce qui me donnerait tort.', 'Nobody has run with it yet. Here is what I would check first, and what would prove me wrong.')}</p>
+            <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à valider avant de fabriquer quoi que ce soit.', 'Three bets to settle before making anything.')}</p>
           </div>
-          <Note label={t('07 → Avec du recul', '07 → Stepping back')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
-            <p>{t('La première version tient en une séance type, le fractionné sur piste, et trois états : effort, hors cible, récupération. Le reste attend le test.', 'The first version covers one type of session, intervals on a track, and three states: effort, off target, recovery. The rest waits for the test.')}</p>
-            <p>{t('La lecture en trois temps ne dépend pas de la manchette : elle pourrait équiper l’écran rond de n’importe quelle montre.', 'The three-beat read does not depend on the cuff: it could equip the round screen of any watch.')}</p>
-          </Note>
+          <Note label={t('07 → Ce que je teste d’abord', '07 → What I test first')} lede={t('La séance type, le fractionné sur piste, et trois états : effort, hors cible, récupération.', 'One type of session, intervals on a track, and three states: effort, off target, recovery.')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]" />
+
+          {/* the first version: the app, on the watches that already exist; the cuff is the bet that follows */}
+          <div className="md:col-span-8 md:col-start-5 md:mt-[2vh]">
+            <div className="grid grid-cols-3 gap-3 md:max-w-[560px]">
+              {['04-effort', '05-vite', '09-recup'].map((f) => (
+                <Image key={f} src={`/elan/w/${f}.webp`} alt={t(`Le même écran sur un cadran rond : ${W[f]}`, `The same screen on a round dial: ${W[f]}`)} width={440} height={440} sizes="(max-width: 768px) 30vw, 180px" className="block h-auto w-full" />
+              ))}
+            </div>
+            <div className={`${FT} mt-6 grid grid-cols-1 gap-x-3 gap-y-3 md:grid-cols-8`}>
+              <p className={`${HM} md:col-span-3`}>{t('La version 1 : l’appli, sur les montres qui existent.', 'Version 1: the app, on the watches that already exist.')}</p>
+              <p className="text-black/70 md:col-span-5 md:col-start-4 md:max-w-[52ch]">{t('La lecture en trois temps ne dépend pas de la manchette. La première version est une appli pour Apple Watch : la teinte, le mot et le chiffre sur l’écran rond, la séance préparée sur l’iPhone, les trois vibrations. Elle se livre sans rien fabriquer et sert de test grandeur nature. La manchette vient ensuite, si la lecture tient : c’est le pari.', 'The three-beat read does not depend on the cuff. The first version is an Apple Watch app: tint, word and figure on the round screen, the session prepared on the iPhone, the three vibrations. It ships without making anything and serves as a full-scale test. The cuff comes next, if the read holds: that is the bet.')}</p>
+            </div>
+          </div>
           <div className="text-[14px] leading-[1.6] md:col-span-8 md:col-start-5 md:mt-[4vh] md:text-[clamp(13px,0.78vw,17px)]">
             <div className={`hidden grid-cols-8 gap-x-3 border-t ${LINE} pb-2 pt-3 text-black/60 lg:grid`}>
               <span className="col-span-3">{t('Les trois hypothèses les plus risquées', 'The three riskiest assumptions')}</span>
               <span className="col-span-2 col-start-4">{t('Ce que j’observerais', 'What I would watch')}</span>
-              <span className="col-span-3 col-start-6">{t('Ce qui me donnerait tort', 'What would prove me wrong')}</span>
+              <span className="col-span-3 col-start-6">{t('Ce qui changerait la conception', 'What would change the design')}</span>
             </div>
             {[
               {
@@ -835,7 +845,7 @@ function Case() {
                   {x.o}
                 </p>
                 <p className="lg:col-span-3 lg:col-start-6 md:max-w-[44ch]">
-                  <span className="text-black/60 lg:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
+                  <span className="text-black/60 lg:hidden">{t('Changerait la conception : ', 'Would change the design: ')}</span>
                   {x.w}
                 </p>
               </div>

@@ -1015,9 +1015,9 @@ function Case() {
           {/* 06 — STEPPING BACK: nothing here was tested. What would be, in what order, and what would prove the decisions wrong */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
             <div className="md:col-span-8 md:col-start-5 md:row-start-1">
-              <p className={`${HX} max-w-[22ch]`}>{t('Rien ici n’a encore été testé avec des utilisateurs. Voici ce que je vérifierais d’abord, et ce qui me donnerait tort.', 'None of this has been tested with users yet. Here is what I would check first, and what would prove me wrong.')}</p>
+              <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec des utilisateurs, avant d’ouvrir d’autres domaines.', 'Three bets to check with users, before opening other domains.')}</p>
             </div>
-            <Note label={t('06 → Avec du recul', '06 → Stepping back')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
+            <Note label={t('06 → Ce que je teste d’abord', '06 → What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
               <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>
               <p>{t('Ces principes ne dépendent d’aucun modèle : ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model: they could equip any agent.')}</p>
             </Note>
@@ -1025,7 +1025,7 @@ function Case() {
               <div className="hidden grid-cols-8 gap-x-3 border-t border-[#dcdfe2] pb-2 pt-3 text-black/60 lg:grid">
                 <span className="col-span-3">{t('Les trois hypothèses les plus risquées', 'The three riskiest assumptions')}</span>
                 <span className="col-span-2 col-start-4">{t('Ce que j’observerais', 'What I would watch')}</span>
-                <span className="col-span-3 col-start-6">{t('Ce qui me donnerait tort', 'What would prove me wrong')}</span>
+                <span className="col-span-3 col-start-6">{t('Ce qui changerait la conception', 'What would change the design')}</span>
               </div>
               {[
                 {
@@ -1053,7 +1053,7 @@ function Case() {
                     {x.o}
                   </p>
                   <p className="lg:col-span-3 lg:col-start-6 md:max-w-[44ch]">
-                    <span className="text-black/60 lg:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
+                    <span className="text-black/60 lg:hidden">{t('Changerait la conception : ', 'Would change the design: ')}</span>
                     {x.w}
                   </p>
                 </div>

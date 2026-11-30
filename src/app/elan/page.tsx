@@ -282,16 +282,6 @@ function Glance({ t }: { t: T }) {
 }
 
 /** A render made for the whole window, on the exact ground of its phase; a portrait framing on a phone. */
-function Wide({ name, alt, ground, note, dark = false }: { name: string; alt: string; ground: string; note?: React.ReactNode; dark?: boolean }) {
-  return (
-    <figure className={`fine-wide ${styles.wide}`} style={{ background: ground, color: dark ? '#e9e7e2' : '#0a0a0a' }}>
-      <Image src={`/elan/${name}.jpg`} alt={alt} width={3840} height={2160} sizes="100vw" quality={90} className="hidden h-auto w-full md:block" />
-      <Image src={`/elan/${name}-portrait.jpg`} alt="" width={1620} height={2160} sizes="100vw" quality={88} className="block h-auto w-full md:hidden" />
-      {note && <figcaption className={styles.wideCap}>{note}</figcaption>}
-    </figure>
-  );
-}
-
 function Caption({ children }: { children: React.ReactNode }) {
   return <span className="block text-[13px] text-black/55">{children}</span>;
 }
@@ -317,14 +307,15 @@ export default function Page() {
       hero={
         <div className="space-y-8 md:space-y-10">
           <Media
-          src="/elan/hero.jpg"
+          src="/elan/b/avant.jpg"
           alt={t(
-            'Rendu 3D de la montre : écran d’effort, 320 mètres restants, allure 4:02 au kilomètre',
-            '3D render of the watch: effort screen, 320 metres left, pace 4:02 per kilometre'
+            'Photographie de concept en noir et blanc : un coureur immobile en tenue technique blanche, entre deux cellules de chronométrage, la manchette Élan au poignet gauche',
+            'Black and white concept photograph: a runner standing still in white technical clothing between two timing gates, the Élan cuff on the left wrist'
           )}
-          width={2000}
-          height={1250}
+          width={2688}
+          height={1792}
           priority
+          caption={<span className="opacity-60">{t('Image de concept · photographie générée, manchette rendue en 3D.', 'Concept image · generated photograph, cuff rendered in 3D.')}</span>}
         />
           <Summary
             items={[
@@ -365,6 +356,34 @@ export default function Page() {
         ))}
       </ol>
 
+      {/* THE OBJECT: a cuff rather than a watch, and what its geometry does and does not prove */}
+      <Chapter n={2} title={t('L’objet', 'The object')} lede={t('Une manchette ouverte, le verre tourné vers l’œil du coureur.', 'An open cuff, its glass turned towards the runner’s eye.')}>
+        <p>
+          {t('Une montre ronde se lit le bras ramené devant soi. En course, l’avant-bras reste dans l’axe, pouce vers le haut. J’ai donc dessiné une manchette ouverte en titane microbillé : son verre de 52 mm s’enroule sur le poignet et se décale vers le pouce, pour que sa courbe fasse face à l’œil sans tourner le poignet.', 'A round watch is read with the arm brought in front of you. When running, the forearm stays in line, thumb up. So I designed an open cuff in bead-blasted titanium: its 52 mm glass wraps over the wrist and shifts towards the thumb, so that its curve faces the eye without turning the wrist.')}
+        </p>
+        <p>
+          {t('Le modèle 3D en dit autant qu’il en cache. Au repos, la courbe est vue à 31° de face : la teinte est là avant tout geste. Mais pour lire le chiffre en entier, il faut tourner le poignet d’environ 48°, autant qu’avec un cadran rond. C’est un calcul sur une posture supposée, pas un test : un premier essai papier à l’échelle 1 est la prochaine étape.', 'The 3D model says as much as it hides. At rest, the curve is seen 31° from square-on: the tint is there before any movement. But reading the whole figure takes about 48° of wrist rotation, as much as a round dial. This is a calculation on an assumed posture, not a test: a first paper trial at full scale is the next step.')}
+        </p>
+      </Chapter>
+      <div className="fine-wide space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Image src="/elan/b/hanche.jpg" alt={t('Photographie de concept : main sur la hanche entre deux répétitions, la manchette au poignet gauche, écran éteint', 'Concept photograph: hand on the hip between two repetitions, the cuff on the left wrist, screen off')} width={1792} height={2400} sizes="(max-width: 768px) 100vw, 50vw" quality={88} className="block h-auto w-full" />
+          <Image src="/elan/b/gros.jpg" alt={t('Photographie de concept : la manchette vue côté petit doigt, la nervure polie et la lame qui épouse le poignet', 'Concept photograph: the cuff seen from the little-finger side, the polished ridge and the blade following the wrist')} width={1856} height={2304} sizes="(max-width: 768px) 100vw, 50vw" quality={88} className="block h-auto w-full" />
+        </div>
+        <Caption>{t('Images de concept · photographies générées, manchette rendue en 3D puis intégrée. Écran éteint : la silhouette doit se reconnaître sans lui.', 'Concept images · generated photographs, cuff rendered in 3D then integrated. Screen off: the silhouette has to be recognisable without it.')}</Caption>
+      </div>
+      <div className="fine-wide space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-7 bg-black">
+            <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 768px) 100vw, 58vw" quality={92} className="block h-auto w-full" />
+          </div>
+          <div className="md:col-span-5">
+            <Image src={t('/elan/b/coupe-fr.jpg', '/elan/b/coupe-en.jpg')} alt={t('Coupe du poignet gauche avec la manchette : radius, cubitus, tendons, verre décalé vers le pouce, ouverture de 30 mm, regard au repos sur la courbe', 'Section of the left wrist with the cuff: radius, ulna, tendons, glass shifted towards the thumb, 30 mm opening, gaze at rest on the curve')} width={1600} height={2000} sizes="(max-width: 768px) 100vw, 42vw" quality={92} className="block h-auto w-full" />
+          </div>
+        </div>
+        <Caption>{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Coupe schématique, cotes du modèle 3D.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Schematic section, dimensions from the 3D model.')}</Caption>
+      </div>
+
       {/* THE PRINCIPLE, before the run: what the eye does in one second, and how the screen is built for it */}
       <Chapter n={3} title={t('Le principe', 'The principle')} lede={t('Une lecture en trois temps : la teinte, le mot, le chiffre.', 'A three-step read: tint, word, figure.')}>
         <p>
@@ -391,25 +410,13 @@ export default function Page() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-px bg-black/15 border border-black/15">
         <div className="md:col-span-7 bg-[#0c0d0f]">
-          <video
-            className="w-full h-auto block"
-            poster="/elan/explode.jpg"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            aria-label={t(
-              'Vue éclatée en 3D de l’écran : boîtier et verre teinté, trame de points, anneau de progression, chiffres, verre de protection',
-              'Exploded 3D view of the screen: case and tinted glass, dot field, progress ring, numbers, cover glass'
-            )}
-          >
-            <source src="/elan/explode.mp4" type="video/mp4" />
-          </video>
+          <div className="flex h-full items-center p-[8%]">
+            <Image src="/elan/b/face-effort.png" alt={t('L’écran de la manchette à plat, état Effort : 320 mètres restants, la piste de points autour du verre, la trame de l’allure dans la courbe côté pouce', 'The cuff’s screen laid flat, Effort state: 320 metres left, the track of dots round the glass, the pace field in the thumb-side curve')} width={1040} height={440} unoptimized className="block h-auto w-full" />
+          </div>
         </div>
         <div className="md:col-span-5 bg-white p-6 md:p-8 flex flex-col justify-between gap-10">
           <div className="space-y-4">
-            <span className="text-[13px] text-black/55">{t('Vue éclatée', 'Exploded view')}</span>
+            <span className="text-[13px] text-black/55">{t('L’écran, à plat', 'The screen, laid flat')}</span>
             <h4 className="font-medium">
               {t('Un écran, quatre couches, une information par couche.', 'One screen, four layers, one piece of information per layer.')}
             </h4>
@@ -433,15 +440,16 @@ export default function Page() {
       <Chapter n={4} title={t('La séance', 'The session')} lede={t('Huit fois 400 mètres, une minute de récupération. Un écran, une question.', 'Eight times 400 metres, one minute of recovery. One screen, one question.')}>
         <p>{t('Le téléphone prépare et relit. La montre ne garde que ce qui se lit en courant : seize écrans et une option, dans l’ordre où on les rencontre.', 'The phone prepares and reviews. The watch only keeps what can be read while running: sixteen screens and one option, in the order you meet them.')}</p>
       </Chapter>
-      <Media
-        src="/elan/trio.jpg"
-        alt={t(
-          'Rendu 3D de trois montres : récupération, effort, trop vite',
-          '3D render of three watches: recovery, effort, too fast'
-        )}
-        width={1700}
-        height={956}
-      />
+      <div className="fine-wide space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
+          {(['effort', 'vite', 'recup'] as const).map((k) => (
+            <div key={k} className="bg-[#0c0d0f] p-[9%]">
+              <Image src={`/elan/b/face-${k}.png`} alt={t(`Écran de la manchette, état ${k === 'effort' ? 'Effort' : k === 'vite' ? 'Trop vite' : 'Récup'}`, `Cuff screen, ${k === 'effort' ? 'Effort' : k === 'vite' ? 'Too fast' : 'Recovery'} state`)} width={1040} height={440} unoptimized className="block h-auto w-full" />
+            </div>
+          ))}
+        </div>
+        <Caption>{t('Les trois états sur le verre de la manchette. Les seize écrans de la séance, plus bas, ont d’abord été dessinés pour un cadran rond ; leur passage sur ce verre est en cours.', 'The three states on the cuff’s glass. The sixteen session screens below were first drawn for a round dial; moving them onto this glass is in progress.')}</Caption>
+      </div>
 
       {/* the whole session at once, as the light of the screen would trace it: the rhythm of the page that follows */}
       <figure className={`fine-wide ${styles.trace}`}>
@@ -493,13 +501,14 @@ export default function Page() {
         </div>
       </Phase>
       <Media
-        src="/elan/macro.jpg"
+        src="/elan/b/portrait.jpg"
         alt={t(
-          'Gros plan 3D : le chiffre domine, la trame de points dessine la vitesse en bas de l’écran',
-          '3D close-up: the number dominates, the dot field draws the pace at the bottom of the screen'
+          'Rendu 3D en studio : la manchette en titane microbillé, nervure et arêtes polies, vue côté petit doigt',
+          '3D studio render: the cuff in bead-blasted titanium, polished ridge and edges, seen from the little-finger side'
         )}
-        width={1700}
-        height={1062}
+        width={2820}
+        height={1586}
+        caption={<span className="opacity-60">{t('Rendu 3D · titane microbillé, verre noir.', '3D render · bead-blasted titanium, black glass.')}</span>}
       />
 
       {/* too fast: the one dark room of the page. The film of a session, then the moment the glass turns rose */}
@@ -510,7 +519,10 @@ export default function Page() {
           ))}
         </div>
       </Phase>
-      <Wide dark name="r-night" ground="#030303" alt={t('Rendu 3D de nuit : l’écran rosé affiche « Trop vite, 3:48 /km, ralentis », sa lumière laisse une traînée le long du balancement du bras', '3D night render: the rose screen reads “Trop vite, 3:48 /km, ralentis”, its light leaves a trail along the swing of the arm')} note={<><span className="opacity-60">{t('Rendu 3D · la traînée est simulée.', '3D render · the trail is simulated.')}</span> {t('La lumière de l’écran, étirée par le balancement du bras.', 'The light of the screen, drawn out by the swing of the arm.')}</>} />
+      <figure className="fine-wide bg-[#030303] px-[4vw] py-[7vw] md:px-[10vw] md:py-[6vw]">
+        <Image src="/elan/b/huit.jpg" alt={t('Rendu 3D de nuit, pose longue : à chaque tour, le poignet laisse une traînée de lumière au même endroit ; la cinquième, partie trop vite, est rose', '3D night render, long exposure: on every lap the wrist leaves a trail of light at the same spot; the fifth, too fast, is rose')} width={2400} height={1600} sizes="(max-width: 768px) 92vw, 80vw" quality={90} className="block h-auto w-full" />
+        <figcaption className="mt-4 text-[13px] leading-relaxed text-white/70"><span className="opacity-60">{t('Rendu 3D · pose longue simulée.', '3D render · simulated long exposure.')}</span> {t('Huit passages devant le même objectif. Le cinquième est parti trop vite.', 'Eight passes in front of the same lens. The fifth went too fast.')}</figcaption>
+      </figure>
       <div className={`fine-wide ${styles.night}`}>
         <div className={styles.nightFilm}>
           <Media video src="/motion/elan-interval.mp4" width={1920} height={1080} alt={t('Animation : trois montres passent d’un écran de séance au suivant, décalées', 'Animation: three watches move from one session screen to the next, out of step')} />

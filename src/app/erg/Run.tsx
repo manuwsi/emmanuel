@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { FT } from '@/components/project/ProjectPage';
 import styles from './elan.module.css';
+import GlassText from './GlassText';
 
 type T = <V,>(fr: V, en: V) => V;
 
@@ -17,7 +18,7 @@ const EFFORT = 96; // seconds for 400 m at 4:00 /km
 const FAST = 91; // the fifth, at 3:48 /km
 const REST = 60;
 const LEAD = 4; // the ready screen, before the first repetition
-const G = { W: 2080, H: 880, half: 600, R: 378.4, n: 176, cx: 925.6 };
+const G = { W: 2080, H: 880, half: 600, R: 378.4, n: 176 };
 
 type Phase = { k: 'ready' | 'effort' | 'rest' | 'done'; rep: number; start: number; dur: number };
 const PHASES: Phase[] = (() => {
@@ -138,13 +139,8 @@ export default function Run({ t }: { t: T }) {
                 const [x, y] = DOTS[Math.round(((j + 0.5) / 8) * G.n) % G.n];
                 return j === 4 ? <circle key={`r${j}`} cx={x} cy={y} r={15} fill="none" stroke="#fff" strokeWidth={4} /> : <circle key={`r${j}`} cx={x} cy={y} r={16} fill="#fff" />;
               })}
-            <text x={G.cx} y={204} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">{s.word}</text>
-            <text x={G.cx} y={436} textAnchor="middle" dominantBaseline="middle" fill="#fff">
-              <tspan fontSize={s.fig.length > 4 ? 330 : 372} fontWeight={300} style={{ fontVariantNumeric: 'tabular-nums' }}>{s.fig}</tspan>
-              {s.unit && <tspan fontSize={76} dx={26} dy={92}>{s.unit}</tspan>}
-            </text>
-            <text x={G.cx} y={682} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">{s.sub}</text>
           </svg>
+          <GlassText word={s.word} fig={s.fig} unit={s.unit} sub={s.sub} />
         </div>
 
         {/* what the wrist feels at that moment */}

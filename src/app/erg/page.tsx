@@ -12,6 +12,7 @@ import DotText from '@/components/dot/DotText';
 import '@/components/proxy/proto.css';
 import styles from './elan.module.css';
 import Run from './Run';
+import GlassText from './GlassText';
 import ErgSystem, { GlassPlate } from './System';
 import { PhoneEdit, PhoneHome, PhoneProgress, PhoneSent, PhoneSummary } from './Phone';
 
@@ -201,13 +202,8 @@ function TrackParallel({ t }: { t: T }) {
               const lit = g.d <= d;
               return <circle key={i} cx={g.p[0]} cy={g.p[1]} r={lit ? 8 : 5} fill="#fff" fillOpacity={lit ? 0.95 : 0.3} />;
             })}
-            <text x={925.6} y={204} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">Effort · 4/8</text>
-            <text x={925.6} y={436} textAnchor="middle" dominantBaseline="middle" fill="#fff">
-              <tspan fontSize={372} fontWeight={300} style={{ fontVariantNumeric: 'tabular-nums' }}>{left}</tspan>
-              <tspan fontSize={76} dx={26} dy={92}>M</tspan>
-            </text>
-            <text x={925.6} y={682} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">4:02 /km</text>
           </svg>
+          <GlassText word="Effort · 4/8" fig={String(left)} unit="M" sub="4:02 /km" />
         </div>
       </div>
       <figcaption className={`${FT} mt-4 grid grid-cols-1 gap-x-3 md:grid-cols-12`}>

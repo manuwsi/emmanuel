@@ -37,13 +37,13 @@ function Dim({ x1, y1, x2, y2, label, side = 1 }: { x1: number; y1: number; x2: 
         <>
           <line x1={x1 - tick} y1={y1} x2={x1 + tick} y2={y1} />
           <line x1={x2 - tick} y1={y2} x2={x2 + tick} y2={y2} />
-          <text x={x1 + side * 30} y={(y1 + y2) / 2} stroke="none" fontSize={46} textAnchor={side > 0 ? 'start' : 'end'} dominantBaseline="middle">{label}</text>
+          <text x={x1 + side * 30} y={(y1 + y2) / 2} stroke="none" fontSize={46} textAnchor={side > 0 ? 'start' : 'end'} dy="0.35em">{label}</text>
         </>
       ) : (
         <>
           <line x1={x1} y1={y1 - tick} x2={x1} y2={y1 + tick} />
           <line x1={x2} y1={y2 - tick} x2={x2} y2={y2 + tick} />
-          <text x={(x1 + x2) / 2} y={y1 + side * 52} stroke="none" fontSize={46} textAnchor="middle" dominantBaseline="middle">{label}</text>
+          <text x={(x1 + x2) / 2} y={y1 + side * 52} stroke="none" fontSize={46} textAnchor="middle" dy="0.35em">{label}</text>
         </>
       )}
     </g>
@@ -92,14 +92,14 @@ export function GlassPlate({ t }: { t: T }) {
               <line x1={620} y1={204 - 27} x2={660} y2={204 - 27} />
               <line x1={620} y1={204 + 28} x2={660} y2={204 + 28} />
             </g>
-            <text x={355} y={436} fontSize={46} fill={ROSE} textAnchor="end" dominantBaseline="middle">6,7 mm</text>
-            <text x={600} y={204} fontSize={46} fill={ROSE} textAnchor="end" dominantBaseline="middle">1,4 mm</text>
+            <text x={355} y={436} fontSize={46} fill={ROSE} textAnchor="end" dy="0.35em">6,7 mm</text>
+            <text x={600} y={204} fontSize={46} fill={ROSE} textAnchor="end" dy="0.35em">1,4 mm</text>
 
             {/* the five parts, numbered where they sit */}
             {MARKS.map((m) => (
               <g key={m.k}>
                 <circle cx={m.x} cy={m.y} r={28} fill="#fff" />
-                <text x={m.x} y={m.y + 2} fontSize={32} fontWeight={500} fill="#0a0a0a" textAnchor="middle" dominantBaseline="middle">{m.k}</text>
+                <text x={m.x} y={m.y + 2} fontSize={32} fontWeight={500} fill="#0a0a0a" textAnchor="middle" dy="0.35em">{m.k}</text>
               </g>
             ))}
           </svg>

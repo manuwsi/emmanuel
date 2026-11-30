@@ -1,73 +1,46 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ProjectPage, Media, Chapter, Summary } from '@/components/project/ProjectPage';
+import { usePathname } from 'next/navigation';
+import { FT } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
+import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
+import Header from '@/components/Header';
+import NextProject from '@/components/dot/NextProject';
+import DotText from '@/components/dot/DotText';
+import '@/components/proxy/proto.css';
 import styles from './elan.module.css';
 
 type T = <V,>(fr: V, en: V) => V;
 
-const problems = (t: T) => [
-  {
-    when: t('Avant', 'Before'),
-    title: t('Programmer une séance', 'Setting up a session'),
-    text: t(
-      'Sur la montre, créer une séance d’intervalles demande de traverser plusieurs écrans de réglages.',
-      'On the watch, building an interval session means going through several settings screens.'
-    ),
-  },
-  {
-    when: t('Pendant', 'During'),
-    title: t('Lire en courant', 'Reading while running'),
-    text: t(
-      'Les écrans de données affichent plusieurs champs de même importance. Le coup d’œil devient une lecture.',
-      'Data screens show several fields of equal weight. A glance turns into reading.'
-    ),
-  },
-  {
-    when: t('Après', 'After'),
-    title: t('Savoir si c’était réussi', 'Knowing if it went well'),
-    text: t(
-      'Le résumé liste les tours et les moyennes. La réponse à « ai-je tenu ma séance ? » reste à déduire.',
-      'The summary lists laps and averages. The answer to “did I hold my session?” is left to work out.'
-    ),
-  },
-];
+/** The folio's display voice, the same sizes as the other leading cases. */
+const H = 'text-[22px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(26px,1.7vw,42px)] md:leading-[1.1]';
+const HX = 'text-[26px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[clamp(38px,2.6vw,64px)] md:leading-[1.06] md:tracking-[-0.035em]';
+const HM = 'text-[21px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[clamp(22px,1.3vw,32px)] md:leading-[1.16]';
+const LINE = 'border-[#dcdfe2]';
 
-const glance = (t: T) => [
-  {
-    time: t('0,2 s', '0.2 s'),
-    title: t('La teinte', 'The tint'),
-    text: t(
-      'Vu du coin de l’œil : effort, récupération ou hors cible.',
-      'Seen from the corner of the eye: effort, recovery or off target.'
-    ),
-  },
-  {
-    time: t('0,5 s', '0.5 s'),
-    title: t('Le mot', 'The word'),
-    text: t(
-      'Effort, Récup, Trop vite. Toujours au même endroit, il confirme la teinte.',
-      'Effort, Recovery, Too fast. Always in the same place, it confirms the tint.'
-    ),
-  },
-  {
-    time: t('1 s', '1 s'),
-    title: t('Le chiffre', 'The number'),
-    text: t(
-      'Un seul chiffre, le plus grand possible : ce qu’il reste à faire.',
-      'A single number, as large as possible: what is left to do.'
-    ),
-  },
-];
+/** A chapter's note: its label decodes in dots, one sentence stays, the rest folds into the study. */
+function Note({ label, lede, more, children, className = '' }: { label: string; lede?: string; more?: string; children?: ReactNode; className?: string }) {
+  return (
+    <div className={`${FT} ${className}`} data-chapter={label}>
+      <h3 className="text-black/60">
+        <DotText text={label} play="view" />
+      </h3>
+      {lede && <p className="mt-3 max-w-[38ch] font-medium">{lede}</p>}
+      {children && (
+        <Why label={more} className="mt-3 max-w-[440px] text-black/70">
+          {children}
+        </Why>
+      )}
+    </div>
+  );
+}
 
-const layers = (t: T) => [
-  { n: '04', title: t('Le chiffre', 'The number'), text: t('Ce qu’il reste à faire.', 'What is left to do.') },
-  { n: '03', title: t('L’anneau de points', 'The ring of dots'), text: t('L’avancement dans la répétition.', 'Progress through the rep.') },
-  { n: '02', title: t('La trame', 'The dot field'), text: t('L’intensité : elle monte avec l’effort.', 'Intensity: it rises with effort.') },
-  { n: '01', title: t('Le verre teinté', 'The tinted glass'), text: t('L’état : effort, récupération, hors cible.', 'The state: effort, recovery, off target.') },
-];
+/** A concept image is always named as such, under it. */
+function Cap({ children, className = '', dark = false }: { children: ReactNode; className?: string; dark?: boolean }) {
+  return <p className={`${FT} ${dark ? 'text-white/60' : 'text-black/55'} ${className}`}>{children}</p>;
+}
 
 const screens = (t: T) => [
   { f: '01-jour', name: t('Séance du jour', 'Today’s session') },
@@ -89,52 +62,221 @@ const screens = (t: T) => [
   { f: '17-coeur', name: t('Option : récup au cœur', 'Option: heart-rate recovery') },
 ];
 
-const drawings = (t: T) => [
-  {
-    key: 'empreinte',
-    where: t('Résumé · iPhone', 'Summary · iPhone'),
-    title: t('L’empreinte de la séance', 'The session’s fingerprint'),
-    text: t(
-      'Un anneau par tour, huit en tout. Plus le point est gros, plus l’allure était rapide. On voit tout de suite que le premier tour est parti trop vite.',
-      'One ring per lap, eight in all. The bigger the dot, the faster the pace. You can see right away that the first lap started too fast.'
-    ),
-  },
-  {
-    key: 'coeur',
-    where: t('Option · montre', 'Option · watch'),
-    title: t('La récupération au cœur', 'Recovery by heart rate'),
-    text: t(
-      'Le cœur se vide quand le pouls redescend. Quand il est vide, on repart : la récupération dépend du coureur, pas du chronomètre.',
-      'The heart empties as the pulse comes down. When it is empty, you go again: recovery depends on the runner, not on the stopwatch.'
-    ),
-  },
-  {
-    key: 'foulee',
-    where: t('Résumé · iPhone', 'Summary · iPhone'),
-    title: t('La foulée', 'The stride'),
-    text: t(
-      'L’écart entre deux appuis, déduit de l’allure et de la cadence. Il raccourcit quand la fatigue arrive.',
-      'The gap between two footfalls, derived from pace and cadence. It shortens as fatigue sets in.'
-    ),
-  },
-  {
-    key: 'ondes',
-    where: t('Pendant · montre', 'During · watch'),
-    title: t('Les vibrations', 'The vibrations'),
-    text: t(
-      'Chaque signal a sa forme : trois ondes serrées, une onde large, deux ondes décalées.',
-      'Each signal has its own shape: three tight waves, one wide wave, two offset waves.'
-    ),
-  },
+const phoneScreens = (t: T) => [
+  { f: 'accueil', w: 975, h: 2110, name: t('Accueil', 'Home') },
+  { f: 'creer', w: 780, h: 1688, name: t('Ajuster la séance', 'Adjust the session') },
+  { f: 'envoyee', w: 780, h: 1688, name: t('Au poignet', 'On the wrist') },
+  { f: 'progression', w: 780, h: 1688, name: t('Progression', 'Progress') },
+  { f: 'resume', w: 975, h: 3175, name: t('Résumé, écran complet', 'Summary, full screen') },
 ];
 
-const phoneScreens = (t: T) => [
-  { f: 'accueil', h: 1688, name: t('Accueil', 'Home') },
-  { f: 'creer', h: 1688, name: t('Ajuster la séance', 'Adjust the session') },
-  { f: 'envoyee', h: 1688, name: t('Sur la montre', 'On the watch') },
-  { f: 'progression', h: 1688, name: t('Progression', 'Progress') },
-  { f: 'resume', h: 3120, name: t('Résumé, écran complet', 'Summary, full screen') },
-];
+/**
+ * 01 — the product at once: the glass, large, in its three states. One state chosen, and its sentence follows.
+ * The faces are drawn at 2080 px: at this size they stay sharp on a dense screen.
+ */
+function GlassStage({ t }: { t: T }) {
+  const states = [
+    { k: 'effort', name: t('Effort', 'Effort'), says: t('Il reste 320 m. L’allure se lit dans la trame, côté pouce.', '320 m to go. The pace reads in the pattern, on the thumb side.') },
+    { k: 'vite', name: t('Trop vite', 'Too fast'), says: t('Le verre rosit, le mot dit quoi faire : ralentis.', 'The glass turns rose, the word says what to do: slow down.') },
+    { k: 'recup', name: t('Récup', 'Recovery'), says: t('Le verre bleuit, le chiffre devient un temps.', 'The glass turns blue, the figure becomes a time.') },
+  ] as const;
+  const [on, setOn] = useState(0);
+  return (
+    <figure className="-mx-2 bg-[#0b0c0e] px-[6vw] pb-8 pt-[9vh] text-white md:-mx-3 md:px-[12vw] md:pb-10 md:pt-[14vh]">
+      <div className="relative mx-auto max-w-[1040px]" style={{ aspectRatio: '2080 / 880' }}>
+        {states.map((s, i) => (
+          <Image
+            key={s.k}
+            src={`/elan/w2/stage-${s.k}.webp`}
+            alt={t(`L’écran de la manchette, état ${s.name}`, `The cuff’s screen, ${s.name} state`)}
+            width={2080}
+            height={880}
+            sizes="(max-width: 768px) 88vw, 1040px"
+            className="absolute inset-0 h-full w-full transition-opacity duration-[900ms] ease-[var(--ease-state)]"
+            style={{ opacity: i === on ? 1 : 0 }}
+            priority={i === 0}
+          />
+        ))}
+      </div>
+      <figcaption className={`${FT} mx-auto mt-[9vh] grid max-w-[1040px] grid-cols-1 gap-y-4 md:mt-[12vh] md:grid-cols-12 md:gap-x-3`}>
+        <div role="group" aria-label={t('État de l’écran', 'Screen state')} className="flex gap-5 md:col-span-5">
+          {states.map((s, i) => (
+            <button key={s.k} type="button" onClick={() => setOn(i)} aria-pressed={i === on} className={`px-quiet ${i === on ? 'text-white' : 'text-white/45 hover:text-white/80'}`}>
+              {s.name}
+            </button>
+          ))}
+        </div>
+        <p className="text-white/70 md:col-span-7" aria-live="polite">
+          {states[on].says}
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * The read in three beats, played at its real speed on the glass: the tint at 0.2 s, the word at 0.5 s, the figure at 1 s.
+ * It plays once when it is reached, and again on a press.
+ */
+function Glance({ t }: { t: T }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [beat, setBeat] = useState(-1);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setRun(1);
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!run) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setBeat(2);
+      return;
+    }
+    setBeat(-1);
+    const ids = [200, 500, 1000].map((ms, i) => window.setTimeout(() => setBeat(i), ms));
+    return () => ids.forEach((id) => window.clearTimeout(id));
+  }, [run]);
+  const beats = [
+    [t('0,2 s', '0.2 s'), t('La teinte', 'The tint'), t('Vue du coin de l’œil : effort, récupération ou hors cible.', 'Seen from the corner of the eye: effort, recovery or off target.')],
+    [t('0,5 s', '0.5 s'), t('Le mot', 'The word'), t('Toujours au même endroit, il confirme la teinte.', 'Always in the same place, it confirms the tint.')],
+    [t('1 s', '1 s'), t('Le chiffre', 'The figure'), t('Un seul, le plus grand possible : ce qu’il reste à faire.', 'Only one, as large as possible: what is left to do.')],
+  ];
+  return (
+    <div>
+      <button ref={ref} type="button" onClick={() => setRun((n) => n + 1)} className="block w-full text-left" aria-label={t('Rejouer la lecture en trois temps', 'Replay the three-beat read')}>
+        <span className="relative block w-full overflow-hidden rounded-full" style={{ aspectRatio: '1040 / 440' }}>
+          {[0, 1, 2].map((i) => (
+            <Image key={i} src={`/elan/w2/glance-${i}.webp`} alt="" width={1040} height={440} sizes="(max-width: 768px) 92vw, 720px" className="absolute inset-0 h-full w-full transition-opacity duration-150 ease-linear" style={{ opacity: beat >= i ? 1 : 0 }} />
+          ))}
+        </span>
+      </button>
+      <ol className={`${FT} mt-8 grid grid-cols-3 gap-x-3 md:mt-[6vh]`}>
+        {beats.map(([time, name, text], i) => (
+          <li key={i} className={`border-t ${LINE} pt-3 transition-opacity duration-150`} style={{ opacity: beat >= i ? 1 : 0.3 }}>
+            <span className="block text-[clamp(34px,4.2vw,84px)] font-medium leading-[0.9] tracking-[-0.05em] tabular-nums">{time}</span>
+            <span className="mt-3 block font-medium">{name}</span>
+            <span className="mt-1 block text-black/60 max-md:hidden">{text}</span>
+          </li>
+        ))}
+      </ol>
+      <p className={`${FT} mt-4 text-black/55`}>{t('À vitesse réelle. Appuyer sur le verre pour rejouer. Ces durées sont des objectifs de conception, pas des mesures.', 'At real speed. Press the glass to replay. These durations are design goals, not measurements.')}</p>
+    </div>
+  );
+}
+
+/** The research behind the rules of the glass: what each study shows, and what I did with it. */
+function Grounding({ t }: { t: T }) {
+  const rows = [
+    {
+      src: 'McMillan, 2017',
+      href: 'https://link.springer.com/chapter/10.1007/978-3-319-58637-3_22',
+      finding: t('Filmés au quotidien, les coups d’œil à une montre connectée durent en général moins de 3 secondes, sans la toucher.', 'Filmed in daily life, glances at a smartwatch generally last under 3 seconds, without touching it.'),
+      rule: t('Pendant l’effort, rien ne se touche et rien ne défile : chaque écran se lit en un coup d’œil. Ce qui demande des réglages part sur l’iPhone.', 'During the effort nothing is touched and nothing scrolls: every screen is read in one glance. Whatever needs settings goes to the iPhone.'),
+    },
+    {
+      src: 'Healey & Enns, 2012',
+      href: 'https://www.csc2.ncsu.edu/faculty/healey/download/tvcg.12a.pdf',
+      finding: t('Ce qui se repère en moins de 200 à 250 ms, avant même un mouvement des yeux, est dit pré-attentif. La teinte en fait partie.', 'What is spotted in under 200 to 250 ms, before the eyes even move, is called preattentive. Hue is one such feature.'),
+      rule: t('L’état passe par la teinte de tout le verre, visible du coin de l’œil. Le mot la répète toujours : la couleur ne porte jamais l’information seule.', 'The state travels through the tint of the whole glass, visible from the corner of the eye. The word always repeats it: colour never carries the information alone.'),
+    },
+    {
+      src: 'Kwon, Yi & Zhu, 2013',
+      href: 'https://journals.sagepub.com/doi/10.1177/0018720813485089',
+      finding: t('Lire en courant est difficile parce que la tête monte et descend à chaque foulée. La taille des caractères pèse sur la réussite.', 'Reading while running is hard because the head bobs with every stride. Type size weighs on success.'),
+      rule: t('Un seul chiffre, aussi grand que les lignes droites du verre le permettent. Le petit texte ne porte que ce qui peut attendre.', 'One figure, as large as the straights of the glass allow. Small text only carries what can wait.'),
+    },
+    {
+      src: 'Karuei et al., 2010',
+      href: 'https://www.cs.ubc.ca/labs/spin/node/58',
+      finding: t('En marchant, on détecte nettement moins de vibrations qu’assis (54 % contre 74 %). Les poignets restent parmi les endroits les plus sensibles.', 'While walking, people detect far fewer vibrations than when sitting (54% against 74%). The wrists remain among the most sensitive sites.'),
+      rule: t('Trois signaux seulement, aux formes très différentes, et toujours doublés par l’écran. Une vibration annonce le changement avant qu’il arrive.', 'Only three signals, with very different shapes, always doubled by the screen. A vibration announces the change before it comes.'),
+    },
+  ];
+  return (
+    <figure className={FT}>
+      <div className={`hidden grid-cols-[170px_1fr_1fr] gap-3 border-b ${LINE} pb-2 text-black/60 md:grid`}>
+        <span>{t('Source', 'Source')}</span>
+        <span>{t('Ce qu’elle montre', 'What it shows')}</span>
+        <span>{t('Ce que j’en ai fait', 'What I did with it')}</span>
+      </div>
+      {rows.map((r) => (
+        <div key={r.src} className={`grid grid-cols-1 gap-1 border-b ${LINE} py-3 md:grid-cols-[170px_1fr_1fr] md:gap-3`}>
+          <a href={r.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            {r.src}
+          </a>
+          <span className="text-black/60">{r.finding}</span>
+          <span>{r.rule}</span>
+        </div>
+      ))}
+    </figure>
+  );
+}
+
+/** The glass, taken apart: each part named where it sits, as on a specimen sheet. */
+function Anatomy({ t }: { t: T }) {
+  const marks = [
+    { x: 31, y: 23, k: '1', name: t('Le mot', 'The word'), text: t('L’état et la répétition. Toujours en haut, au même endroit.', 'The state and the repetition. Always at the top, in the same place.') },
+    { x: 15.5, y: 50, k: '2', name: t('Le chiffre', 'The figure'), text: t('Ce qu’il reste à faire, en Light, aussi grand que possible.', 'What is left to do, in Light, as large as possible.') },
+    { x: 29, y: 77.5, k: '3', name: t('La ligne', 'The line'), text: t('Ce qui peut attendre : l’allure, la suite.', 'What can wait: the pace, what comes next.') },
+    { x: 83, y: 50, k: '4', name: t('La trame', 'The pattern'), text: t('L’allure, dans la courbe côté pouce : plus on va vite, plus les points grossissent.', 'The pace, in the thumb-side bend: the faster you go, the larger the dots.') },
+    { x: 12, y: 93, k: '5', name: t('La piste', 'The track'), text: t('400 m autour du verre, depuis une ligne d’arrivée côté pouce. Les points s’allument avec la distance.', '400 m round the glass, from a finish line on the thumb side. The dots light up with distance.') },
+  ];
+  return (
+    <figure>
+      <div className="relative mx-auto max-w-[1040px]" style={{ aspectRatio: '2080 / 880' }}>
+        <Image src="/elan/w2/stage-effort.webp" alt={t('L’écran Effort, chaque partie numérotée', 'The Effort screen, each part numbered')} width={2080} height={880} sizes="(max-width: 768px) 92vw, 1040px" className="absolute inset-0 h-full w-full" />
+        {marks.map((m) => (
+          <span key={m.k} aria-hidden className="absolute flex h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] font-medium text-[#0a0a0a] md:h-[26px] md:w-[26px] md:text-[12px]" style={{ left: `${m.x}%`, top: `${m.y}%` }}>
+            {m.k}
+          </span>
+        ))}
+      </div>
+      <ol className={`${FT} mx-auto mt-8 grid max-w-[1040px] grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2 md:mt-[6vh] lg:grid-cols-5`}>
+        {marks.map((m) => (
+          <li key={m.k} className={`border-t ${LINE} pt-3`}>
+            <span className="tabular-nums text-black/60">{m.k}</span> <span className="font-medium">{m.name}</span>
+            <span className="mt-1 block text-black/60">{m.text}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+/** The tints of the glass: one per state, each with its word. Colour is never alone. */
+function Tints({ t }: { t: T }) {
+  const tints = [
+    { c: ['#34353a', '#6e7075', '#9a9b9f'], name: t('Effort', 'Effort'), word: t('Effort · 4/8', 'Effort · 4/8') },
+    { c: ['#532a30', '#8f555c', '#b98d92'], name: t('Trop vite', 'Too fast'), word: t('Ralentis', 'Slow down') },
+    { c: ['#24405a', '#4e7190', '#87a4bb'], name: t('Trop lent', 'Too slow'), word: t('Accélère', 'Speed up') },
+    { c: ['#3a4662', '#77829b', '#a3abbe'], name: t('Récup', 'Recovery'), word: t('Récup · 4/8', 'Recovery · 4/8') },
+    { c: ['#47423b', '#82786b', '#aba194'], name: t('Avant, après', 'Before, after'), word: t('Échauffement', 'Warm-up') },
+    { c: ['#2b2b2d', '#535457', '#7a7b7e'], name: t('Pause', 'Pause'), word: t('En pause', 'Paused') },
+  ];
+  return (
+    <ol className={`${FT} grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-6`}>
+      {tints.map((x) => (
+        <li key={x.name}>
+          <span className="flex aspect-[2.2/1] items-start rounded-full px-[14%] pt-[9%] text-[11px] text-white md:text-[12px]" style={{ background: `radial-gradient(ellipse at 45% 47%, ${x.c[0]}, ${x.c[1]} 62%, ${x.c[2]})` }}>
+            <span className="mx-auto">{x.word}</span>
+          </span>
+          <span className="mt-3 block font-medium">{x.name}</span>
+          <span className="block tabular-nums text-black/55">{x.c[0]}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /** Partition des vibrations sur une répétition, puis sa récupération. */
 function HapticScore({ t }: { t: T }) {
@@ -181,8 +323,6 @@ function HapticScore({ t }: { t: T }) {
   );
 }
 
-
-const H = 'text-[22px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(26px,1.7vw,42px)] md:leading-[1.1]';
 
 /** A screen of the cuff, never larger than its pixels. */
 function Watch({ f, name, t, size = 'm' }: { f: string; name: string; t: T; size?: 's' | 'm' | 'l' }) {
@@ -231,447 +371,377 @@ function Phase({ tone, air, lap, lapLabel, word, figure, unit, title, text, flip
   );
 }
 
-/**
- * The read in three beats, played at its real speed: the tint at 0.2 s, the word at 0.5 s, the figure at 1 s.
- * It plays once when reached, and again on a press.
- */
-function Glance({ t }: { t: T }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const [run, setRun] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        setRun(1);
-      },
-      { threshold: 0.6 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  const beats = [
-    ['0,2 s', t('La teinte', 'The tint')],
-    ['0,5 s', t('Le mot', 'The word')],
-    ['1 s', t('Le chiffre', 'The figure')],
-  ];
+
+export default function Page() {
   return (
-    <button ref={ref} type="button" onClick={() => setRun((n) => n + 1)} className={styles.glance} aria-label={t('Rejouer la lecture en trois temps : la teinte, le mot, le chiffre', 'Replay the three-beat read: tint, word, figure')}>
-      <span key={run} className={styles.glanceRun} data-run={run ? '' : undefined}>
-        <span className={styles.face}>
-          <span className={styles.gTint} />
-          <span className={styles.gWord}>Effort · 4/8</span>
-          <span className={styles.gNum}>
-            320<small>m</small>
-          </span>
-        </span>
-        <span className={styles.beats}>
-          {beats.map(([time, name]) => (
-            <span key={time} className={styles.beat}>
-              <span className="tabular-nums">{t(time, time.replace(',', '.'))}</span>
-              <span className="opacity-60">{name}</span>
-            </span>
-          ))}
-        </span>
-      </span>
-      <span className="mt-3 block text-left text-[12px] leading-snug text-black/55 md:text-[13px]">{t('À vitesse réelle. Appuyer pour rejouer.', 'At real speed. Press to replay.')}</span>
-    </button>
+    <ReadingProvider>
+      <Case />
+    </ReadingProvider>
   );
 }
 
-/** A render made for the whole window, on the exact ground of its phase; a portrait framing on a phone. */
-function Caption({ children }: { children: React.ReactNode }) {
-  return <span className="block text-[13px] text-black/55">{children}</span>;
-}
-
-export default function Page() {
-  const t = useT();
+function Case() {
+  const t = useT() as T;
+  const pathname = usePathname();
   const W = Object.fromEntries(screens(t).map((x) => [x.f, x.name])) as Record<string, string>;
+  const P = Object.fromEntries(phoneScreens(t).map((x) => [x.f, x])) as Record<string, ReturnType<typeof phoneScreens>[number]>;
+  const facts = [
+    [t('Année', 'Year'), '2026'],
+    [t('Contexte', 'Context'), t('Projet personnel, concept', 'Personal project, concept')],
+    [t('Rôle', 'Role'), t('Recherche, UX/UI, design industriel, 3D', 'Research, UX/UI, industrial design, 3D')],
+    [t('Outils', 'Tools'), 'Figma, Blender, Claude'],
+  ];
+  const phone = (f: string, sizes = '(max-width: 768px) 44vw, 300px') => (
+    <figure key={f}>
+      <Image src={`/elan/p/${f}${['accueil', 'creer', 'envoyee'].includes(f) ? '-erg' : ''}.webp`} alt={t(`Écran iPhone : ${P[f].name}`, `iPhone screen: ${P[f].name}`)} width={P[f].w} height={P[f].h} sizes={sizes} className="block h-auto w-full border border-black/10" />
+      <figcaption className="mt-2 text-[12px] leading-snug text-black/60 md:text-[13px]">{P[f].name}</figcaption>
+    </figure>
+  );
 
   return (
-    <ProjectPage
-      className={styles.page}
-      title="Erg"
-      subtitle={t(
-        'Une appli de fractionné qu’on lit d’un coup d’œil. Concept pour une manchette et l’iPhone.',
-        'An interval-training app you read at a glance. A concept for a cuff and iPhone.'
-      )}
-      meta={{
-        year: '2026',
-        context: t('Projet personnel, concept', 'Personal project, concept'),
-        role: t('Recherche, concept, UX/UI, direction artistique, 3D', 'Research, concept, UX/UI, art direction, 3D'),
-        tools: 'Figma, Blender, Claude',
-      }}
-      hero={
-        <div className="space-y-8 md:space-y-10">
-          <Media
-          src="/elan/b/avant.jpg"
-          alt={t(
-            'Photographie de concept en noir et blanc : un coureur immobile en tenue technique blanche, entre deux cellules de chronométrage, la manchette Erg au poignet gauche',
-            'Black and white concept photograph: a runner standing still in white technical clothing between two timing gates, the Erg cuff on the left wrist'
-          )}
-          width={2688}
-          height={1792}
-          priority
-          caption={<span className="opacity-60">{t('Image de concept · photographie générée, manchette rendue en 3D.', 'Concept image · generated photograph, cuff rendered in 3D.')}</span>}
-        />
-          <Summary
-            items={[
-              { k: t('Le problème', 'The problem'), v: t('Pour les coureurs qui font du fractionné seuls : en plein effort, un coup d’œil dure une seconde, et les montres affichent tout à la fois.', 'For runners who do intervals on their own: mid-effort, a glance lasts a second, and watches show everything at once.') },
-              { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Une appli montre et iPhone : préparer la séance d’un geste, une seule information par écran en courant, un verdict à la fin.', 'A watch and iPhone app: set up the session in one gesture, one piece of information per screen while running, a verdict at the end.') },
-              { k: t('Le parti pris', 'The stance'), v: t('Une lecture en trois temps, la teinte, le mot, le chiffre : on sait où on en est avant même de lire.', 'A three-step read, tint, word, figure: you know where you are before you even read.') },
-            ]}
-          />
+    <main className={`relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a] ${styles.page}`}>
+      <Header crumb="Erg" />
+      <ReadingSwitch />
+      <noscript>
+        <style>{'.px-fold{grid-template-rows:1fr}.px-fold>[data-fold-in]{visibility:visible;-webkit-mask-image:none;mask-image:none}'}</style>
+      </noscript>
+
+      {/* OPENING — the name, the promise, the facts; the object on the body, whole, screen off */}
+      <section className="grid grid-cols-1 gap-x-3 px-2 pb-16 pt-[72px] md:min-h-[100svh] md:grid-cols-12 md:px-3 md:pb-3 md:pt-[78px]">
+        <div className="md:col-span-4 md:pr-6 xl:col-span-3">
+          <span className="flex items-center gap-[5px]" aria-hidden>
+            {Array.from({ length: 8 }, (_, i) => (
+              <i key={i} className="block h-[7px] w-[7px] rounded-full" style={{ background: i === 4 ? '#de708e' : '#0a0a0a', opacity: i < 5 ? 1 : 0.18 }} />
+            ))}
+          </span>
+          <h1 className="mt-7 text-[76px] font-medium leading-[0.86] tracking-[-0.05em] md:text-[clamp(80px,8.2vw,132px)]">Erg</h1>
+          <p className={`${FT} mt-5 text-black/60`}>{t('Manchette de course et appli de fractionné, pensées pour le coup d’œil', 'A running cuff and an interval app, designed for the glance')}</p>
+          <p className={`${H} mt-7 max-w-[15em]`}>{t('Savoir où on en est dans sa séance en une seconde, sans casser sa foulée.', 'Know where you are in your session in one second, without breaking stride.')}</p>
+          <dl className={`${FT} mt-9 grid max-w-[340px] grid-cols-2 gap-x-3 gap-y-4`}>
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-black/60">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      }
-      intro={t(
-        <>
-          <p className="text-black/60">Projet personnel. Un premier échange avec un coureur a orienté les choix ; le test sur piste est la prochaine étape.</p>
-        </>,
-        <>
-          <p className="text-black/60">Personal project. A first conversation with a runner shaped the choices; the track test is the next step.</p>
-        </>
-      )}
-    >
+        <figure className="-mx-2 mt-10 md:col-span-7 md:col-start-6 md:mx-0 md:mt-0 md:flex md:flex-col md:items-end md:justify-end">
+          <Image src="/elan/b/hanche.jpg" alt={t('Photographie de concept en noir et blanc : main sur la hanche entre deux répétitions, la manchette au poignet gauche, écran éteint', 'Black and white concept photograph: hand on the hip between two repetitions, the cuff on the left wrist, screen off')} width={1792} height={2400} priority sizes="(max-width: 768px) 100vw, 44vw" quality={90} className="block h-auto w-full md:h-[calc(100svh-96px)] md:w-auto" />
+          <Cap className="mt-2 px-2 md:px-0">{t('Image de concept · photographie générée, manchette rendue en 3D.', 'Concept image · generated photograph, cuff rendered in 3D.')}</Cap>
+        </figure>
+      </section>
 
-
-      {/* PROBLEM */}
-      <Chapter n={1} title={t('Le problème', 'The problem')} lede={t('Trois questions, une seconde pour y répondre.', 'Three questions, one second to answer them.')}>
-        <p>
-          {t('En fractionné, on se pose trois questions : où j’en suis, suis-je à la bonne allure, quand ça change. Les montres de sport, elles, affichent tout en même temps.', 'In interval training you ask three questions: where am I, am I on pace, when does it change. Sports watches show everything at once.')}
-        </p>
-        <p>
-          {t('J’ai comparé Garmin, Apple Watch, Runna et Strava. Un premier échange avec un coureur qui pratique le fractionné a confirmé l’essentiel : en courant, il ne regarde que la distance restante et l’allure.', 'I compared Garmin, Apple Watch, Runna and Strava. A first conversation with a runner who does intervals confirmed the essentials: while running, he only looks at distance left and pace.')}
-        </p>
-      </Chapter>
-      <ol className="fine-r grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
-        {problems(t).map((p) => (
-          <li key={p.title} className="bg-white p-6 md:p-8 flex flex-col gap-4">
-            <span className="text-[13px] text-black/55">{p.when}</span>
-            <h4 className="font-medium">{p.title}</h4>
-            <p className="text-sm text-black/60 leading-relaxed">{p.text}</p>
-          </li>
-        ))}
-      </ol>
-
-      {/* THE OBJECT: a cuff rather than a watch, and what its geometry does and does not prove */}
-      <Chapter n={2} title={t('L’objet', 'The object')} lede={t('Une manchette ouverte, le verre tourné vers l’œil du coureur.', 'An open cuff, its glass turned towards the runner’s eye.')}>
-        <p>
-          {t('Une montre ronde se lit le bras ramené devant soi. En course, l’avant-bras reste dans l’axe, pouce vers le haut. J’ai donc dessiné une manchette ouverte en titane microbillé : son verre de 52 mm s’enroule sur le poignet et se décale vers le pouce, pour que sa courbe fasse face à l’œil sans tourner le poignet.', 'A round watch is read with the arm brought in front of you. When running, the forearm stays in line, thumb up. So I designed an open cuff in bead-blasted titanium: its 52 mm glass wraps over the wrist and shifts towards the thumb, so that its curve faces the eye without turning the wrist.')}
-        </p>
-        <p>
-          {t('Le modèle 3D en dit autant qu’il en cache. Au repos, la courbe est vue à 31° de face : la teinte est là avant tout geste. Mais pour lire le chiffre en entier, il faut tourner le poignet d’environ 48°, autant qu’avec un cadran rond. C’est un calcul sur une posture supposée, pas un test : un premier essai papier à l’échelle 1 est la prochaine étape.', 'The 3D model says as much as it hides. At rest, the curve is seen 31° from square-on: the tint is there before any movement. But reading the whole figure takes about 48° of wrist rotation, as much as a round dial. This is a calculation on an assumed posture, not a test: a first paper trial at full scale is the next step.')}
-        </p>
-      </Chapter>
-      <div className="fine-wide space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Image src="/elan/b/hanche.jpg" alt={t('Photographie de concept : main sur la hanche entre deux répétitions, la manchette au poignet gauche, écran éteint', 'Concept photograph: hand on the hip between two repetitions, the cuff on the left wrist, screen off')} width={1792} height={2400} sizes="(max-width: 768px) 100vw, 50vw" quality={88} className="block h-auto w-full" />
-          <Image src="/elan/b/gros.jpg" alt={t('Photographie de concept : la manchette vue côté petit doigt, la nervure polie et la lame qui épouse le poignet', 'Concept photograph: the cuff seen from the little-finger side, the polished ridge and the blade following the wrist')} width={1856} height={2304} sizes="(max-width: 768px) 100vw, 50vw" quality={88} className="block h-auto w-full" />
-        </div>
-        <Caption>{t('Images de concept · photographies générées, manchette rendue en 3D puis intégrée. Écran éteint : la silhouette doit se reconnaître sans lui.', 'Concept images · generated photographs, cuff rendered in 3D then integrated. Screen off: the silhouette has to be recognisable without it.')}</Caption>
+      <div className="px-2 md:px-3">
+        {/* 01 — THE PRODUCT: the glass, large, in its three states */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-20 md:grid-cols-12 md:pt-[16vh]">
+          <Note label={t('01 → Le produit', '01 → The product')} lede={t('Une manchette ouverte en titane, et un seul écran : un verre long, tourné vers l’œil.', 'An open titanium cuff, and a single screen: a long glass, turned towards the eye.')} className="md:col-span-3 md:pt-[9px]" />
+          <div className="md:col-span-8 md:col-start-5">
+            <p className={`${HX} max-w-[20ch]`}>{t('Pas de cadran : le verre a les proportions d’une piste de 400 mètres.', 'No dial: the glass has the proportions of a 400-metre track.')}</p>
+            <p className={`${FT} mt-5 max-w-[460px] text-black/70`}>{t('La progression fait le tour du verre comme on fait le tour de la piste. L’allure se lit dans la courbe côté pouce, la première visible quand le bras est dans l’axe.', 'Progress runs round the glass the way you run round the track. The pace reads in the thumb-side bend, the first part in view when the arm is in line.')}</p>
+          </div>
+        </section>
       </div>
-      <div className="fine-wide space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className="md:col-span-7 bg-black">
-            <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 768px) 100vw, 58vw" quality={92} className="block h-auto w-full" />
-          </div>
-          <div className="md:col-span-5">
-            <Image src={t('/elan/b/coupe-fr.jpg', '/elan/b/coupe-en.jpg')} alt={t('Coupe du poignet gauche avec la manchette : radius, cubitus, tendons, verre décalé vers le pouce, ouverture de 30 mm, regard au repos sur la courbe', 'Section of the left wrist with the cuff: radius, ulna, tendons, glass shifted towards the thumb, 30 mm opening, gaze at rest on the curve')} width={1600} height={2000} sizes="(max-width: 768px) 100vw, 42vw" quality={92} className="block h-auto w-full" />
-          </div>
-        </div>
-        <Caption>{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Coupe schématique, cotes du modèle 3D.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Schematic section, dimensions from the 3D model.')}</Caption>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-[6vw]">
-          <div className="md:col-span-6 md:col-start-4">
-            <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 92vw, 46vw" quality={90} className="block h-auto w-full" />
-            <Caption>{t('Image de concept · manchette rendue en 3D, bras et dune générés. Les cotes viennent du modèle ; les 48° sont un calcul, pas une mesure.', 'Concept image · cuff rendered in 3D, arm and dune generated. The dimensions come from the model; the 48° is a calculation, not a measurement.')}</Caption>
-          </div>
-        </div>
+      <div className="mt-12 px-2 md:mt-[10vh] md:px-3">
+        <GlassStage t={t} />
       </div>
 
-      {/* THE NAME: why Élan became Erg */}
-      <Chapter title={t('Le nom', 'The name')} lede={t('Erg : une mer de dunes, et une unité de travail.', 'Erg: a sea of dunes, and a unit of work.')}>
-        <p>
-          {t(
-            'Le projet s’appelait Élan. Le mot allait bien avec le geste, mais il est déjà partout, y compris dans le sport. Erg désigne les grandes mers de dunes du Sahara, et c’est aussi une unité de travail en physique. Un fractionné, c’est ça : du travail découpé en morceaux, et une crête que le vent arrache sans la défaire.',
-            'The project was called Élan. The word suited the gesture, but it is everywhere already, sport included. An erg is one of the great seas of dunes in the Sahara, and also a unit of work in physics. That is what an interval session is: work cut into pieces, and a crest the wind tears at without undoing it.'
-          )}
-        </p>
-      </Chapter>
-      <Media
-        src={t('/erg/nom-fr.jpg', '/erg/nom-en.jpg')}
-        alt={t('Une crête de dune noire dont le vent arrache le sable, avec le mot erg et ses deux sens : mer de dunes du Sahara, unité de travail', 'A black dune crest with the wind tearing sand off it, with the word erg and its two meanings: a sea of dunes in the Sahara, a unit of work')}
-        width={1696}
-        height={704}
-        caption={<span className="opacity-60">{t('Image de concept · dune générée.', 'Concept image · generated dune.')}</span>}
-      />
-
-      {/* THE PRINCIPLE, before the run: what the eye does in one second, and how the screen is built for it */}
-      <Chapter n={3} title={t('Le principe', 'The principle')} lede={t('Une lecture en trois temps : la teinte, le mot, le chiffre.', 'A three-step read: tint, word, figure.')}>
-        <p>
-          {t('En une seconde, on lit une partie d’écran, toujours dans le même ordre. La montre est conçue pour cette lecture en trois temps.', 'In one second you read part of a screen, always in the same order. The watch is built for that three-step reading.')}
-        </p>
-      </Chapter>
-      <div className="fine-r space-y-3">
-        <ol className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
-          {glance(t).map((g) => (
-            <li key={g.title} className="bg-white p-6 md:p-8 flex flex-col gap-3">
-              <span className="text-[15vw] font-medium leading-[0.88] tracking-[-0.05em] md:text-[clamp(48px,5vw,128px)]">{g.time}</span>
-              <h4 className="pt-3 font-medium">{g.title}</h4>
-              <p className="text-sm text-black/60 leading-relaxed">{g.text}</p>
-            </li>
-          ))}
-        </ol>
-        <Caption>
-          {t(
-            'Durées cibles, fixées comme objectif de conception.',
-            'Target durations, set as a design goal.'
-          )}
-        </Caption>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-px bg-black/15 border border-black/15">
-        <div className="md:col-span-7 bg-[#0c0d0f]">
-          <div className="flex h-full items-center p-[8%]">
-            <Image src="/elan/b/face-effort.png" alt={t('L’écran de la manchette à plat, état Effort : 320 mètres restants, la piste de points autour du verre, la trame de l’allure dans la courbe côté pouce', 'The cuff’s screen laid flat, Effort state: 320 metres left, the track of dots round the glass, the pace field in the thumb-side curve')} width={1040} height={440} unoptimized className="block h-auto w-full" />
+      <div className="px-2 md:px-3">
+        {/* THE ESSENTIALS — the thirty-second read */}
+        <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
+          <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
+          <div className="text-black/70 md:col-span-5 md:pr-6">
+            <p className="max-w-[600px]">{t('Le case suit une séance de 8 × 400 m, du téléphone qui la prépare au verdict de la fin. Une manchette dessinée en 3D, 17 écrans pour le verre, 5 pour l’iPhone. Rien n’a encore été testé en courant ; un coureur qui pratique le fractionné a donné un premier avis.', 'The case follows an 8 × 400 m session, from the phone that prepares it to the verdict at the end. A cuff designed in 3D, 17 screens for the glass, 5 for the iPhone. Nothing has been tested while running yet; a runner who does intervals gave a first opinion.')}</p>
+            <Why label={t('Le point de départ, et la nature des images', 'The starting point, and what the pictures are')} className="mt-3">
+              <p>{t('Le projet est né d’une pratique : le fractionné seul, sur piste, où la montre est le seul entraîneur. Les montres de sport savent tout mesurer ; le problème est ce qu’elles montrent au moment où l’on a le moins de temps pour regarder.', 'The project came from a practice: intervals alone on a track, where the watch is the only coach. Sports watches can measure everything; the problem is what they show at the moment when there is the least time to look.')}</p>
+              <p>{t('Les écrans sont dessinés d’après les vraies valeurs d’une séance. Les photographies, la radiographie, les dunes et les rendus 3D sont des images de concept, toujours nommées comme telles : elles mettent l’objet en scène, sans montrer un usage réel ni une fonction de plus. Sur les photographies, l’écran reste éteint.', 'The screens are drawn from the real values of a session. The photographs, the radiograph, the dunes and the 3D renders are concept images, always named as such: they stage the object, without showing a real use or an extra feature. On the photographs, the screen stays off.')}</p>
+            </Why>
           </div>
-        </div>
-        <div className="md:col-span-5 bg-white p-6 md:p-8 flex flex-col justify-between gap-10">
-          <div className="space-y-4">
-            <span className="text-[13px] text-black/55">{t('L’écran, à plat', 'The screen, laid flat')}</span>
-            <h4 className="font-medium">
-              {t('Un écran, quatre couches, une information par couche.', 'One screen, four layers, one piece of information per layer.')}
-            </h4>
+          <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
+          <div className={`grid grid-cols-1 gap-x-3 gap-y-9 border-t ${LINE} pt-3 md:col-span-12 md:mt-[5vh] xl:grid-cols-12`}>
+            {[
+              { k: t('Le problème', 'The problem'), v: t('En plein effort, un coup d’œil dure une seconde. Les montres de sport, elles, affichent tout à la fois.', 'Mid-effort, a glance lasts a second. Sports watches show everything at once.') },
+              { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Une manchette et une appli : la séance se prépare sur l’iPhone, se lit sur le verre en un coup d’œil, se juge à la fin.', 'A cuff and an app: the session is prepared on the iPhone, read on the glass at a glance, judged at the end.') },
+              { k: t('Le parti pris', 'The stance'), v: t('La teinte, le mot, le chiffre. On sait où on en est avant même de lire.', 'Tint, word, figure. You know where you are before you even read.') },
+            ].map((x) => (
+              <div key={x.k} className="xl:col-span-4">
+                <span className={`${FT} block text-black/60`}>{x.k}</span>
+                <p className={`${H} mt-3 max-w-[22em] xl:mt-[3vh] xl:pr-[9%]`}>{x.v}</p>
+              </div>
+            ))}
           </div>
-          <ol className="divide-y divide-black/15 border-t border-black/15">
-            {layers(t).map((l) => (
-              <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-2 py-4">
-                <span className="text-[13px] text-black/55 pt-0.5">{l.n}</span>
-                <div className="space-y-1">
-                  <h5 className="font-medium">{l.title}</h5>
-                  <p className="text-sm text-black/60 leading-relaxed">{l.text}</p>
-                </div>
+        </section>
+
+        {/* 02 — THE PROBLEM */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
+          <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('En fractionné, on se pose trois questions en courant. Les montres répondent à toutes en même temps.', 'In intervals, you ask three questions while running. Watches answer all of them at once.')}</p>
+          <Note label={t('02 → Le problème', '02 → The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <p>{t('J’ai comparé les écrans de séance de Garmin, de l’Apple Watch, de Runna et de Strava : chacun aligne plusieurs champs de même poids, et la séance se règle sur la montre, écran par écran.', 'I compared the session screens of Garmin, the Apple Watch, Runna and Strava: each lines up several fields of equal weight, and the session is set on the watch, screen by screen.')}</p>
+            <p>{t('Un premier échange avec un coureur qui pratique le fractionné a confirmé l’essentiel : en courant, il ne regarde que la distance restante et l’allure. Le reste attend la fin.', 'A first conversation with a runner who does intervals confirmed the essentials: while running, he only looks at the distance left and the pace. The rest waits for the end.')}</p>
+          </Note>
+          <ol className={`grid grid-cols-1 gap-x-3 gap-y-8 md:col-span-12 md:mt-[7vh] md:grid-cols-12`}>
+            {[
+              { n: t('Avant', 'Before'), q: t('Qu’est-ce que je cours aujourd’hui ?', 'What am I running today?'), a: t('Créer une séance d’intervalles sur la montre demande de traverser plusieurs écrans de réglages.', 'Building an interval session on the watch means going through several settings screens.') },
+              { n: t('Pendant', 'During'), q: t('Où j’en suis, et suis-je à la bonne allure ?', 'Where am I, and am I on pace?'), a: t('Les écrans de données affichent plusieurs champs de même importance. Le coup d’œil devient une lecture.', 'Data screens show several fields of equal weight. The glance turns into reading.') },
+              { n: t('Après', 'After'), q: t('Ai-je tenu ma séance ?', 'Did I hold my session?'), a: t('Le résumé liste les tours et les moyennes. La réponse reste à déduire.', 'The summary lists laps and averages. The answer is left to work out.') },
+            ].map((x, i) => (
+              <li key={x.n} className={`border-t ${LINE} pt-3 md:col-span-4 ${i === 1 ? 'md:mt-[6vh]' : i === 2 ? 'md:mt-[12vh]' : ''}`}>
+                <span className={`${FT} text-black/60`}>{x.n}</span>
+                <p className={`${HM} mt-3 max-w-[18ch]`}>{x.q}</p>
+                <p className={`${FT} mt-3 max-w-[38ch] text-black/70`}>{x.a}</p>
               </li>
             ))}
           </ol>
-        </div>
-      </div>
+        </section>
 
-      {/* THE SESSION — the case is told as one run: prepared, started, held, pushed too far, eased, judged.
-          Each phase takes the tint of the glass in that state and the room the effort leaves. */}
-      <Chapter n={4} title={t('La séance', 'The session')} lede={t('Huit fois 400 mètres, une minute de récupération. Un écran, une question.', 'Eight times 400 metres, one minute of recovery. One screen, one question.')}>
-        <p>{t('Le téléphone prépare et relit. La montre ne garde que ce qui se lit en courant : seize écrans et une option, dans l’ordre où on les rencontre.', 'The phone prepares and reviews. The watch only keeps what can be read while running: sixteen screens and one option, in the order you meet them.')}</p>
-      </Chapter>
-      <div className="fine-wide space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/15 border border-black/15">
-          {(['effort', 'vite', 'recup'] as const).map((k) => (
-            <div key={k} className="bg-[#0c0d0f] p-[9%]">
-              <Image src={`/elan/b/face-${k}.png`} alt={t(`Écran de la manchette, état ${k === 'effort' ? 'Effort' : k === 'vite' ? 'Trop vite' : 'Récup'}`, `Cuff screen, ${k === 'effort' ? 'Effort' : k === 'vite' ? 'Too fast' : 'Recovery'} state`)} width={1040} height={440} unoptimized className="block h-auto w-full" />
+        {/* 03 — THE PRINCIPLE: what the eye does in one second, and the research the rules stand on */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <Note label={t('03 → Le principe', '03 → The principle')} lede={t('Trois couches qui se lisent toujours dans le même ordre.', 'Three layers that are always read in the same order.')} more={t('La méthode', 'The method')} className="md:col-span-3 md:pt-[9px]">
+            <p>{t('Avant les écrans, j’ai fixé l’ordre de lecture et une durée cible pour chaque couche, puis appuyé chaque règle sur la recherche publiée. Chaque écran de la séance est un état de ce principe.', 'Before the screens, I set the reading order and a target duration for each layer, then grounded each rule in published research. Every screen of the session is one state of this principle.')}</p>
+          </Note>
+          <div className="md:col-span-8 md:col-start-5">
+            <p className={`${HX} max-w-[18ch]`}>{t('La teinte, le mot, le chiffre.', 'Tint, word, figure.')}</p>
+            <div className="mt-10 md:mt-[8vh]">
+              <Glance t={t} />
             </div>
-          ))}
-        </div>
-        <Caption>{t('Les trois états sur le verre de la manchette. Tous les écrans de la séance suivent la même grammaire : la piste de points pour la progression, la trame de l’allure dans la courbe côté pouce.', 'The three states on the cuff’s glass. Every screen of the session follows the same grammar: the track of dots for progress, the pace pattern in the thumb-side bend.')}</Caption>
-      </div>
+            <Why label={t('Les quatre études derrière ces règles', 'The four studies behind these rules')} className={`${FT} mt-10 md:mt-[8vh]`} inner="pb-1 md:pt-10">
+              <Grounding t={t} />
+            </Why>
+          </div>
+        </section>
 
-      {/* the whole session at once, as the light of the screen would trace it: the rhythm of the page that follows */}
-      <figure className={`fine-wide ${styles.trace}`}>
-        <Image src="/elan/seance.jpg" alt={t('Tracé lumineux d’une séance : huit salves serrées pour les efforts, sept ondes lentes pour les récupérations, la cinquième salve rosée et plus haute', 'Light trace of a session: eight tight bursts for the efforts, seven slow waves for the recoveries, the fifth burst rose and taller')} width={3840} height={1180} sizes="100vw" quality={90} className="hidden h-auto w-full md:block" />
-        <Image src="/elan/seance-portrait.jpg" alt="" width={1620} height={3000} sizes="100vw" quality={88} className="block h-auto w-full md:hidden" />
-        <div className={styles.traceLaps} aria-hidden>
-          {Array.from({ length: 8 }, (_, i) => (
-            <span key={i} style={{ gridColumn: 2 * i + 1 }} data-fast={i === 4 ? '' : undefined}>
-              {i + 1}
-              {i === 4 && <em>{t('trop vite', 'too fast')}</em>}
-            </span>
-          ))}
-        </div>
-        <figcaption className={styles.traceCap}>
-          <span className="opacity-60">{t('Image de concept · tracé simulé.', 'Concept image · simulated trace.')}</span> {t('Une séance entière, comme une pose longue de l’écran au poignet : huit efforts, sept récupérations, la cinquième répétition partie trop vite.', 'A whole session, like a long exposure of the screen on the wrist: eight efforts, seven recoveries, the fifth repetition gone too fast.')}
-        </figcaption>
-      </figure>
-
-      <Phase tone="plain" air="open" lap={0} lapLabel={t('Avant la première répétition', 'Before the first repetition')} word={t('Avant · iPhone', 'Before · iPhone')} figure="8 × 400" unit="m" title={t('La séance d’hier est déjà là.', 'Yesterday’s session is already there.')} text={<p>{t('On l’ajuste d’un geste, une répétition de plus ou cinq secondes plus vite, puis on l’envoie à la montre. La séance s’écrit comme une phrase : on touche une valeur pour la modifier.', 'You adjust it in one gesture, one more repetition or five seconds faster, then send it to the watch. The session is written like a sentence: touch a value to change it.')}</p>}>
-        <div className={styles.phonesRow}>
-          {phoneScreens(t).slice(0, 3).map((p) => (
-            <figure key={p.f}>
-              <Image src={`/elan/p/${p.f}.webp`} alt={t(`Écran iPhone : ${p.name}`, `iPhone screen: ${p.name}`)} width={780} height={p.h} sizes="(max-width: 768px) 60vw, 320px" className="block h-auto w-full border border-black/10" />
-              <figcaption className="mt-2 text-[12px] leading-snug text-black/60 md:text-[13px]">{p.name}</figcaption>
+        {/* 04 — THE OBJECT: a cuff rather than a watch, and what its geometry does and does not prove */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <p className={`${HX} max-w-[22ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Une manchette plutôt qu’une montre : en course, l’avant-bras reste dans l’axe, pouce vers le haut.', 'A cuff rather than a watch: when running, the forearm stays in line, thumb up.')}</p>
+          <Note label={t('04 → L’objet', '04 → The object')} more={t('Le dessin', 'The design')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <p>{t('Une montre ronde se lit le bras ramené devant soi. La manchette est ouverte, en titane microbillé : son verre de 52 × 22 mm s’enroule sur le poignet et se décale vers le pouce, pour que sa courbe fasse face à l’œil sans tourner le poignet.', 'A round watch is read with the arm brought in front of you. The cuff is open, in bead-blasted titanium: its 52 × 22 mm glass wraps over the wrist and shifts towards the thumb, so that its curve faces the eye without turning the wrist.')}</p>
+            <p>{t('J’ai exploré trois directions de forme avant de garder celle-ci, la plus singulière et la plus cohérente avec la lecture en trois temps. 9,4 cm³ de titane, une ouverture de 30 mm.', 'I explored three form directions before keeping this one, the most singular and the most consistent with the three-beat read. 9.4 cm³ of titanium, a 30 mm opening.')}</p>
+          </Note>
+          <div className="grid grid-cols-1 gap-3 md:col-span-12 md:mt-[6vh] md:grid-cols-12">
+            <figure className="md:col-span-5 md:col-start-2">
+              <Image src="/elan/b/gros.jpg" alt={t('Photographie de concept : la manchette vue côté petit doigt, la nervure polie et la lame qui épouse le poignet', 'Concept photograph: the cuff seen from the little-finger side, the polished ridge and the blade following the wrist')} width={1856} height={2304} sizes="(max-width: 768px) 100vw, 40vw" quality={88} className="block h-auto w-full" />
+              <Cap className="mt-2">{t('Image de concept · photographie générée, manchette rendue en 3D puis intégrée. Écran éteint.', 'Concept image · generated photograph, cuff rendered in 3D then integrated. Screen off.')}</Cap>
             </figure>
-          ))}
-        </div>
-      </Phase>
-
-      <Phase flip tone="effort" air="open" lap={1} lapLabel={t('Première répétition sur huit', 'First repetition of eight')} word={t('Départ', 'Start')} figure="Go" title={t('Au départ, une seconde suffit.', 'At the start, one second is enough.')} text={<p>{t('La teinte dit l’état avant qu’on lise. Le mot la confirme, toujours au même endroit. Le chiffre arrive en dernier : ce qu’il reste à faire.', 'The tint gives the state before you read. The word confirms it, always in the same place. The figure comes last: what is left to do.')}</p>}>
-        <div className={styles.startRow}>
-          <Glance t={t} />
-          <div className={styles.watchRow}>
-            {['01-jour', '02-pret', '03-echauf', '11-go'].map((f) => (
-              <Watch key={f} f={f} name={W[f]} t={t} size="s" />
-            ))}
+            <figure className="md:col-span-5 md:col-start-8 md:self-end">
+              <Image src={t('/elan/b/coupe-fr.jpg', '/elan/b/coupe-en.jpg')} alt={t('Coupe du poignet gauche avec la manchette : radius, cubitus, tendons, verre décalé vers le pouce, ouverture de 30 mm, regard au repos sur la courbe', 'Section of the left wrist with the cuff: radius, ulna, tendons, glass shifted towards the thumb, 30 mm opening, gaze at rest on the curve')} width={1600} height={2000} sizes="(max-width: 768px) 100vw, 40vw" quality={92} className="block h-auto w-full" />
+              <Cap className="mt-2">{t('Coupe schématique, cotes du modèle 3D.', 'Schematic section, dimensions from the 3D model.')}</Cap>
+            </figure>
           </div>
-        </div>
-      </Phase>
 
-      <Phase tone="effort" air="tight" lap={4} lapLabel={t('Quatrième répétition sur huit', 'Fourth repetition of eight')} word={t('Effort · 4/8', 'Effort · 4/8')} figure="320" unit="m" title={t('En plein effort, un seul chiffre.', 'Mid-effort, a single figure.')} text={<p>{t('La distance restante, le plus grand possible. L’anneau de points avance avec la répétition ; rien d’autre ne demande à être lu.', 'The distance left, as large as possible. The ring of dots advances with the repetition; nothing else asks to be read.')}</p>}>
-        <div className={styles.effortRow}>
-          <Watch f="04-effort" name={W['04-effort']} t={t} size="l" />
-          <div className={styles.watchRow}>
-            {['07-fin', '12-derniere', '14-gps'].map((f) => (
-              <Watch key={f} f={f} name={W[f]} t={t} size="s" />
-            ))}
-          </div>
-        </div>
-      </Phase>
-      <Media
-        src="/elan/b/portrait.jpg"
-        alt={t(
-          'Rendu 3D en studio : la manchette en titane microbillé, nervure et arêtes polies, vue côté petit doigt',
-          '3D studio render: the cuff in bead-blasted titanium, polished ridge and edges, seen from the little-finger side'
-        )}
-        width={2820}
-        height={1586}
-        caption={<span className="opacity-60">{t('Rendu 3D · titane microbillé, verre noir.', '3D render · bead-blasted titanium, black glass.')}</span>}
-      />
-
-      {/* too fast: the one dark room of the page. The film of a session, then the moment the glass turns rose */}
-      <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. La couleur n’est jamais seule à porter l’information, le mot la répète toujours.', '“Slow down”, “Speed up”: an instruction rather than a statement. Colour never carries the information alone, the word always repeats it.')}</p>}>
-        <div className={styles.watchRow}>
-          {['05-vite', '06-lent'].map((f) => (
-            <Watch key={f} f={f} name={W[f]} t={t} size="m" />
-          ))}
-        </div>
-      </Phase>
-      <figure className="fine-wide bg-[#030303] px-[4vw] py-[7vw] md:px-[10vw] md:py-[6vw]">
-        <Image src="/elan/b/huit.jpg" alt={t('Rendu 3D de nuit, pose longue : à chaque tour, le poignet laisse une traînée de lumière au même endroit ; la cinquième, partie trop vite, est rose', '3D night render, long exposure: on every lap the wrist leaves a trail of light at the same spot; the fifth, too fast, is rose')} width={2400} height={1600} sizes="(max-width: 768px) 92vw, 80vw" quality={90} className="block h-auto w-full" />
-        <figcaption className="mt-4 text-[13px] leading-relaxed text-white/70"><span className="opacity-60">{t('Rendu 3D · pose longue simulée.', '3D render · simulated long exposure.')}</span> {t('Huit passages devant le même objectif. Le cinquième est parti trop vite.', 'Eight passes in front of the same lens. The fifth went too fast.')}</figcaption>
-      </figure>
-      <div className={`fine-wide ${styles.night}`}>
-        <div className={styles.nightFilm}>
-          <Media video src="/motion/elan-interval.mp4" width={1920} height={1080} alt={t('Animation : trois montres passent d’un écran de séance au suivant, décalées', 'Animation: three watches move from one session screen to the next, out of step')} />
-        </div>
-      </div>
-
-      {/* recovery: the page lets go as well */}
-      <Chapter title={t('Sans regarder', 'Without looking')}>
-        <p>
-          {t(
-            'La montre vibre avant que l’écran change. Trois signaux : ça va changer, ça change, on sort de la cible.',
-            'The watch vibrates before the screen changes. Three signals: it is about to change, it changes, you are off target.'
-          )}
-        </p>
-      </Chapter>
-      <div className="fine-r border border-black/15 p-5 md:p-10 overflow-x-auto">
-        <HapticScore t={t} />
-      </div>
-      <Phase tone="rest" air="wide" lap={5} lapLabel={t('Entre la cinquième et la sixième répétition', 'Between the fifth and sixth repetitions')} word={t('Récup', 'Recovery')} figure="0:42" title={t('En récupération, tout se relâche. L’écran aussi.', 'In recovery, everything lets go. The screen too.')} text={<p>{t('Le verre bleuit, le chiffre devient un temps. Quinze secondes de plus ou repartir tout de suite, d’un bouton. En option, le cœur se vide quand le pouls redescend : quand il est vide, on repart.', 'The glass turns blue, the figure becomes a time. Fifteen more seconds or go again right away, with one button. As an option, the heart empties as the pulse comes down: when it is empty, you go again.')}</p>}>
-        <div className={styles.watchRow}>
-          {['08-chrecup', '09-recup', '10-finrecup', '17-coeur'].map((f) => (
-            <Watch key={f} f={f} name={W[f]} t={t} size="m" />
-          ))}
-        </div>
-      </Phase>
-
-      <Phase flip tone="plain" air="open" lap={8} lapLabel={t('Huit répétitions terminées', 'Eight repetitions done')} word={t('Après · iPhone', 'After · iPhone')} figure="7 / 8" title={t('À l’arrivée, le verdict d’abord.', 'At the finish, the verdict first.')} text={<p>{t('Sept répétitions sur huit dans la cible. Le détail vient ensuite, pour qui le veut : chaque répétition avec son écart, et l’empreinte de la séance.', 'Seven repetitions out of eight on target. The detail comes after, for those who want it: each repetition with its gap, and the session’s fingerprint.')}</p>}>
-        <div className={styles.endRow}>
-          <div className={styles.watchRow}>
-            {['15-calme', '16-resume', '13-pause'].map((f) => (
-              <Watch key={f} f={f} name={W[f]} t={t} size="s" />
-            ))}
-          </div>
-          <div className={styles.phonesRow}>
-            {phoneScreens(t).slice(3).map((p) => (
-              <figure key={p.f}>
-                <Image src={`/elan/p/${p.f}.webp`} alt={t(`Écran iPhone : ${p.name}`, `iPhone screen: ${p.name}`)} width={p.f === 'resume' ? 975 : 780} height={p.h} sizes="(max-width: 768px) 60vw, 320px" className="block h-auto w-full border border-black/10" />
-                <figcaption className="mt-2 text-[12px] leading-snug text-black/60 md:text-[13px]">{p.name}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </Phase>
-      <Media
-        src="/elan/phones.jpg"
-        alt={t(
-          'Rendu 3D de trois téléphones : accueil, réglage de la séance, résumé',
-          '3D render of three phones: home, session set-up, summary'
-        )}
-        width={1700}
-        height={1062}
-      />
-
-      {/* DRAWN DATA */}
-      <Chapter n={5} title={t('Les données en points', 'Data in dots')} lede={t('On reconnaît la forme avant de lire le chiffre.', 'You recognise the shape before reading the figure.')}>
-        <p>
-          {t(
-            'Du blanc, du verre fumé et des points. Chaque illustration représente une mesure, donc on reconnaît la forme avant de lire le chiffre.',
-            'White, smoked glass and dots. Each illustration stands for a measurement, so you recognise the shape before you read the number.'
-          )}
-        </p>
-      </Chapter>
-      <div className="fine-r space-y-3">
-        <ol className="grid grid-cols-1 md:grid-cols-2 gap-px bg-black/15 border border-black/15">
-          {drawings(t).map((d) => (
-            <li key={d.key} className="bg-white flex flex-col">
-              <div className={`${styles.smoke} relative aspect-[4/3]`}>
-                <div className="absolute inset-0 flex items-center justify-center p-8 md:p-14">
-                {d.key === 'ondes' ? (
-                  <div className="grid grid-cols-3 gap-3 md:gap-6 w-full max-w-[520px] text-center text-white text-[12px] md:text-[13px]">
-                    {[
-                      ['court', t('ça va changer', 'about to change')],
-                      ['long', t('ça change', 'it changes')],
-                      ['rapide', t('hors cible', 'off target')],
-                    ].map(([k, label]) => (
-                      <div key={k} className="space-y-2">
-                        <Image src={`/elan/d/onde-${k}.svg`} alt="" width={150} height={150} unoptimized className="w-full h-auto" />
-                        <span className="block">{label}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <Image
-                    src={`/elan/d/${d.key}.svg`}
-                    alt={d.title}
-                    width={d.key === 'empreinte' ? 340 : d.key === 'coeur' ? 260 : 460}
-                    height={d.key === 'empreinte' ? 220 : d.key === 'coeur' ? 240 : 500}
-                    unoptimized
-                    className={d.key === 'empreinte' ? 'w-[82%] h-auto' : d.key === 'coeur' ? 'w-[44%] h-auto' : 'max-h-full w-auto'}
-                  />
-                )}
+          {/* the honest part of the geometry: what the model says, and what it does not */}
+          <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
+            <p className={`${H} max-w-[24ch]`}>{t('Le modèle 3D en dit autant qu’il en cache.', 'The 3D model says as much as it hides.')}</p>
+            <div className={`${FT} mt-6 grid grid-cols-1 gap-x-3 md:grid-cols-8`}>
+              {[
+                [t('Au repos', 'At rest'), '31°', t('La courbe du verre est vue presque de face : la teinte est là avant tout geste.', 'The curve of the glass is seen almost square-on: the tint is there before any movement.')],
+                [t('Pour lire le chiffre', 'To read the figure'), '≈ 48°', t('Il faut tourner le poignet d’environ 48°, autant qu’avec un cadran rond. Le gain porte sur la teinte, pas sur le chiffre.', 'The wrist has to turn about 48°, as much as with a round dial. The gain is on the tint, not on the figure.')],
+              ].map(([k, v, x]) => (
+                <div key={k} className={`border-t ${LINE} py-3 md:col-span-4 md:pr-6`}>
+                  <span className="text-black/60">{k}</span>
+                  <span className="mt-2 block text-[clamp(40px,4vw,80px)] font-medium leading-[0.9] tracking-[-0.05em] tabular-nums">{v}</span>
+                  <span className="mt-3 block max-w-[40ch] text-black/70">{x}</span>
                 </div>
-              </div>
-              <div className="p-6 md:p-8 flex flex-col gap-3">
-                <span className="text-[13px] text-black/55">{d.where}</span>
-                <h4 className="font-medium">{d.title}</h4>
-                <p className="text-sm text-black/60 leading-relaxed max-w-md">{d.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+              ))}
+            </div>
+            <p className={`${FT} mt-3 max-w-[60ch] text-black/55`}>{t('Calculé sur une posture de course supposée (œil 53 cm au-dessus du poignet, 19 cm en arrière, 15 cm vers l’intérieur), pas mesuré. Le premier essai papier sert à vérifier ces deux chiffres.', 'Computed on an assumed running posture (eye 53 cm above the wrist, 19 cm behind, 15 cm inwards), not measured. The first paper trial is there to check these two figures.')}</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:col-span-12 md:mt-[12vh] md:grid-cols-12">
+            <figure className="bg-black md:col-span-7">
+              <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 768px) 100vw, 58vw" quality={92} className="block h-auto w-full" />
+            </figure>
+            <figure className="md:col-span-4 md:col-start-9 md:self-end">
+              <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 100vw, 32vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <Cap className="md:col-span-7">{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Triptyque : manchette rendue en 3D, bras et dune générés ; les 48° sont un calcul.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Triptych: cuff rendered in 3D, arm and dune generated; the 48° is a calculation.')}</Cap>
+          </div>
+        </section>
       </div>
 
-      {/* NEXT — one runner gave his view; nobody has run with it yet */}
-      <Chapter n={7} title={t('La suite', 'What’s next')}>
-        <p>
-          {t('Prochaine étape : un test de lisibilité en mouvement pour fixer la taille des chiffres, puis le prototype sur piste avec des coureurs.', 'Next step: a legibility test in motion to set the figure size, then the prototype on the track with runners.')}
-        </p>
-      </Chapter>
-      <div className="fine-r">
-        <p className={`${H} max-w-[24ch]`}>{t('Un coureur m’a donné son avis. Personne n’a encore couru avec.', 'One runner gave me his view. Nobody has run with it yet.')}</p>
-        <ol className="mt-8 max-w-[760px] space-y-5 text-[14px] leading-[1.6] md:mt-[5vh] md:text-[clamp(13px,0.8vw,17px)]">
-          {[
-            [t('La teinte se lit avant le mot.', 'The tint is read before the word.'), t('À vérifier dehors, en plein soleil et en mouvement. Si on ne la voit pas, l’état devra passer par la forme, ou par la vibration seule.', 'To check outside, in full sun and in motion. If it cannot be seen, the state will have to come through shape, or vibration alone.')],
-            [t('Un seul chiffre suffit en courant.', 'One figure is enough while running.'), t('À vérifier en regardant ce que le coureur cherche à l’écran. S’il veut l’allure et la distance d’un même regard, il faudra deux valeurs, clairement hiérarchisées.', 'To check by watching what the runner looks for on screen. If they want pace and distance in one look, two values will be needed, clearly ranked.')],
-            [t('Trois vibrations se distinguent sans regarder.', 'Three vibrations can be told apart without looking.'), t('À vérifier bras en mouvement. Si elles se confondent, il n’en faudra qu’une, et l’écran fera le reste.', 'To check with the arm swinging. If they get mixed up, there will be only one, and the screen will do the rest.')],
-          ].map(([bet, check], i) => (
-            <li key={i} className="grid grid-cols-[2.2em_1fr] border-t border-black/15 pt-3">
-              <span className="tabular-nums text-black/55">{i + 1}</span>
-              <span>
-                <span className="font-medium">{bet}</span> <span className="text-black/70">{check}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+      {/* the object alone, in the studio */}
+      <figure className="mt-24 md:mt-[20vh]">
+        <Image src="/elan/b/portrait.jpg" alt={t('Rendu 3D en studio : la manchette en titane microbillé, nervure et arêtes polies, vue côté petit doigt', '3D studio render: the cuff in bead-blasted titanium, polished ridge and edges, seen from the little-finger side')} width={2820} height={1586} sizes="100vw" quality={90} className="block h-auto w-full" />
+        <Cap className="mt-2 px-2 md:px-3">{t('Rendu 3D · titane microbillé, verre noir.', '3D render · bead-blasted titanium, black glass.')}</Cap>
+      </figure>
+
+      <div className="px-2 md:px-3">
+        {/* THE NAME */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
+          <Note label={t('Le nom', 'The name')} lede={t('Erg : une mer de dunes, et une unité de travail.', 'Erg: a sea of dunes, and a unit of work.')} className="md:col-span-3 md:pt-[9px]" />
+          <p className={`${FT} max-w-[520px] text-black/70 md:col-span-5 md:col-start-5 md:pt-[9px]`}>{t('Le projet s’appelait Élan. Le mot allait bien avec le geste, mais il est déjà partout, y compris dans le sport. Erg désigne les grandes mers de dunes du Sahara, et c’est aussi une unité de travail en physique. Un fractionné, c’est ça : du travail découpé en morceaux, et une crête que le vent arrache sans la défaire.', 'The project was called Élan. The word suited the gesture, but it is everywhere already, sport included. An erg is one of the great seas of dunes in the Sahara, and also a unit of work in physics. That is what an interval session is: work cut into pieces, and a crest the wind tears at without undoing it.')}</p>
+        </section>
       </div>
-    </ProjectPage>
+      <figure className="mt-12 md:mt-[8vh]">
+        <Image src={t('/erg/nom-fr.jpg', '/erg/nom-en.jpg')} alt={t('Une crête de dune noire dont le vent arrache le sable, avec le mot erg et ses deux sens : mer de dunes du Sahara, unité de travail', 'A black dune crest with the wind tearing sand off it, with the word erg and its two meanings: a sea of dunes in the Sahara, a unit of work')} width={1696} height={704} sizes="100vw" quality={90} className="block h-auto w-full" />
+        <Cap className="mt-2 px-2 md:px-3">{t('Image de concept · dune générée.', 'Concept image · generated dune.')}</Cap>
+      </figure>
+
+      <div className="px-2 md:px-3">
+        {/* 05 — THE SESSION: told as one run, prepared, started, held, pushed too far, eased, judged */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[14vh] md:pt-[22vh]">
+          <Note label={t('05 → La séance', '05 → The session')} className="md:col-span-3 md:pt-[9px]" />
+          <div className="md:col-span-7 md:col-start-5">
+            <p className={`${H} max-w-[24ch]`}>{t('Huit fois 400 mètres, une minute de récupération. Racontée écran par écran.', 'Eight times 400 metres, one minute of recovery. Told screen by screen.')}</p>
+            <p className={`${FT} mt-4 max-w-[460px] text-black/70`}>{t('Le téléphone prépare et relit. La manchette ne garde que ce qui se lit en courant : seize écrans et une option, dans l’ordre où on les rencontre. La page prend la teinte du verre à chaque moment, et l’espace que l’effort laisse.', 'The phone prepares and reviews. The cuff only keeps what can be read while running: sixteen screens and one option, in the order you meet them. The page takes the tint of the glass at each moment, and the room the effort leaves.')}</p>
+          </div>
+        </section>
+
+        {/* the whole session at once, written by the wind: eight bands of ripples, the fifth higher */}
+        <figure className="-mx-2 mb-20 md:-mx-3 md:mb-[12vh]">
+          <Image src={t('/erg/sable-fr.jpg', '/erg/sable-en.jpg')} alt={t('Rendu 3D : une étendue de sable où le vent a laissé huit bandes de rides, séparées par du sable lisse ; la cinquième, plus haute et plus serrée, est marquée trop vite', '3D render: a stretch of sand where the wind has left eight bands of ripples, separated by smooth sand; the fifth, higher and tighter, is marked too fast')} width={2920} height={1078} sizes="100vw" quality={90} className="block h-auto w-full" />
+          <Cap className="mt-2 px-2 md:px-3">{t('Rendu 3D · la séance gravée dans le sable, d’après ses vraies valeurs : huit efforts en rides serrées, sept récupérations en sable lisse. La cinquième répétition, partie trop vite, a creusé plus haut.', '3D render · the session carved in sand from its real values: eight efforts as tight ripples, seven recoveries as smooth sand. The fifth repetition, gone too fast, dug higher.')}</Cap>
+        </figure>
+        <div className="fine-flow">
+          <Phase tone="plain" air="open" lap={0} lapLabel={t('Avant la première répétition', 'Before the first repetition')} word={t('Avant · iPhone', 'Before · iPhone')} figure="8 × 400" unit="m" title={t('La séance d’hier est déjà là.', 'Yesterday’s session is already there.')} text={<><p>{t('On l’ajuste d’un geste, une répétition de plus ou cinq secondes plus vite, puis on l’envoie au poignet. La séance s’écrit comme une phrase : on touche une valeur pour la modifier.', 'You adjust it in one gesture, one more repetition or five seconds faster, then send it to the wrist. The session is written like a sentence: touch a value to change it.')}</p><Why className="mt-3"><p>{t('Tout ce qui se règle quitte le poignet. Sur la manchette, aucun écran de réglage : il n’y a rien à faire en courant, seulement à lire.', 'Everything that is set leaves the wrist. On the cuff there is no settings screen: there is nothing to do while running, only to read.')}</p></Why></>}>
+            <div className={styles.phonesRow}>{['accueil', 'creer', 'envoyee'].map((f) => phone(f))}</div>
+          </Phase>
+
+          <Phase flip tone="effort" air="open" lap={1} lapLabel={t('Première répétition sur huit', 'First repetition of eight')} word={t('Départ', 'Start')} figure="Go" title={t('Au départ, une seconde suffit.', 'At the start, one second is enough.')} text={<p>{t('Les écrans d’avant la séance gardent la même grammaire que ceux de l’effort : le mot en haut, un seul chiffre, la piste autour. On apprend à lire le verre avant de courir.', 'The screens before the session keep the same grammar as the effort screens: the word on top, one figure, the track round it. You learn to read the glass before running.')}</p>}>
+            <div className={styles.watchRow}>
+              {['01-jour', '02-pret', '03-echauf', '11-go'].map((f) => (
+                <Watch key={f} f={f} name={W[f]} t={t} size="s" />
+              ))}
+            </div>
+          </Phase>
+
+          <Phase tone="effort" air="tight" lap={4} lapLabel={t('Quatrième répétition sur huit', 'Fourth repetition of eight')} word={t('Effort · 4/8', 'Effort · 4/8')} figure="320" unit="m" title={t('En plein effort, un seul chiffre.', 'Mid-effort, a single figure.')} text={<><p>{t('La distance restante, le plus grand possible. La piste avance avec la répétition ; rien d’autre ne demande à être lu.', 'The distance left, as large as possible. The track advances with the repetition; nothing else asks to be read.')}</p><Why className="mt-3"><p>{t('« GPS faible » est le seul écran qui retire quelque chose : quand l’allure n’est plus fiable, la trame disparaît et le chiffre devient un temps. Mieux vaut ne rien montrer qu’une allure fausse.', '“Weak GPS” is the one screen that takes something away: when the pace is no longer reliable, the pattern disappears and the figure becomes a time. Better to show nothing than a false pace.')}</p></Why></>}>
+            <div className={styles.effortRow}>
+              <Watch f="04-effort" name={W['04-effort']} t={t} size="l" />
+              <div className={styles.watchRow}>
+                {['07-fin', '12-derniere', '14-gps'].map((f) => (
+                  <Watch key={f} f={f} name={W[f]} t={t} size="s" />
+                ))}
+              </div>
+            </div>
+          </Phase>
+
+          <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. La couleur n’est jamais seule à porter l’information, le mot la répète toujours.', '“Slow down”, “Speed up”: an instruction rather than a statement. Colour never carries the information alone, the word always repeats it.')}</p>}>
+            <div className={styles.watchRow}>
+              {['05-vite', '06-lent'].map((f) => (
+                <Watch key={f} f={f} name={W[f]} t={t} size="m" />
+              ))}
+            </div>
+          </Phase>
+          <figure className="fine-wide -mx-2 bg-[#030303] px-[4vw] pb-[6vw] pt-[2vw] md:-mx-3 md:px-[10vw] md:pb-[5vw]">
+            <Image src="/elan/b/huit.jpg" alt={t('Rendu 3D de nuit, pose longue : à chaque tour, le poignet laisse une traînée de lumière au même endroit ; la cinquième, partie trop vite, est rose', '3D night render, long exposure: on every lap the wrist leaves a trail of light at the same spot; the fifth, too fast, is rose')} width={2400} height={1600} sizes="(max-width: 768px) 92vw, 80vw" quality={90} className="block h-auto w-full" />
+            <Cap dark className="mt-4">{t('Rendu 3D · pose longue simulée. Huit passages devant le même objectif ; le cinquième est parti trop vite.', '3D render · simulated long exposure. Eight passes in front of the same lens; the fifth went too fast.')}</Cap>
+          </figure>
+
+          <Phase tone="rest" air="wide" lap={5} lapLabel={t('Entre la cinquième et la sixième répétition', 'Between the fifth and sixth repetitions')} word={t('Récup', 'Recovery')} figure="0:42" title={t('En récupération, tout se relâche. L’écran aussi.', 'In recovery, everything lets go. The screen too.')} text={<><p>{t('Le verre bleuit, le chiffre devient un temps. La manchette vibre avant que l’écran change : on sait que ça repart sans regarder.', 'The glass turns blue, the figure becomes a time. The cuff vibrates before the screen changes: you know it is starting again without looking.')}</p><Why className="mt-3"><p>{t('En option, la récupération se règle au cœur plutôt qu’au chronomètre : le cœur de points se vide quand le pouls redescend, et on repart quand il est vide.', 'As an option, recovery is set by heart rate rather than by the clock: the heart of dots empties as the pulse comes down, and you go again when it is empty.')}</p></Why></>}>
+            <div className={styles.watchRow}>
+              {['08-chrecup', '09-recup', '10-finrecup', '17-coeur'].map((f) => (
+                <Watch key={f} f={f} name={W[f]} t={t} size="m" />
+              ))}
+            </div>
+          </Phase>
+          <div className="fine-wide">
+            <div className="grid grid-cols-1 gap-x-3 gap-y-6 py-16 md:grid-cols-12 md:py-[12vh]">
+              <div className={`${FT} md:col-span-3`}>
+                <p className="font-medium">{t('Sans regarder', 'Without looking')}</p>
+                <p className="mt-2 max-w-[34ch] text-black/70">{t('Trois signaux, aux formes très différentes, toujours doublés par l’écran : ça va changer, ça change, on sort de la cible.', 'Three signals with very different shapes, always doubled by the screen: about to change, it changes, off target.')}</p>
+              </div>
+              <div className={`overflow-x-auto border ${LINE} p-5 md:col-span-9 md:p-10`}>
+                <HapticScore t={t} />
+              </div>
+            </div>
+          </div>
+
+          <Phase flip tone="plain" air="open" lap={8} lapLabel={t('Huit répétitions terminées', 'Eight repetitions done')} word={t('Après · iPhone', 'After · iPhone')} figure="7 / 8" title={t('À l’arrivée, le verdict d’abord.', 'At the finish, the verdict first.')} text={<p>{t('Sept répétitions sur huit dans la cible. Le détail vient ensuite, pour qui le veut : chaque répétition avec son écart, et l’empreinte de la séance.', 'Seven repetitions out of eight on target. The detail comes after, for those who want it: each repetition with its gap, and the session’s fingerprint.')}</p>}>
+            <div className={styles.endRow}>
+              <div className={styles.watchRow}>
+                {['15-calme', '16-resume', '13-pause'].map((f) => (
+                  <Watch key={f} f={f} name={W[f]} t={t} size="s" />
+                ))}
+              </div>
+              <div className={styles.phonesRow}>{['progression', 'resume'].map((f) => phone(f))}</div>
+            </div>
+          </Phase>
+        </div>
+
+        {/* 06 — THE SYSTEM */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <Note label={t('06 → Le système', '06 → The system')} lede={t('Six teintes, une piste, une trame, une seule famille de caractères.', 'Six tints, one track, one pattern, a single typeface family.')} className="md:col-span-3 md:pt-[9px]" />
+          <div className="md:col-span-8 md:col-start-5">
+            <p className={`${HX} max-w-[22ch]`}>{t('Un écran, cinq parties, une information par partie.', 'One screen, five parts, one piece of information per part.')}</p>
+          </div>
+          <div className="mt-6 md:col-span-12 md:mt-[8vh]">
+            <Anatomy t={t} />
+          </div>
+          <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
+            <p className={`${FT} mb-6 max-w-[460px] text-black/70`}>{t('Une teinte par état, toujours accompagnée de son mot. Le rose est réservé au hors cible : c’est la seule couleur vive du système.', 'One tint per state, always with its word. Rose is kept for off target: it is the only bright colour in the system.')}</p>
+            <Tints t={t} />
+          </div>
+        </section>
+
+        {/* 07 — STEPPING BACK: nothing here has been run with. What would be checked first, and what would prove it wrong */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
+          <div className="md:col-span-8 md:col-start-5 md:row-start-1">
+            <p className={`${HX} max-w-[22ch]`}>{t('Personne n’a encore couru avec. Voici ce que je vérifierais d’abord, et ce qui me donnerait tort.', 'Nobody has run with it yet. Here is what I would check first, and what would prove me wrong.')}</p>
+          </div>
+          <Note label={t('07 → Avec du recul', '07 → Stepping back')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
+            <p>{t('La première version tient en une séance type, le fractionné sur piste, et trois états : effort, hors cible, récupération. Le reste attend le test.', 'The first version covers one type of session, intervals on a track, and three states: effort, off target, recovery. The rest waits for the test.')}</p>
+            <p>{t('La lecture en trois temps ne dépend pas de la manchette : elle pourrait équiper l’écran rond de n’importe quelle montre.', 'The three-beat read does not depend on the cuff: it could equip the round screen of any watch.')}</p>
+          </Note>
+          <div className="text-[14px] leading-[1.6] md:col-span-8 md:col-start-5 md:mt-[4vh] md:text-[clamp(13px,0.78vw,17px)]">
+            <div className={`hidden grid-cols-8 gap-x-3 border-t ${LINE} pb-2 pt-3 text-black/60 lg:grid`}>
+              <span className="col-span-3">{t('Les trois hypothèses les plus risquées', 'The three riskiest assumptions')}</span>
+              <span className="col-span-2 col-start-4">{t('Ce que j’observerais', 'What I would watch')}</span>
+              <span className="col-span-3 col-start-6">{t('Ce qui me donnerait tort', 'What would prove me wrong')}</span>
+            </div>
+            {[
+              {
+                h: t('La teinte se lit avant le mot, même dehors.', 'The tint is read before the word, even outdoors.'),
+                o: t('Si le coureur nomme l’état d’un regard, en plein soleil et en mouvement, sans lire le mot.', 'Whether the runner names the state at a glance, in full sun and in motion, without reading the word.'),
+                w: t('Un gris et un bleu confondus au soleil. L’état devrait passer par la forme de l’écran, ou par la vibration seule.', 'A grey and a blue mixed up in sunlight. The state would have to come through the shape of the screen, or vibration alone.'),
+              },
+              {
+                h: t('Le verre tourné vers le pouce se lit mieux qu’un cadran rond.', 'The glass turned towards the thumb reads better than a round dial.'),
+                o: t('L’angle dont le coureur tourne vraiment le poignet, avec la planche papier puis sur piste, face au cadran rond.', 'The angle the runner really turns the wrist, with the paper sheet then on the track, against the round dial.'),
+                w: t('Le même geste qu’avec un cadran rond, ce que le calcul laisse déjà craindre pour le chiffre. Il faudrait alors placer le chiffre dans la courbe.', 'The same movement as with a round dial, which the calculation already suggests for the figure. The figure would then have to move into the bend.'),
+              },
+              {
+                h: t('Trois vibrations se distinguent sans regarder.', 'Three vibrations can be told apart without looking.'),
+                o: t('Si le coureur les reconnaît bras en mouvement, sans l’écran, sur une séance entière.', 'Whether the runner recognises them with the arm swinging, without the screen, over a whole session.'),
+                w: t('Des signaux confondus ou manqués. Il n’en faudrait qu’un, et l’écran ferait le reste.', 'Signals mixed up or missed. There would be only one, and the screen would do the rest.'),
+              },
+            ].map((x, i) => (
+              <div key={i} className={`grid grid-cols-1 gap-x-3 gap-y-2 border-t ${LINE} py-4 lg:grid-cols-8 md:py-[2.2vh]`}>
+                <p className={`${HM} lg:col-span-3 lg:pr-[8%]`}>
+                  <span className="tabular-nums text-black/60">{i + 1}</span> {x.h}
+                </p>
+                <p className="max-lg:mt-1 lg:col-span-2 lg:col-start-4 lg:pr-4">
+                  <span className="text-black/60 lg:hidden">{t('J’observerais : ', 'I would watch: ')}</span>
+                  {x.o}
+                </p>
+                <p className="lg:col-span-3 lg:col-start-6 md:max-w-[44ch]">
+                  <span className="text-black/60 lg:hidden">{t('Me donnerait tort : ', 'Would prove me wrong: ')}</span>
+                  {x.w}
+                </p>
+              </div>
+            ))}
+            <p className={`border-t ${LINE} pt-3 text-black/70 lg:grid lg:grid-cols-8 lg:gap-x-3 md:pt-[2.2vh]`}>
+              <span className={`${HM} block text-[#0a0a0a] max-lg:mb-2 lg:col-span-3`}>{t('Par quoi je commencerais.', 'Where I would start.')}</span>
+              <span className="lg:col-span-5 lg:col-start-4 md:max-w-[64ch]">
+                {t('Un essai papier à l’échelle 1 : cinq bandes à découper et poser sur le poignet, lues bras dans l’axe puis en trottinant, avec le cadran rond pour comparer. Puis cinq coureurs sur piste, une séance chacun, autour de trois moments : le départ, la cinquième répétition, la récupération. ', 'A full-scale paper trial: five strips to cut out and lay on the wrist, read with the arm in line then while jogging, with the round dial to compare. Then five runners on a track, one session each, around three moments: the start, the fifth repetition, the recovery. ')}
+                <a href="/erg/essai-lecture.pdf" target="_blank" rel="noreferrer" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+                  {t('Télécharger la planche d’essai (PDF)', 'Download the trial sheet (PDF)')} ↓
+                </a>
+              </span>
+            </p>
+          </div>
+          <div className={`${FT} space-y-1 border-t ${LINE} pt-3 text-black/60 md:col-span-8 md:col-start-5 md:mt-[8vh]`}>
+            <p className="text-[#0a0a0a]">{t('Sources', 'Sources')}</p>
+            <p>{t('La séance, les allures et les valeurs affichées sont fictives.', 'The session, the paces and the values shown are fictional.')}</p>
+            <p><a className="underline underline-offset-2" href="https://link.springer.com/chapter/10.1007/978-3-319-58637-3_22" target="_blank" rel="noreferrer">McMillan, The Smartwatch in Multi-device Interaction, DUXU 2017, Springer LNCS 10289</a></p>
+            <p><a className="underline underline-offset-2" href="https://www.csc2.ncsu.edu/faculty/healey/download/tvcg.12a.pdf" target="_blank" rel="noreferrer">Healey &amp; Enns, Attention and Visual Memory in Visualization and Computer Graphics, IEEE TVCG, 2012</a></p>
+            <p><a className="underline underline-offset-2" href="https://journals.sagepub.com/doi/10.1177/0018720813485089" target="_blank" rel="noreferrer">Kwon, Yi &amp; Zhu, ReadingMate: The Effect of the Content Stabilizing Technique, Font Size, and Interline Spacing on the Letter-Counting Task Performance of Treadmill Runners, Human Factors, 2013</a></p>
+            <p><a className="underline underline-offset-2" href="https://www.cs.ubc.ca/labs/spin/node/58" target="_blank" rel="noreferrer">Karuei et al., Vibration Perception in Mobile Contexts, Graphics Interface, 2010</a></p>
+          </div>
+        </section>
+      </div>
+
+      <div className="h-24 md:h-[16vh]" />
+      <NextProject path={pathname} whole />
+    </main>
   );
 }

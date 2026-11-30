@@ -667,7 +667,7 @@ function Case() {
       <div className="px-2 md:px-3">
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-16 md:grid-cols-12 md:pt-[14vh]">
           <figure className="md:col-span-8">
-            <Image src="/erg/billes.jpg" alt={t('Rendu 3D : la manchette posée sur un lit de fines billes de verre', '3D render: the cuff laid on a bed of fine glass beads')} width={2400} height={1600} sizes="(max-width: 768px) 100vw, 66vw" quality={90} className="block h-auto w-full" />
+            <Image src="/erg/billes-mat.jpg" alt={t('Rendu 3D : la manchette posée sur un lit de fines billes de verre', '3D render: the cuff laid on a bed of fine glass beads')} width={2400} height={1600} sizes="(max-width: 768px) 100vw, 66vw" quality={90} className="block h-auto w-full" />
             <Cap className="mt-2">{t('Rendu 3D · la manchette posée dans des billes de verre.', '3D render · the cuff laid in glass beads.')}</Cap>
           </figure>
           <div className={`${FT} md:col-span-3 md:col-start-10 md:self-end`}>

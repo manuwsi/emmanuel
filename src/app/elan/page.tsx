@@ -382,6 +382,12 @@ export default function Page() {
           </div>
         </div>
         <Caption>{t('Radiographie générée, la manchette y est calculée comme du métal traversé par les rayons. Coupe schématique, cotes du modèle 3D.', 'Generated radiograph, the cuff computed as metal crossed by the rays. Schematic section, dimensions from the 3D model.')}</Caption>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-[6vw]">
+          <div className="md:col-span-6 md:col-start-4">
+            <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 92vw, 46vw" quality={90} className="block h-auto w-full" />
+            <Caption>{t('Image de concept · manchette rendue en 3D, bras et dune générés. Les cotes viennent du modèle ; les 48° sont un calcul, pas une mesure.', 'Concept image · cuff rendered in 3D, arm and dune generated. The dimensions come from the model; the 48° is a calculation, not a measurement.')}</Caption>
+          </div>
+        </div>
       </div>
 
       {/* THE PRINCIPLE, before the run: what the eye does in one second, and how the screen is built for it */}

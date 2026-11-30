@@ -115,6 +115,102 @@ function GlassStage({ t }: { t: T }) {
 }
 
 /**
+ * The glass is a track. On the left, a 400 m track seen from above, drawn to its real dimensions; on the right, the glass.
+ * The same distance lights both: lane 1 on the track, the dots round the glass, from the same finish line. Each part of the
+ * glass (bend, straight, bend, straight) stands for the same part of the track, so the two advance together.
+ */
+const TRACK = { W: 1718, H: 958, K: 9, ST: 84.39, R: 36.8 };
+const GLASS = { W: 2080, H: 880, half: 600, R: 378.4, n: 176 };
+const SEG = [Math.PI * TRACK.R, TRACK.ST, Math.PI * TRACK.R, TRACK.ST];        // metres: bend, back straight, bend, home straight
+function onTrack(d: number): [number, number] {
+  const { W, H, K, ST, R } = TRACK; let s = ((d % 400) + 400) % 400;
+  if (s < SEG[0]) { const a = -Math.PI / 2 + s / R; return [W / 2 + (ST / 2) * K + R * K * Math.cos(a), H / 2 - R * K * Math.sin(a)]; }
+  s -= SEG[0]; if (s < SEG[1]) return [W / 2 + (ST / 2 - s) * K, H / 2 - R * K];
+  s -= SEG[1]; if (s < SEG[2]) { const a = Math.PI / 2 + s / R; return [W / 2 - (ST / 2) * K + R * K * Math.cos(a), H / 2 - R * K * Math.sin(a)]; }
+  s -= SEG[2]; return [W / 2 + (-ST / 2 + s) * K, H / 2 + R * K];
+}
+/** A point of the glass from the distance run, part by part (the bends of the glass are shorter than those of a track). */
+function onGlass(d: number): [number, number] {
+  const { W, H, half, R } = GLASS; let s = Math.min(Math.max(d, 0), 400); const cx = W / 2;
+  if (s < SEG[0]) { const a = -Math.PI / 2 + (s / SEG[0]) * Math.PI; return [cx + half + R * Math.cos(a), H / 2 - R * Math.sin(a)]; }
+  s -= SEG[0]; if (s < SEG[1]) return [cx + half - (s / SEG[1]) * 2 * half, H / 2 - R];
+  s -= SEG[1]; if (s < SEG[2]) { const a = Math.PI / 2 + (s / SEG[2]) * Math.PI; return [cx - half + R * Math.cos(a), H / 2 - R * Math.sin(a)]; }
+  s -= SEG[2]; return [cx - half + (s / SEG[3]) * 2 * half, H / 2 + R];
+}
+/** The 176 dots of the glass, evenly spaced along its outline, each with the distance it stands for. */
+const GLASS_DOTS = (() => {
+  const { half, R, n } = GLASS; const len = [Math.PI * R, 2 * half, Math.PI * R, 2 * half]; const per = len.reduce((a, b) => a + b, 0);
+  return Array.from({ length: n }, (_, i) => {
+    let u = (per * i) / n; let seg = 0;
+    while (u >= len[seg]) { u -= len[seg]; seg += 1; }
+    const d = SEG.slice(0, seg).reduce((a, b) => a + b, 0) + (u / len[seg]) * SEG[seg];
+    return { d, p: onGlass(d) };
+  });
+})();
+
+function TrackParallel({ t }: { t: T }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [d, setD] = useState(80);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0; let t0 = 0; let seen = false;
+    const lap = 9000, hold = 1600;
+    const tick = (now: number) => {
+      if (!t0) t0 = now;
+      const e = (now - t0) % (lap + hold);
+      setD(Math.min(400, (e / lap) * 400));
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !seen) { seen = true; t0 = 0; raf = requestAnimationFrame(tick); }
+      else if (!en.isIntersecting && seen) { seen = false; cancelAnimationFrame(raf); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  const trail: string[] = [];
+  for (let x = 0; x <= d; x += 2) trail.push(onTrack(x).join(','));
+  trail.push(onTrack(d).join(','));
+  const [rx, ry] = onTrack(d);
+  const left = Math.max(0, Math.round(400 - d));
+  const fin = onTrack(0);
+  return (
+    <figure ref={ref}>
+      <div className="grid grid-cols-1 items-center gap-x-3 gap-y-8 md:grid-cols-12">
+        <div className="relative md:col-span-6" style={{ aspectRatio: `${TRACK.W} / ${TRACK.H}` }}>
+          <Image src="/erg/piste.jpg" alt={t('Une piste de 400 m vue du dessus, aux dimensions réelles', 'A 400 m track seen from above, at its real dimensions')} width={TRACK.W} height={TRACK.H} sizes="(max-width: 768px) 92vw, 46vw" className="absolute inset-0 h-full w-full" />
+          <svg viewBox={`0 0 ${TRACK.W} ${TRACK.H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+            <polyline points={trail.join(' ')} fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+            <line x1={fin[0]} y1={fin[1] - 14} x2={fin[0]} y2={fin[1] + 90} stroke="#fff" strokeWidth={3} />
+            <circle cx={rx} cy={ry} r={15} fill="#fff" stroke="#0a0a0a" strokeWidth={4} />
+          </svg>
+        </div>
+        <div className="relative md:col-span-6" style={{ aspectRatio: `${GLASS.W} / ${GLASS.H}` }}>
+          <Image src="/elan/w2/glass-blank.webp" alt={t('Le verre de la manchette, état Effort', 'The cuff’s glass, Effort state')} width={GLASS.W} height={GLASS.H} sizes="(max-width: 768px) 92vw, 46vw" className="absolute inset-0 h-full w-full" />
+          <svg viewBox={`0 0 ${GLASS.W} ${GLASS.H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+            {GLASS_DOTS.map((g, i) => {
+              const lit = g.d <= d;
+              return <circle key={i} cx={g.p[0]} cy={g.p[1]} r={lit ? 8 : 5} fill="#fff" fillOpacity={lit ? 0.95 : 0.3} />;
+            })}
+            <text x={925.6} y={204} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">Effort · 4/8</text>
+            <text x={925.6} y={436} textAnchor="middle" dominantBaseline="middle" fill="#fff">
+              <tspan fontSize={372} fontWeight={300} style={{ fontVariantNumeric: 'tabular-nums' }}>{left}</tspan>
+              <tspan fontSize={76} dx={26} dy={92}>M</tspan>
+            </text>
+            <text x={925.6} y={682} textAnchor="middle" dominantBaseline="middle" fontSize={76} fill="#fff">4:02 /km</text>
+          </svg>
+        </div>
+      </div>
+      <figcaption className={`${FT} mt-4 grid grid-cols-1 gap-x-3 md:grid-cols-12`}>
+        <span className="tabular-nums text-black/60 md:col-span-6">{t(`Piste de 400 m, couloir 1 · ${Math.round(d)} m courus depuis la ligne d’arrivée`, `400 m track, lane 1 · ${Math.round(d)} m run from the finish line`)}</span>
+        <span className="text-black/60 md:col-span-6">{t('Le verre · la même distance, les mêmes virages, la même ligne d’arrivée côté pouce', 'The glass · the same distance, the same bends, the same finish line on the thumb side')}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
  * The read in three beats, played at its real speed on the glass: the tint at 0.2 s, the word at 0.5 s, the figure at 1 s.
  * It plays once when it is reached, and again on a press.
  */
@@ -437,8 +533,11 @@ function Case() {
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-20 md:grid-cols-12 md:pt-[16vh]">
           <Note label={t('01 → Le produit', '01 → The product')} lede={t('Une manchette ouverte en titane, et un seul écran : un verre long, tourné vers l’œil.', 'An open titanium cuff, and a single screen: a long glass, turned towards the eye.')} className="md:col-span-3 md:pt-[9px]" />
           <div className="md:col-span-8 md:col-start-5">
-            <p className={`${HX} max-w-[20ch]`}>{t('Pas de cadran : le verre a les proportions d’une piste de 400 mètres.', 'No dial: the glass has the proportions of a 400-metre track.')}</p>
-            <p className={`${FT} mt-5 max-w-[460px] text-black/70`}>{t('La progression fait le tour du verre comme on fait le tour de la piste. L’allure se lit dans la courbe côté pouce, la première visible quand le bras est dans l’axe.', 'Progress runs round the glass the way you run round the track. The pace reads in the thumb-side bend, the first part in view when the arm is in line.')}</p>
+            <p className={`${HX} max-w-[20ch]`}>{t('Pas de cadran : le verre a la forme d’une piste de 400 mètres.', 'No dial: the glass has the shape of a 400-metre track.')}</p>
+            <p className={`${FT} mt-5 max-w-[460px] text-black/70`}>{t('La progression fait le tour du verre comme on fait le tour de la piste : chaque point qui s’allume, c’est la distance déjà courue, depuis la même ligne d’arrivée et dans le même sens. Sur une piste, on sait où on en est d’un regard ; le verre reprend ce repère. L’allure se lit dans la courbe côté pouce, la première visible quand le bras est dans l’axe.', 'Progress runs round the glass the way you run round the track: each dot that lights up is distance already run, from the same finish line and in the same direction. On a track you know where you are at a glance; the glass borrows that landmark. The pace reads in the thumb-side bend, the first part in view when the arm is in line.')}</p>
+          </div>
+          <div className="md:col-span-12 md:mt-[8vh]">
+            <TrackParallel t={t} />
           </div>
         </section>
       </div>
@@ -563,6 +662,20 @@ function Case() {
         <Image src="/elan/b/portrait.jpg" alt={t('Rendu 3D en studio : la manchette en titane microbillé, nervure et arêtes polies, vue côté petit doigt', '3D studio render: the cuff in bead-blasted titanium, polished ridge and edges, seen from the little-finger side')} width={2820} height={1586} sizes="100vw" quality={90} className="block h-auto w-full" />
         <Cap className="mt-2 px-2 md:px-3">{t('Rendu 3D · titane microbillé, verre noir.', '3D render · bead-blasted titanium, black glass.')}</Cap>
       </figure>
+
+      {/* the finish: bead-blasted titanium, laid in the beads that blast it */}
+      <div className="px-2 md:px-3">
+        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-16 md:grid-cols-12 md:pt-[14vh]">
+          <figure className="md:col-span-8">
+            <Image src="/erg/billes.jpg" alt={t('Rendu 3D : la manchette posée sur un lit de fines billes de verre', '3D render: the cuff laid on a bed of fine glass beads')} width={2400} height={1600} sizes="(max-width: 768px) 100vw, 66vw" quality={90} className="block h-auto w-full" />
+            <Cap className="mt-2">{t('Rendu 3D · la manchette posée dans des billes de verre.', '3D render · the cuff laid in glass beads.')}</Cap>
+          </figure>
+          <div className={`${FT} md:col-span-3 md:col-start-10 md:self-end`}>
+            <p className="font-medium">{t('Le microbillage', 'Bead blasting')}</p>
+            <p className="mt-2 max-w-[34ch] text-black/70">{t('Le titane est mat parce qu’on l’a projeté de fines billes de verre. La surface diffuse la lumière au lieu de la renvoyer : en plein soleil, seuls les bords polis et le verre accrochent un reflet.', 'The titanium is matte because it has been blasted with fine glass beads. The surface diffuses light instead of throwing it back: in full sun, only the polished edges and the glass catch a reflection.')}</p>
+          </div>
+        </section>
+      </div>
 
       <div className="px-2 md:px-3">
         {/* THE NAME */}

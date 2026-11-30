@@ -12,7 +12,7 @@ import DotText from '@/components/dot/DotText';
 import '@/components/proxy/proto.css';
 import styles from './elan.module.css';
 import Run from './Run';
-import ErgSystem from './System';
+import ErgSystem, { GlassPlate } from './System';
 import { PhoneEdit, PhoneHome, PhoneProgress, PhoneSent, PhoneSummary } from './Phone';
 
 type T = <V,>(fr: V, en: V) => V;
@@ -322,37 +322,6 @@ function Grounding({ t }: { t: T }) {
           <span>{r.rule}</span>
         </div>
       ))}
-    </figure>
-  );
-}
-
-/** The glass, taken apart: each part named where it sits, as on a specimen sheet. */
-function Anatomy({ t }: { t: T }) {
-  const marks = [
-    { x: 31, y: 23, k: '1', name: t('Le mot', 'The word'), text: t('L’état et la répétition. Toujours en haut, au même endroit.', 'The state and the repetition. Always at the top, in the same place.') },
-    { x: 15.5, y: 50, k: '2', name: t('Le chiffre', 'The figure'), text: t('Ce qu’il reste à faire, en Light, aussi grand que possible.', 'What is left to do, in Light, as large as possible.') },
-    { x: 29, y: 77.5, k: '3', name: t('La ligne', 'The line'), text: t('Ce qui peut attendre : l’allure, la suite.', 'What can wait: the pace, what comes next.') },
-    { x: 83, y: 50, k: '4', name: t('La trame', 'The pattern'), text: t('L’allure, dans la courbe côté pouce : plus on va vite, plus les points grossissent.', 'The pace, in the thumb-side bend: the faster you go, the larger the dots.') },
-    { x: 12, y: 93, k: '5', name: t('La piste', 'The track'), text: t('400 m autour du verre, depuis une ligne d’arrivée côté pouce. Les points s’allument avec la distance.', '400 m round the glass, from a finish line on the thumb side. The dots light up with distance.') },
-  ];
-  return (
-    <figure>
-      <div className="relative mx-auto max-w-[1040px]" style={{ aspectRatio: '2080 / 880' }}>
-        <Image src="/elan/w2/stage-effort.webp" alt={t('L’écran Effort, chaque partie numérotée', 'The Effort screen, each part numbered')} width={2080} height={880} sizes="(max-width: 768px) 92vw, 1040px" className="absolute inset-0 h-full w-full" />
-        {marks.map((m) => (
-          <span key={m.k} aria-hidden className="absolute flex h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] font-medium text-[#0a0a0a] md:h-[26px] md:w-[26px] md:text-[12px]" style={{ left: `${m.x}%`, top: `${m.y}%` }}>
-            {m.k}
-          </span>
-        ))}
-      </div>
-      <ol className={`${FT} mx-auto mt-8 grid max-w-[1040px] grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2 md:mt-[6vh] lg:grid-cols-5`}>
-        {marks.map((m) => (
-          <li key={m.k} className={`border-t ${LINE} pt-3`}>
-            <span className="tabular-nums text-black/60">{m.k}</span> <span className="font-medium">{m.name}</span>
-            <span className="mt-1 block text-black/60">{m.text}</span>
-          </li>
-        ))}
-      </ol>
     </figure>
   );
 }
@@ -790,7 +759,7 @@ function Case() {
             <p className={`${HX} max-w-[22ch]`}>{t('Un écran, cinq parties, une information par partie.', 'One screen, five parts, one piece of information per part.')}</p>
           </div>
           <div className="mt-6 md:col-span-12 md:mt-[8vh]">
-            <Anatomy t={t} />
+            <GlassPlate t={t} />
           </div>
           <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
             <p className={`${FT} mb-6 max-w-[460px] text-black/70`}>{t('Une teinte par état, toujours accompagnée de son mot. Le rose est réservé au hors cible : c’est la seule couleur vive du système.', 'One tint per state, always with its word. Rose is kept for off target: it is the only bright colour in the system.')}</p>
@@ -799,7 +768,7 @@ function Case() {
 
           {/* the system sheet, folded in the gallery, open in the study */}
           <div className="md:col-span-12 md:mt-[6vh]">
-            <Why label={t('La planche du système : le verre en millimètres, les points, la typographie, les vibrations, l’iPhone', 'The system sheet: the glass in millimetres, the dots, the type, the vibrations, the iPhone')} className={FT} inner="pt-8 md:pt-[6vh]">
+            <Why label={t('La planche du système : la typographie, les points, les vibrations, les composants iPhone', 'The system sheet: type, dots, vibrations, iPhone components')} className={FT} inner="pt-8 md:pt-[6vh]">
               <ErgSystem t={t} />
             </Why>
           </div>

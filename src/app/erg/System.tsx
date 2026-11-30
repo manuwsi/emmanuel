@@ -50,16 +50,31 @@ function Dim({ x1, y1, x2, y2, label, side = 1 }: { x1: number; y1: number; x2: 
   );
 }
 
-export default function ErgSystem({ t }: { t: T }) {
-  const pad = 380; // room for the measures round the glass
+const MARKS = [
+  { k: '1', x: 1200, y: 204 },
+  { k: '2', x: 1420, y: 436 },
+  { k: '3', x: 1160, y: 682 },
+  { k: '4', x: 1726, y: 440 },
+  { k: '5', x: 250, y: 818 },
+];
+const parts = (t: T) => [
+  { k: '1', name: t('Le mot', 'The word'), text: t('L’état et la répétition. Toujours en haut, au même endroit.', 'The state and the repetition. Always at the top, in the same place.') },
+  { k: '2', name: t('Le chiffre', 'The figure'), text: t('Ce qu’il reste à faire, aussi grand que les lignes droites le permettent.', 'What is left to do, as large as the straights allow.') },
+  { k: '3', name: t('La ligne', 'The line'), text: t('Ce qui peut attendre : l’allure, la suite.', 'What can wait: the pace, what comes next.') },
+  { k: '4', name: t('La trame', 'The pattern'), text: t('L’allure, dans la courbe côté pouce : plus on va vite, plus les points grossissent.', 'The pace, in the thumb-side bend: the faster you go, the larger the dots.') },
+  { k: '5', name: t('La piste', 'The track'), text: t('400 m autour du verre, depuis la ligne d’arrivée côté pouce.', '400 m round the glass, from the finish line on the thumb side.') },
+];
+
+/** The glass at its real dimensions, its five parts numbered: shown in the gallery. */
+export function GlassPlate({ t }: { t: T }) {
+  const pad = 380;
   return (
     <div className="-mx-2 bg-[#0b0c0e] px-[5vw] py-[8vh] text-white md:-mx-3 md:px-[6vw] md:py-[10vh]">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="font-medium">Erg</span>
-          <span className="text-white/45">{t('Système · le verre en millimètres, puis l’iPhone', 'System · the glass in millimetres, then the iPhone')}</span>
+          <span className="text-white/45">{t('Le verre, à ses dimensions réelles', 'The glass, at its real dimensions')}</span>
         </div>
-
         {/* the glass at its real dimensions */}
         <figure className="mt-[6vh]">
           <svg viewBox={`${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}`} className="block h-auto w-full" role="img" aria-label={t('Le verre et ses cotes : 52 × 22 mm, rayon 11 mm, écran arrêté à 0,75 mm du bord, chiffre de 6,7 mm de capitale, mot de 1,4 mm', 'The glass and its measures: 52 × 22 mm, 11 mm radius, display stopping 0.75 mm from the edge, figure 6.7 mm cap height, word 1.4 mm')}>
@@ -80,6 +95,13 @@ export default function ErgSystem({ t }: { t: T }) {
             <text x={355} y={436} fontSize={46} fill={ROSE} textAnchor="end" dominantBaseline="middle">6,7 mm</text>
             <text x={600} y={204} fontSize={46} fill={ROSE} textAnchor="end" dominantBaseline="middle">1,4 mm</text>
 
+            {/* the five parts, numbered where they sit */}
+            {MARKS.map((m) => (
+              <g key={m.k}>
+                <circle cx={m.x} cy={m.y} r={28} fill="#fff" />
+                <text x={m.x} y={m.y + 2} fontSize={32} fontWeight={500} fill="#0a0a0a" textAnchor="middle" dominantBaseline="middle">{m.k}</text>
+              </g>
+            ))}
           </svg>
           <figcaption className="mt-4 grid grid-cols-1 gap-x-3 gap-y-2 text-[13px] leading-[1.6] md:grid-cols-12">
             <span className="text-white/60 md:col-span-6">{t('Le verre à l’échelle de ses écrans : 40 points d’image par millimètre. Les cotes en rose sont les capitales du texte.', 'The glass at the scale of its screens: 40 image pixels per millimetre. The rose measures are the capitals of the text.')}</span>
@@ -90,7 +112,25 @@ export default function ErgSystem({ t }: { t: T }) {
           </figcaption>
         </figure>
 
-        <div className="mt-[8vh] grid grid-cols-1 gap-x-[3vw] gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-x-3 gap-y-4 text-[13px] leading-[1.6] sm:grid-cols-2 lg:grid-cols-5">
+          {parts(t).map((m) => (
+            <li key={m.k} className="border-t border-white/15 pt-3">
+              <span className="text-white/45">{m.k}</span> <span className="font-medium">{m.name}</span>
+              <span className="mt-1 block text-white/60">{m.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+/** The rest of the sheet: type, dots, vibrations, iPhone components. Folded in the gallery, open in the study. */
+export default function ErgSystem({ t }: { t: T }) {
+  return (
+    <div className="-mx-2 bg-[#0b0c0e] px-[5vw] pb-[8vh] pt-[6vh] text-white md:-mx-3 md:px-[6vw] md:pb-[10vh]">
+      <div className="mx-auto max-w-[1180px]">
+        <div className="grid grid-cols-1 gap-x-[3vw] gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {/* type */}
           <Block label={t('Typographie · General Sans', 'Type · General Sans')}>
             {[

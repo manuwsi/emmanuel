@@ -93,6 +93,15 @@ export const projects: Project[] = [
     group: 'more',
   },
   {
+    title: same('PAUSE'),
+    subtitle: { fr: '2026 — Accueil console pour Steam', en: '2026 — Console home for Steam' },
+    image: '/pause/cover.jpg',
+    size: [1667, 1250],
+    hover: '/pause/cover-hover.jpg',
+    link: '/pause',
+    group: 'more',
+  },
+  {
     title: same('Serena'),
     subtitle: { fr: '2025 — Recherche et UI', en: '2025 — Research and UI' },
     image: '/serena-cover-v7.jpg',

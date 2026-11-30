@@ -12,6 +12,7 @@ import DotText from '@/components/dot/DotText';
 import '@/components/proxy/proto.css';
 import styles from './elan.module.css';
 import Run from './Run';
+import ErgSystem from './System';
 import { PhoneEdit, PhoneHome, PhoneProgress, PhoneSent, PhoneSummary } from './Phone';
 
 type T = <V,>(fr: V, en: V) => V;
@@ -794,6 +795,13 @@ function Case() {
           <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
             <p className={`${FT} mb-6 max-w-[460px] text-black/70`}>{t('Une teinte par état, toujours accompagnée de son mot. Le rose est réservé au hors cible : c’est la seule couleur vive du système.', 'One tint per state, always with its word. Rose is kept for off target: it is the only bright colour in the system.')}</p>
             <Tints t={t} />
+          </div>
+
+          {/* the system sheet, folded in the gallery, open in the study */}
+          <div className="md:col-span-12 md:mt-[6vh]">
+            <Why label={t('La planche du système : le verre en millimètres, les points, la typographie, les vibrations, l’iPhone', 'The system sheet: the glass in millimetres, the dots, the type, the vibrations, the iPhone')} className={FT} inner="pt-8 md:pt-[6vh]">
+              <ErgSystem t={t} />
+            </Why>
           </div>
 
           {/* what the object asks of the engineering: decided, and still to be checked */}

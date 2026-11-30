@@ -211,3 +211,11 @@ html.lenis, html.lenis body { height: auto; }
 /* launch of the site: white from the first paint, the matrix takes over (safety: it leaves on its own) */
 html[data-home-intro='1'] #launch { display: block; animation: launchout 0.3s ease 4.5s forwards; }
 @keyframes launchout { to { opacity: 0; visibility: hidden; } }
+
+/* PAUSE: the slider of the fading figure, in the dark room */
+.pause-range{-webkit-appearance:none;appearance:none;height:28px;background:transparent;cursor:pointer}
+.pause-range::-webkit-slider-runnable-track{height:1px;background:rgba(242,242,238,.35)}
+.pause-range::-moz-range-track{height:1px;background:rgba(242,242,238,.35)}
+.pause-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#F2F2EE;margin-top:-7.5px}
+.pause-range::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#F2F2EE}
+.pause-range:focus-visible{outline:2px solid #F2F2EE;outline-offset:4px}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { GAMES, SNAPSHOT, type Game } from './games';
 
@@ -119,7 +119,7 @@ export function FadeCurve({ t }: { t: T }) {
   const yOf = (v: number) => Y0 - (Y0 - Y1) * v;
   const pts: string[] = [];
   for (let d = 0; d <= DMAX; d += d < 20 ? 0.5 : 4) pts.push(`${xOf(d).toFixed(1)},${yOf(vitality(d)).toFixed(1)}`);
-  const named: Record<number, 'a' | 'b'> = { 2215430: 'a', 1245620: 'a', 2417610: 'b', 1372110: 'a' };
+  const named: Record<number, 'a' | 'b'> = { 2215430: 'a', 1245620: 'a', 2417610: 'b' };
   const rr = (m: number) => rOf(m) * 0.8;
   return (
     <figure className="w-full overflow-x-auto">
@@ -153,14 +153,14 @@ export function FadeCurve({ t }: { t: T }) {
           );
         })}
         <circle cx={X1} cy={yOf(0.08)} r={3.5} fill="none" stroke="#0a0a0a" strokeWidth={1.1} />
-        <text x={X1 - 8} y={yOf(0.08) - 8} fontSize={11} textAnchor="end" fill="#0a0a0a" fillOpacity={0.55}>{t('jamais lancé', 'never launched')}</text>
+        <text x={X1} y={yOf(0.08) + 18} fontSize={11} textAnchor="end" fill="#0a0a0a" fillOpacity={0.55}>{t('jamais lancé', 'never launched')}</text>
       </svg>
     </figure>
   );
 }
 
 /** The prototype itself, loaded on demand so the case stays light. */
-export function LivePrototype({ t }: { t: T }) {
+export function LivePrototype({ t, dark = false }: { t: T; dark?: boolean }) {
   const [on, setOn] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   return (
@@ -185,12 +185,155 @@ export function LivePrototype({ t }: { t: T }) {
           </button>
         )}
       </div>
-      <figcaption className="mt-2 text-[14px] leading-[1.6] text-black/55 md:text-[13px]">
+      <figcaption className={`mt-3 text-[14px] leading-[1.6] md:text-[13px] ${dark ? 'text-white/55' : 'text-black/55'}`}>
         {t('Prototype interactif : flèches, Entrée, Échap, M pour le menu. Une manette branchée fonctionne aussi. ', 'Interactive prototype: arrows, Enter, Escape, M for the menu. A connected controller works too. ')}
         <a href="/pause/proto/index.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {t('Ouvrir en plein écran', 'Open full screen')}
         </a>
       </figcaption>
+    </figure>
+  );
+}
+
+/* ---------- the fading, live ---------- */
+
+const MON = 1000;
+const toDays = (x: number) => Math.round(Math.pow(10, (x / MON) * Math.log10(1 + DMAX)) - 1);
+const toX = (d: number) => Math.round((MON * Math.log10(1 + d)) / Math.log10(1 + DMAX));
+
+/**
+ * The rule, at hand: one real picture from the Steam cache, set in dots by the same formulas as the prototype.
+ * The slider moves the last session back in time; “Wake it” plays what happens when you stop on the game.
+ */
+export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 0.7 }: { t: T; src?: string; fx?: number }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const grid = useRef<{ C: number; R: number; r: Float32Array; rgb: Uint8ClampedArray; hs: Float32Array } | null>(null);
+  const [days, setDays] = useState(226);
+  const x = toX(days);
+  const [wake, setWake] = useState<number | null>(null); // 0..1 progress of a wake-up, or null
+  const v = vitality(days);
+  const state = v >= 0.85 ? t('Éveillé', 'Awake') : v >= 0.5 ? t('Au repos', 'Resting') : t('Endormi', 'Asleep');
+
+  // read the picture once
+  useEffect(() => {
+    const im = new window.Image();
+    im.onload = () => {
+      const C = 120, R = 68;
+      const o = document.createElement('canvas'); o.width = C; o.height = R;
+      const g = o.getContext('2d')!;
+      const nw = im.naturalWidth, nh = im.naturalHeight, sw = Math.min(nw, (nh * 16) / 9);
+      const sx = Math.max(0, Math.min(nw - sw, fx * nw - 0.62 * sw));
+      g.drawImage(im, sx, 0, sw, nh, 0, 0, C, R);
+      const d = g.getImageData(0, 0, C, R).data;
+      const r = new Float32Array(C * R), hs = new Float32Array(C * R);
+      for (let k = 0; k < C * R; k++) {
+        const l = (0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2]) / 255;
+        r[k] = 0.5 * (0.12 + 0.88 * Math.pow(l, 0.8));
+        const h = Math.sin(k * 12.9898 + 78.233) * 43758.5453; hs[k] = h - Math.floor(h);
+      }
+      grid.current = { C, R, r, rgb: d, hs };
+      draw(v, null);
+    };
+    im.src = src;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
+
+  function draw(vit: number, w: number | null) {
+    const el = cv.current, gr = grid.current;
+    if (!el || !gr) return;
+    const W = el.clientWidth, H = el.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (el.width !== Math.round(W * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
+    const ctx = el.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const S = W / gr.C;
+    const keepAt = 0.2 + 0.8 * vit, shrink = 0.45 + 0.55 * vit, desat = (1 - vit) * 0.85, dim = (0.55 + 0.45 * vit) * 0.86;
+    const maxD = Math.hypot(gr.C, gr.R);
+    for (let row = 0; row < gr.R; row++) for (let c = 0; c < gr.C; c++) {
+      const k = row * gr.C + c;
+      const R0 = gr.rgb[k * 4], G0 = gr.rgb[k * 4 + 1], B0 = gr.rgb[k * 4 + 2];
+      const Y = 0.2126 * R0 + 0.7152 * G0 + 0.0722 * B0;
+      // asleep: what is left of the dot, and its greyed colour
+      let rad = gr.hs[k] < keepAt ? gr.r[k] * shrink : 0;
+      let m = desat, dd = dim;
+      if (w !== null) {
+        // waking from the bottom-left tile outwards, as in the prototype
+        const dn = Math.hypot(c, gr.R - row) / maxD;
+        const p = Math.max(0, Math.min(1, (w - dn * 0.55) / 0.45));
+        const e = 1 - Math.pow(1 - p, 3);
+        const full = gr.r[k];
+        rad = rad + (full - rad) * e + (full - rad) * 0.12 * Math.sin(e * Math.PI);
+        m = desat * (1 - e); dd = dim + (0.86 - dim) * e;
+      }
+      if (rad * S < 0.3) continue;
+      const f = (ch: number) => Math.round((ch + (Y - ch) * m) * dd);
+      ctx.fillStyle = `rgb(${f(R0)},${f(G0)},${f(B0)})`;
+      ctx.beginPath(); ctx.arc((c + 0.5) * S, (row + 0.5) * S, rad * S, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  useEffect(() => { if (wake === null) draw(v, null); });
+  useEffect(() => {
+    const on = () => draw(v, wake);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  });
+
+  function wakeUp() {
+    if (wake !== null) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dur = reduce ? 1 : 450 + 1300 * (1 - v);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
+      draw(v, p); setWake(p);
+      if (p < 1) requestAnimationFrame(step);
+      else setTimeout(() => { setWake(null); draw(v, null); }, 1800);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const presets: [string, number][] = [
+    [t('Hier', 'Yesterday'), 1],
+    [t('3 semaines', '3 weeks'), 21],
+    [t('7 mois', '7 months'), 226],
+    [t('2 ans', '2 years'), 730],
+  ];
+  const wakeMs = Math.round(450 + 1300 * (1 - v));
+  return (
+    <figure className="w-full text-[14px] leading-[1.6] text-white md:text-[13px]">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
+        <canvas ref={cv} className="absolute inset-0 h-full w-full" role="img"
+          aria-label={t(`Image de Red Dead Redemption 2 tramée en points, état : ${state}`, `Red Dead Redemption 2 picture in dots, state: ${state}`)} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <label htmlFor="pause-days" className="block text-white/55">{t('Dernière session', 'Last session')}</label>
+          <p className="mt-1 text-[22px] font-medium leading-[1.15] tracking-[-0.02em] md:text-[clamp(22px,1.4vw,30px)]" aria-live="polite">
+            {days === 0 ? t('aujourd’hui', 'today') : days === 1 ? t('hier', 'yesterday') : t(`il y a ${days} jours`, `${days} days ago`)}
+            <span className="text-white/45"> · {wake !== null ? t('réveillé', 'awake') : state.toLowerCase()}</span>
+          </p>
+          <input id="pause-days" type="range" min={0} max={MON} value={x} onChange={(e) => setDays(toDays(+e.target.value))}
+            aria-valuetext={t(`${days} jours, ${state}`, `${days} days, ${state}`)}
+            className="pause-range mt-4 w-full" />
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-white/55">
+            {presets.map(([l, d]) => (
+              <button key={l} type="button" onClick={() => setDays(d)} className={`underline-offset-2 hover:text-white ${days === d ? 'text-white underline' : ''}`}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <div className="md:col-span-4 md:col-start-7 text-white/70">
+          <p>{t(`Il reste ${Math.round((0.2 + 0.8 * v) * 100)} % des points, à ${Math.round((0.45 + 0.55 * v) * 100)} % de leur taille.`, `${Math.round((0.2 + 0.8 * v) * 100)} % of the dots remain, at ${Math.round((0.45 + 0.55 * v) * 100)} % of their size.`)}</p>
+          <p className="mt-1">{v >= 0.97 ? t('Le jeu est entier : pas de réveil.', 'The game is whole: no wake-up.') : t(`Réveil en ${(wakeMs / 1000).toFixed(1).replace('.', ',')} s.`, `Wakes in ${(wakeMs / 1000).toFixed(1)} s.`)}</p>
+        </div>
+        <div className="md:col-span-2 md:col-start-11 md:text-right">
+          <button type="button" onClick={wakeUp} disabled={v >= 0.97 || wake !== null}
+            className="inline-flex items-center gap-2.5 bg-[#F2F2EE] px-5 py-3 font-medium text-[#0a0a0b] transition-opacity disabled:opacity-35">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0a0a0b]" />
+            {t('Le réveiller', 'Wake it')}
+          </button>
+        </div>
+      </div>
     </figure>
   );
 }

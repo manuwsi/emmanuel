@@ -9,7 +9,7 @@ import DotText from '@/components/dot/DotText';
 import { FT } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
 import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
-import { FadeCurve, FadeLab, LibraryMap, LivePrototype } from '@/components/pause/Figures';
+import { FadeCurve, FadeLab, LibraryList, LibraryMap, LivePrototype, WakeFilm } from '@/components/pause/Figures';
 // the folds and quiet links share the folio's reading system, written for Proxy
 import '@/components/proxy/proto.css';
 
@@ -49,8 +49,20 @@ function Room({ children, className = '' }: { children: ReactNode; className?: s
   );
 }
 
-function Pic({ src, alt, w, h, sizes, className = '', priority = false }: { src: string; alt: string; w: number; h: number; sizes: string; className?: string; priority?: boolean }) {
-  return <Image src={src} alt={alt} width={w} height={h} sizes={sizes} priority={priority} className={`block h-auto w-full ${className}`} />;
+type Src = { src: string; w: number; h: number };
+/**
+ * A picture at its own quality. `m`: the version composed for a phone (a part of the screen at reading size).
+ * `cap`: it never shows wider than its own pixels on any display. `melt`: its edges dissolve into the dark room.
+ */
+function Pic({ src, alt, w, h, sizes, m, cap = false, melt = false, className = '', priority = false }: { src: string; alt: string; w: number; h: number; sizes: string; m?: Src; cap?: boolean; melt?: boolean; className?: string; priority?: boolean }) {
+  const style = cap ? ({ ['--w' as string]: w } as React.CSSProperties) : undefined;
+  const cls = `block h-auto w-full ${cap ? 'pause-cap' : ''} ${melt ? 'pause-melt' : ''} ${className}`;
+  return (
+    <>
+      {m && <Image src={m.src} alt={alt} width={m.w} height={m.h} sizes="100vw" quality={90} priority={priority} className={`${cls} md:hidden`} />}
+      <Image src={src} alt={alt} width={w} height={h} sizes={sizes} quality={90} priority={priority} style={style} className={`${cls} ${m ? 'max-md:hidden' : ''}`} />
+    </>
+  );
 }
 
 function Cap({ children, dark = false, className = '' }: { children: ReactNode; dark?: boolean; className?: string }) {
@@ -130,7 +142,7 @@ function Case() {
               </dl>
             </div>
             <figure className="md:col-span-8 md:col-start-5 xl:col-span-9 xl:col-start-4 md:self-end">
-              <Pic priority src="/pause/pause-plinth.jpg" alt={t('Écran posé sur un socle de pierre dans un studio sombre, PAUSE affiche Metal Gear Solid Δ', 'Screen on a stone plinth in a dark studio, PAUSE showing Metal Gear Solid Δ')} w={PHOTO.width} h={PHOTO.height} sizes="(max-width: 768px) 100vw, 75vw" />
+              <Pic priority cap className="md:mr-0" src="/pause/pause-plinth.jpg" alt={t('Écran posé sur un socle de pierre dans un studio sombre, PAUSE affiche Metal Gear Solid Δ', 'Screen on a stone plinth in a dark studio, PAUSE showing Metal Gear Solid Δ')} w={PHOTO.width} h={PHOTO.height} sizes="(max-width: 768px) 100vw, 75vw" />
               <Cap dark className="md:text-right md:ml-auto">{concept} · {t('l’écran montre la vraie interface.', 'the screen shows the real interface.')}</Cap>
             </figure>
           </div>
@@ -183,7 +195,8 @@ function Case() {
             <p>{t('En lisant mes propres fichiers Steam, j’ai vu autre chose : la moitié de ma bibliothèque dort, et Steam la présente exactement comme le reste.', 'Reading my own Steam files, I saw something else: half my library is asleep, and Steam shows it exactly like the rest.')}</p>
           </Note>
           <figure className="md:col-span-9 md:col-start-4 md:pt-[6vh]">
-            <LibraryMap t={t} />
+            <div className="md:hidden"><LibraryList t={t} /></div>
+            <div className="hidden md:block"><LibraryMap t={t} /></div>
             <Cap>{t('Ma bibliothèque le 30 novembre 2026 : 20 jeux installés, 1 227 Go. Quatre joués dans la semaine. Onze pas lancés depuis plus de trois mois, dont un jamais : 617 Go à eux seuls. La taille du point suit le temps de jeu enregistré par Steam.', 'My library on 30 November 2026: 20 installed games, 1,227 GB. Four played this week. Eleven not launched for over three months, one of them never: 617 GB on their own. Dot size follows the play time recorded by Steam.')}</Cap>
           </figure>
         </section>
@@ -198,14 +211,14 @@ function Case() {
         </section>
         <Room className="mt-12 md:mt-[10vh]">
           <figure>
-            <Pic src="/pause/pause-monitor.jpg" alt={t('Moniteur sur un socle dans une grande pièce noire, PAUSE affiche Ghost of Tsushima', 'Monitor on a plinth in a large dark room, PAUSE showing Ghost of Tsushima')} w={PHOTO.width} h={PHOTO.height} sizes="100vw" />
+            <Pic cap melt src="/pause/pause-monitor.jpg" alt={t('Moniteur sur un socle dans une grande pièce noire, PAUSE affiche Ghost of Tsushima', 'Monitor on a plinth in a large dark room, PAUSE showing Ghost of Tsushima')} w={PHOTO.width} h={PHOTO.height} sizes="100vw" />
             <Cap dark className="pb-6 md:pb-8">{concept}</Cap>
           </figure>
         </Room>
         <section className={`${GRID} gap-y-6 pt-16 md:pt-[12vh]`}>
           <p className={`${FT} max-w-[300px] text-black/60 md:col-span-3 md:self-end`}>{t('L’accueil. Le jeu sélectionné prend tout l’écran, tramé ; l’interface flotte par-dessus, avec ses données.', 'The home screen. The selected game fills the screen in dots; the interface floats on top, with its data.')}</p>
           <figure className="md:col-span-9">
-            <Pic src="/pause/home-godzilla.jpg" alt={t('Accueil de PAUSE, Godzilla sélectionné', 'PAUSE home, Godzilla selected')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 75vw" />
+            <Pic src="/pause/home-godzilla.jpg" m={{ src: '/pause/m-home-godzilla.jpg', w: 1400, h: 938 }} alt={t('Accueil de PAUSE, Godzilla sélectionné', 'PAUSE home, Godzilla selected')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 75vw" />
           </figure>
         </section>
 
@@ -217,12 +230,12 @@ function Case() {
             <p>{t('Les images du cache de Steam sont en basse définition. La trame en tire parti : à 14 pixels par point, la résolution d’origine ne se voit plus. Le cadrage est réglé jeu par jeu pour que le sujet tombe à droite, loin du texte.', 'The pictures in Steam’s cache are low definition. The dot field makes use of it: at 14 pixels per dot, the source resolution no longer shows. Framing is set game by game so the subject lands on the right, away from the text.')}</p>
           </Note>
           <figure className="md:col-span-4 md:col-start-1 md:row-start-2 md:mt-[8vh]">
-            <Pic src="/pause/pause-macro.jpg" alt={t('Macro de points lumineux sur un écran', 'Macro of dots of light on a screen')} w={960} h={1200} sizes="(max-width: 768px) 100vw, 33vw" />
+            <Pic cap src="/pause/pause-macro.jpg" alt={t('Macro de points lumineux sur un écran', 'Macro of dots of light on a screen')} w={960} h={1200} sizes="(max-width: 768px) 100vw, 33vw" />
             <Cap>{concept}</Cap>
           </figure>
           <div className="grid grid-cols-1 gap-x-3 gap-y-6 md:col-span-7 md:col-start-6 md:row-start-2 md:mt-[22vh] md:grid-cols-2 md:self-start">
             <figure>
-              <Pic src="/pause/rdr-source.jpg" alt={t('Image d’origine de Red Dead Redemption 2', 'Original Red Dead Redemption 2 picture')} w={1600} h={900} sizes="(max-width: 768px) 100vw, 30vw" />
+              <Pic cap src="/pause/rdr-source.jpg" alt={t('Image d’origine de Red Dead Redemption 2', 'Original Red Dead Redemption 2 picture')} w={1102} h={620} sizes="(max-width: 768px) 100vw, 30vw" />
               <Cap>{t('L’image d’origine, telle que Steam la garde sur le disque.', 'The source picture, as Steam keeps it on disk.')}</Cap>
             </figure>
             <figure>
@@ -256,7 +269,7 @@ function Case() {
         </section>
         <Room className="mt-16 md:mt-[14vh]">
           <figure>
-            <Pic src="/pause/pause-float.jpg" alt={t('Écran incliné flottant dans le noir, la bibliothèque de PAUSE avec ses jaquettes estompées', 'Tilted screen floating in the dark, the PAUSE library with its faded covers')} w={PHOTO.width} h={PHOTO.height} sizes="100vw" />
+            <Pic cap melt src="/pause/pause-float.jpg" alt={t('Écran incliné flottant dans le noir, la bibliothèque de PAUSE avec ses jaquettes estompées', 'Tilted screen floating in the dark, the PAUSE library with its faded covers')} w={PHOTO.width} h={PHOTO.height} sizes="100vw" />
             <Cap dark className="pb-6 md:pb-8">{concept} · {t('en bas, les jeux endormis.', 'at the bottom, the sleeping games.')}</Cap>
           </figure>
         </Room>
@@ -268,13 +281,23 @@ function Case() {
             <p>{t('Quand on fait défiler les jeux, chacun apparaît tel qu’il est, dense ou clairsemé. Si on s’arrête, les points manquants repoussent depuis la vignette choisie, comme une onde. Un jeu de la semaine est déjà entier ; un jeu laissé de côté depuis sept mois met une seconde et demie à revenir.', 'When you scroll through the games, each one appears as it is, dense or sparse. If you stop, the missing dots grow back from the chosen tile, like a wave. A game from this week is already whole; a game left aside for seven months takes a second and a half to come back.')}</p>
             <p>{t('Quand on fait défiler vite, un fondu de 0,3 seconde remplace la vague, pour que la manette ne soit jamais ralentie.', 'When you scroll fast, a 0.3-second fade replaces the wave, so the controller is never slowed down.')}</p>
           </Note>
-          <div className="grid grid-cols-1 gap-x-3 gap-y-6 md:col-span-12 md:grid-cols-2 md:pt-[6vh]">
+        </section>
+        <Room className="mt-12 py-12 md:mt-[10vh] md:py-[10vh]">
+          <div className={`${GRID} gap-y-6`}>
+            <p className={`${FT} text-white/55 md:col-span-3 md:self-end`}>{t('Filmé sur le prototype, en temps réel : on fait défiler vite, on s’arrête sur Metal Gear Solid Δ, puis on revient sur Final Fantasy VII Remake.', 'Filmed on the prototype, in real time: a fast scroll, a stop on Metal Gear Solid Δ, then back to Final Fantasy VII Remake.')}</p>
+            <figure className="md:col-span-9">
+              <WakeFilm t={t} />
+            </figure>
+          </div>
+        </Room>
+        <section className={`${GRID} gap-y-6 pt-12 md:pt-[10vh]`}>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:col-span-12">
             <figure>
-              <Pic src="/pause/mgs-asleep.jpg" alt={t('Metal Gear Solid Δ sélectionné, la trame clairsemée', 'Metal Gear Solid Δ selected, sparse dot field')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
+              <Pic src="/pause/mgs-asleep.jpg" m={{ src: '/pause/m-mgs-asleep.jpg', w: 1120, h: 1400 }} alt={t('Metal Gear Solid Δ sélectionné, la trame clairsemée', 'Metal Gear Solid Δ selected, sparse dot field')} w={SCREEN.width} h={SCREEN.height} sizes="50vw" />
               <Cap>{t('Metal Gear Solid Δ, pas lancé depuis 226 jours : il arrive clairsemé.', 'Metal Gear Solid Δ, not launched for 226 days: it arrives sparse.')}</Cap>
             </figure>
             <figure>
-              <Pic src="/pause/mgs-awake.jpg" alt={t('Le même, réveillé : le visage apparaît en entier', 'The same, awake: the whole face appears')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
+              <Pic src="/pause/mgs-awake.jpg" m={{ src: '/pause/m-mgs-awake.jpg', w: 1120, h: 1400 }} alt={t('Le même, réveillé : le visage apparaît en entier', 'The same, awake: the whole face appears')} w={SCREEN.width} h={SCREEN.height} sizes="50vw" />
               <Cap>{t('Une seconde et demie plus tard, réveillé.', 'A second and a half later, awake.')}</Cap>
             </figure>
           </div>
@@ -294,7 +317,7 @@ function Case() {
             ))}
           </ol>
           <figure className="md:col-span-10 md:col-start-3 md:pt-[8vh]">
-            <Pic src="/pause/menu.jpg" alt={t('Menu rapide ouvert : heure, reprendre, estompage, animations, son', 'Quick menu open: time, resume, fading, motion, sound')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 80vw" />
+            <Pic src="/pause/menu.jpg" m={{ src: '/pause/m-menu.jpg', w: 1400, h: 393 }} alt={t('Menu rapide ouvert : heure, reprendre, estompage, animations, son', 'Quick menu open: time, resume, fading, motion, sound')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 80vw" />
             <Cap>{t('Le menu rapide (touche M ou bouton Menu) : estompage, animations et son, réglables à tout moment.', 'The quick menu (M key or Menu button): fading, motion and sound, adjustable at any time.')}</Cap>
           </figure>
         </section>
@@ -307,15 +330,15 @@ function Case() {
             <p>{t('Chaque déplacement a un son court et doux. Le démarrage, la fiche jeu, la bibliothèque et la recherche suivent les mêmes règles.', 'Each move has a short, soft sound. Start-up, game page, library and search follow the same rules.')}</p>
           </Note>
           <figure className="md:col-span-12 md:pt-[6vh]">
-            <Pic src="/pause/library.jpg" alt={t('Bibliothèque : vingt jaquettes, les plus anciennes estompées', 'Library: twenty covers, the older ones faded')} w={SCREEN.width} h={SCREEN.height} sizes="100vw" />
+            <Pic src="/pause/library.jpg" m={{ src: '/pause/m-library.jpg', w: 1400, h: 1415 }} alt={t('Bibliothèque : vingt jaquettes, les plus anciennes estompées', 'Library: twenty covers, the older ones faded')} w={3200} h={1800} sizes="100vw" />
             <Cap>{t('La bibliothèque : quatre tris (récents, plus joués, taille, A–Z). La légende rappelle les trois états.', 'The library: four sorts (recent, most played, size, A–Z). The legend recalls the three states.')}</Cap>
           </figure>
           <figure className="md:col-span-6 md:pt-[8vh]">
-            <Pic src="/pause/detail.jpg" alt={t('Fiche de Yakuza: Like a Dragon, endormi', 'Yakuza: Like a Dragon game page, asleep')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
+            <Pic src="/pause/detail.jpg" m={{ src: '/pause/m-detail.jpg', w: 1400, h: 925 }} alt={t('Fiche de Yakuza: Like a Dragon, endormi', 'Yakuza: Like a Dragon game page, asleep')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
             <Cap>{t('La fiche jeu : les données Steam, et l’état expliqué en une phrase.', 'The game page: the Steam data, and the state explained in one sentence.')}</Cap>
           </figure>
           <figure className="md:col-span-6 md:pt-[20vh]">
-            <Pic src="/pause/search.jpg" alt={t('Recherche avec clavier à l’écran', 'Search with on-screen keyboard')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
+            <Pic src="/pause/search.jpg" m={{ src: '/pause/m-search.jpg', w: 1400, h: 943 }} alt={t('Recherche avec clavier à l’écran', 'Search with on-screen keyboard')} w={SCREEN.width} h={SCREEN.height} sizes="(max-width: 768px) 100vw, 50vw" />
             <Cap>{t('La recherche : clavier à l’écran pour la manette, ou frappe directe.', 'Search: on-screen keyboard for the controller, or direct typing.')}</Cap>
           </figure>
           <figure className="md:col-span-5 md:col-start-4 md:pt-[8vh]">

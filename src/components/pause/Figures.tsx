@@ -112,6 +112,29 @@ export function LibraryMap({ t }: { t: T }) {
   );
 }
 
+/** The same library on a phone: one line per game, its state in five dots and the days since it was played. */
+export function LibraryList({ t }: { t: T }) {
+  const rows = [...GAMES].sort((a, b) => (b.last || 0) - (a.last || 0));
+  return (
+    <ol className="w-full text-[14px] leading-[1.35]" aria-label={t('Les vingt jeux installés, du plus récent au plus ancien', 'The twenty installed games, most recent first')}>
+      {rows.map((g) => {
+        const d = daysOf(g), n = d === null ? 0 : Math.max(1, Math.round(vitality(d) * 5));
+        return (
+          <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto_4.2em] items-center gap-x-3 border-t border-black/10 py-[7px]">
+            <span className="truncate">{short(g.name)}</span>
+            <span className="flex gap-[3px]" aria-hidden>
+              {Array.from({ length: 5 }, (_, k) => (
+                <span key={k} className={`h-[6px] w-[6px] rounded-full ${k < n ? 'bg-[#0a0a0a]' : 'bg-black/15'}`} />
+              ))}
+            </span>
+            <span className="text-right tabular-nums text-black/55">{d === null ? t('jamais', 'never') : d === 0 ? t('auj.', 'today') : `${d} ${t('j', 'd')}`}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** The fading rule as a curve, with the twenty games set on it. Drawn at about the size it is shown. */
 export function FadeCurve({ t }: { t: T }) {
   const W = 640, H = 300, X0 = 54, X1 = 612, Y0 = 236, Y1 = 30;
@@ -165,7 +188,17 @@ export function LivePrototype({ t, dark = false }: { t: T; dark?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   return (
     <figure className="w-full">
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
+      <a href="/pause/proto/index.html" target="_blank" rel="noreferrer" className="relative block md:hidden">
+        <Image src="/pause/m-home-ghost.jpg" alt={t('L’accueil de PAUSE, Ghost of Tsushima sélectionné', 'The PAUSE home screen, Ghost of Tsushima selected')} width={1400} height={1459} quality={90} sizes="100vw" className="block h-auto w-full" />
+        <span className="absolute bottom-4 right-4 flex items-center gap-2.5 bg-[#F2F2EE] px-4 py-2.5 text-[14px] font-medium text-[#0a0a0b]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#0a0a0b]" />
+          {t('Ouvrir le prototype', 'Open the prototype')}
+        </span>
+      </a>
+      <p className={`mt-3 text-[14px] leading-[1.6] md:hidden ${dark ? 'text-white/55' : 'text-black/55'}`}>
+        {t('Le prototype est fait pour un écran de salon : il s’ouvre en plein écran, à tenir en paysage, ou mieux, sur un ordinateur.', 'The prototype is made for a living-room screen: it opens full screen, to hold in landscape, or better, on a computer.')}
+      </p>
+      <div className="relative hidden aspect-video w-full overflow-hidden bg-[#0a0a0b] md:block">
         {on ? (
           <iframe
             ref={frame}
@@ -177,7 +210,7 @@ export function LivePrototype({ t, dark = false }: { t: T; dark?: boolean }) {
           />
         ) : (
           <button type="button" onClick={() => setOn(true)} className="group absolute inset-0 block w-full cursor-pointer text-left" aria-label={t('Lancer le prototype', 'Launch the prototype')}>
-            <Image src="/pause/home-ghost.jpg" alt="" fill priority sizes="(max-width: 768px) 100vw, 75vw" className="object-cover" />
+            <Image src="/pause/home-ghost.jpg" alt="" fill priority quality={90} sizes="75vw" className="object-cover" />
             <span className="absolute bottom-[5%] right-[4%] flex items-center gap-2.5 bg-[#F2F2EE] px-5 py-3 text-[14px] font-medium text-[#0a0a0b] transition-transform duration-500 group-hover:-translate-y-0.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0a0a0b]" />
               {t('Lancer le prototype', 'Launch the prototype')}
@@ -185,7 +218,7 @@ export function LivePrototype({ t, dark = false }: { t: T; dark?: boolean }) {
           </button>
         )}
       </div>
-      <figcaption className={`mt-3 text-[14px] leading-[1.6] md:text-[13px] ${dark ? 'text-white/55' : 'text-black/55'}`}>
+      <figcaption className={`mt-3 hidden text-[13px] leading-[1.6] md:block ${dark ? 'text-white/55' : 'text-black/55'}`}>
         {t('Prototype interactif : flèches, Entrée, Échap, M pour le menu. Une manette branchée fonctionne aussi. ', 'Interactive prototype: arrows, Enter, Escape, M for the menu. A connected controller works too. ')}
         <a href="/pause/proto/index.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {t('Ouvrir en plein écran', 'Open full screen')}
@@ -211,6 +244,14 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
   const [days, setDays] = useState(226);
   const x = toX(days);
   const [wake, setWake] = useState<number | null>(null); // 0..1 progress of a wake-up, or null
+  // on a phone the picture is set upright, framed on its subject
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => setPortrait(mq.matches);
+    on(); mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const v = vitality(days);
   const state = v >= 0.85 ? t('Éveillé', 'Awake') : v >= 0.5 ? t('Au repos', 'Resting') : t('Endormi', 'Asleep');
 
@@ -218,11 +259,11 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
   useEffect(() => {
     const im = new window.Image();
     im.onload = () => {
-      const C = 120, R = 68;
+      const C = portrait ? 60 : 120, R = portrait ? 75 : 68;
       const o = document.createElement('canvas'); o.width = C; o.height = R;
       const g = o.getContext('2d')!;
-      const nw = im.naturalWidth, nh = im.naturalHeight, sw = Math.min(nw, (nh * 16) / 9);
-      const sx = Math.max(0, Math.min(nw - sw, fx * nw - 0.62 * sw));
+      const nw = im.naturalWidth, nh = im.naturalHeight, sw = Math.min(nw, (nh * (portrait ? 4 / 5 : 16 / 9)));
+      const sx = Math.max(0, Math.min(nw - sw, fx * nw - (portrait ? 0.5 : 0.62) * sw));
       g.drawImage(im, sx, 0, sw, nh, 0, 0, C, R);
       const d = g.getImageData(0, 0, C, R).data;
       const r = new Float32Array(C * R), hs = new Float32Array(C * R);
@@ -236,7 +277,7 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
     };
     im.src = src;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src]);
+  }, [src, portrait]);
 
   function draw(vit: number, w: number | null) {
     const el = cv.current, gr = grid.current;
@@ -302,7 +343,7 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
   const wakeMs = Math.round(450 + 1300 * (1 - v));
   return (
     <figure className="w-full text-[14px] leading-[1.6] text-white md:text-[13px]">
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0a0a0b] md:aspect-video">
         <canvas ref={cv} className="absolute inset-0 h-full w-full" role="img"
           aria-label={t(`Image de Red Dead Redemption 2 tramée en points, état : ${state}`, `Red Dead Redemption 2 picture in dots, state: ${state}`)} />
       </div>
@@ -335,5 +376,37 @@ export function FadeLab({ t, src = '/pause/proto/assets/hero/1174180.jpg', fx = 
         </div>
       </div>
     </figure>
+  );
+}
+
+/** The wake-up, filmed on the real prototype. It plays only while it is on screen; with reduced motion it waits to be asked. */
+export function WakeFilm({ t }: { t: T }) {
+  const v = useRef<HTMLVideoElement>(null);
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    const el = v.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setStill(reduce);
+    if (reduce) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? el.play().catch(() => {}) : el.pause()), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={v}
+      src="/pause/wake.mp4"
+      poster="/pause/wake-poster.jpg"
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      controls={still}
+      width={2560}
+      height={1440}
+      aria-label={t('Film du prototype : défilement rapide de la bibliothèque, arrêt sur Metal Gear Solid Δ qui se réveille, puis Final Fantasy VII Remake', 'Film of the prototype: fast scroll through the library, a stop on Metal Gear Solid Δ which wakes up, then Final Fantasy VII Remake')}
+      className="block h-auto w-full bg-[#0a0a0b]"
+    />
   );
 }

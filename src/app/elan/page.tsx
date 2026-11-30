@@ -184,11 +184,11 @@ function HapticScore({ t }: { t: T }) {
 
 const H = 'text-[22px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(26px,1.7vw,42px)] md:leading-[1.1]';
 
-/** A watch screen, never larger than its pixels. */
+/** A screen of the cuff, never larger than its pixels. */
 function Watch({ f, name, t, size = 'm' }: { f: string; name: string; t: T; size?: 's' | 'm' | 'l' }) {
   return (
     <figure className={size === 'l' ? styles.wL : size === 's' ? styles.wS : styles.wM}>
-      <Image src={`/elan/w/${f}.webp`} alt={t(`Écran de montre : ${name}`, `Watch screen: ${name}`)} width={440} height={440} sizes="(max-width: 768px) 44vw, 300px" className="block h-auto w-full" />
+      <Image src={`/elan/w2/${f}.webp`} alt={t(`Écran de la manchette : ${name}`, `Cuff screen: ${name}`)} width={1040} height={440} sizes="(max-width: 768px) 80vw, 520px" className="block h-auto w-full" />
       <figcaption className="mt-2 text-[12px] leading-snug text-current opacity-60 md:text-[13px]">{name}</figcaption>
     </figure>
   );
@@ -454,7 +454,7 @@ export default function Page() {
             </div>
           ))}
         </div>
-        <Caption>{t('Les trois états sur le verre de la manchette. Les seize écrans de la séance, plus bas, ont d’abord été dessinés pour un cadran rond ; leur passage sur ce verre est en cours.', 'The three states on the cuff’s glass. The sixteen session screens below were first drawn for a round dial; moving them onto this glass is in progress.')}</Caption>
+        <Caption>{t('Les trois états sur le verre de la manchette. Tous les écrans de la séance suivent la même grammaire : la piste de points pour la progression, la trame de l’allure dans la courbe côté pouce.', 'The three states on the cuff’s glass. Every screen of the session follows the same grammar: the track of dots for progress, the pace pattern in the thumb-side bend.')}</Caption>
       </div>
 
       {/* the whole session at once, as the light of the screen would trace it: the rhythm of the page that follows */}

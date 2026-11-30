@@ -73,14 +73,14 @@
 .phase[data-air='wide'] .figure { font-size: clamp(64px, 7.5vw, 190px); }
 /* watch screens: three sizes, none above their 440 pixels on any display */
 .wS, .wM, .wL { margin: 0; }
-.wS { width: clamp(96px, 9.5vw, var(--w-cap-s)); --w-cap-s: 220px; }
-.wM { width: clamp(120px, 12.5vw, var(--w-cap)); }
-.wL { width: clamp(200px, 21vw, var(--w-cap)); }
-.wS, .wM, .wL { --w-cap: 440px; }
-@media (min-resolution: 1.25dppx) { .wS, .wM, .wL { --w-cap: 352px; } }
-@media (min-resolution: 1.5dppx) { .wS, .wM, .wL { --w-cap: 293px; } }
-@media (min-resolution: 2dppx) { .wS, .wM, .wL { --w-cap: 220px; } }
-@media (min-resolution: 3dppx) { .wS, .wM, .wL { --w-cap: 147px; } }
+.wS { width: clamp(200px, 19vw, var(--w-cap-s)); --w-cap-s: 340px; }
+.wM { width: clamp(240px, 24vw, var(--w-cap)); }
+.wL { width: clamp(300px, 36vw, var(--w-cap)); }
+.wS, .wM, .wL { --w-cap: 1040px; }
+@media (min-resolution: 1.25dppx) { .wS, .wM, .wL { --w-cap: 832px; } }
+@media (min-resolution: 1.5dppx) { .wS, .wM, .wL { --w-cap: 693px; } }
+@media (min-resolution: 2dppx) { .wS, .wM, .wL { --w-cap: 520px; } }
+@media (min-resolution: 3dppx) { .wS, .wM, .wL { --w-cap: 346px; } }
 .watchRow { display: flex; flex-wrap: wrap; gap: 20px 3.2vw; align-items: flex-start; }
 .startRow, .effortRow { display: flex; flex-wrap: wrap; gap: 40px 5vw; align-items: center; }
 .endRow { display: grid; gap: 44px; }

@@ -37,7 +37,7 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
             <button
               key={q.name}
               onClick={() => setI(k)}
-              className={`border px-2.5 py-1 transition-colors ${k === i ? 'border-current bg-[var(--ink,#0a0a0a)] text-[var(--paper,#fff)]' : 'border-current opacity-50 hover:opacity-100'}`}
+              className={`border px-2.5 py-1 transition-colors ${k === i ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white' : 'border-black/25 hover:border-black'}`}
             >
               {q.name}
             </button>
@@ -46,7 +46,7 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
       )}
       <div
         ref={box}
-        className="relative w-full cursor-ew-resize select-none overflow-hidden border border-[var(--line,rgba(0,0,0,.15))] [touch-action:pan-y]"
+        className="relative w-full cursor-ew-resize select-none overflow-hidden border border-black/15 [touch-action:pan-y]"
         style={{ aspectRatio: `${width}/${height}` }}
         onPointerDown={(e) => {
           drag.current = true;
@@ -63,7 +63,7 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
         </div>
         <div className="pointer-events-none absolute inset-y-0" style={{ left: `${pos}%` }}>
           <div className="absolute inset-y-0 -ml-px w-[2px] bg-white mix-blend-difference" />
-          <div className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border border-current bg-[var(--paper,#fff)] text-[12px]">
+          <div className="absolute top-1/2 -ml-[18px] -mt-[18px] flex h-9 w-9 items-center justify-center rounded-full border border-[#0a0a0a] bg-white text-[12px] text-[#0a0a0a]">
             ↔
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
       </div>
       <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-[13px]">
         <span>← {L.left}</span>
-        <span className="text-center opacity-55">{t('Fais glisser la ligne', 'Drag the line')}</span>
+        <span className="text-center text-black/55">{t('Fais glisser la ligne', 'Drag the line')}</span>
         <span>{L.right} →</span>
       </figcaption>
     </figure>

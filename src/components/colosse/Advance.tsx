@@ -15,7 +15,7 @@ type Live = Window & { setP?: (p: number) => void; play?: () => void };
  * at any size. Three sentences on the left say where one is; the one that is true now is lit.
  * With reduced motion, nothing is held: the screen is shown at the decision, the three sentences all lit.
  */
-export default function Advance({ src = '/colosse/live/avance.html' }: { src?: string }) {
+export default function Advance({ src = '/colosse/live/avance.html', light = false }: { src?: string; light?: boolean }) {
   const t = useT();
   const root = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -113,10 +113,10 @@ export default function Advance({ src = '/colosse/live/avance.html' }: { src?: s
   ];
 
   return (
-    <section ref={root} data-top-dark className={`relative -mx-2 bg-[#141414] text-white md:-mx-3 ${still ? '' : 'h-[300vh] md:h-[320vh]'}`} aria-label={t('L’écran Pilotage, puis Anomalie', 'The Driving screen, then Anomaly')}>
+    <section ref={root} {...(light ? {} : { 'data-top-dark': '' })} className={`relative ${light ? 'bg-white text-[#0a0a0a]' : '-mx-2 bg-[#141414] text-white md:-mx-3'} ${still ? '' : 'h-[300vh] md:h-[320vh]'}`} aria-label={t('L’écran Pilotage, puis Anomalie', 'The Driving screen, then Anomaly')}>
       <div className={`${still ? 'relative' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
-        <Image src="/colosse/v2/sol.jpg" alt="" aria-hidden fill sizes="100vw" quality={85} className="object-cover" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-black/5" />
+        {!light && <Image src="/colosse/v2/sol.jpg" alt="" aria-hidden fill sizes="100vw" quality={85} className="object-cover" />}
+        {!light && <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-black/5" />}
         <div className="relative grid h-full grid-cols-1 content-center gap-x-3 gap-y-6 px-2 py-16 md:grid-cols-12 md:items-center md:px-3 md:py-0">
           <ol className="space-y-5 md:col-span-3">
             {lines.map((l, i) => (
@@ -126,7 +126,8 @@ export default function Advance({ src = '/colosse/live/avance.html' }: { src?: s
             ))}
           </ol>
           <div className="md:col-span-9 md:col-start-4 lg:col-span-7 lg:col-start-6">
-            <div ref={box} role="img" aria-label={t('Écran Pilotage de Colosse, de jour : la machine creuse sous la rue ; à 02:09 un vide apparaît en rouge sous l’école, et l’écran passe en Anomalie avec trois options et leur tassement estimé', 'Colosse Driving screen, by day: the machine digs under the street; at 02:09 a void appears in red under the school, and the screen turns into Anomaly with three options and their estimated settlement')} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: narrow ? '1000 / 900' : '1440 / 900', boxShadow: '0 50px 110px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06)' }}>
+            <div className={light ? 'bg-[#f1f1ef] p-[4%] md:p-[4.5%]' : ''}>
+            <div ref={box} role="img" aria-label={t('Écran Pilotage de Colosse, de jour : la machine creuse sous la rue ; à 02:09 un vide apparaît en rouge sous l’école, et l’écran passe en Anomalie avec trois options et leur tassement estimé', 'Colosse Driving screen, by day: the machine digs under the street; at 02:09 a void appears in red under the school, and the screen turns into Anomaly with three options and their estimated settlement')} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: narrow ? '1000 / 900' : '1440 / 900', boxShadow: light ? '0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.25)' : '0 50px 110px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06)' }}>
               <iframe
                 ref={frame}
                 src={src}
@@ -137,7 +138,8 @@ export default function Advance({ src = '/colosse/live/avance.html' }: { src?: s
                 style={{ width: 1440, height: 900, transform: `scale(${k})`, visibility: k ? 'visible' : 'hidden' }}
               />
             </div>
-            <p className="mt-3 text-[12px] leading-[1.5] text-white/45">{t('L’écran réel, en code. Il suit votre scroll, dans les deux sens.', 'The real screen, in code. It follows your scroll, both ways.')}</p>
+            </div>
+            <p className={`mt-3 text-[12px] leading-[1.5] ${light ? 'text-black/50' : 'text-white/45'}`}>{t('L’écran réel, en code. Il suit votre scroll, dans les deux sens.', 'The real screen, in code. It follows your scroll, both ways.')}</p>
           </div>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { useT } from '@/components/i18n';
  * buildings, the ground going down layer by layer, the machine coming in, the line of the present, then the rest.
  * On a phone it keeps a readable size and moves sideways with the finger (plain native scrolling).
  */
-export default function Live({ src, label, className = '' }: { src: string; label: string; className?: string }) {
+export default function Live({ src, label, className = '', shadow = '0 0 0 1px rgb(10 10 10 / 0.1)', dark = false, fit = false }: { src: string; label: string; className?: string; shadow?: string; dark?: boolean; fit?: boolean }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -64,8 +64,8 @@ export default function Live({ src, label, className = '' }: { src: string; labe
 
   return (
     <figure className={className}>
-      <div className="overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] max-md:-mx-2 max-md:px-2 [&::-webkit-scrollbar]:hidden">
-        <div ref={box} role="img" aria-label={label} className="relative w-full min-w-[1000px] overflow-hidden bg-white md:min-w-0" style={{ aspectRatio: '1440 / 900', boxShadow: '0 0 0 1px rgb(10 10 10 / 0.1)' }}>
+      <div className={`overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fit ? '' : 'max-md:-mx-2 max-md:px-2'}`}>
+        <div ref={box} role="img" aria-label={label} className={`relative w-full overflow-hidden bg-white md:min-w-0 ${fit ? '' : 'min-w-[1000px]'}`} style={{ aspectRatio: '1440 / 900', boxShadow: shadow }}>
           <iframe
             ref={frame}
             src={src}
@@ -78,7 +78,7 @@ export default function Live({ src, label, className = '' }: { src: string; labe
           />
         </div>
       </div>
-      {over && <p className="mt-2 text-[13px] text-black/40 md:hidden">{t('Glisser →', 'Swipe →')}</p>}
+      {over && <p className={`mt-2 text-[13px] md:hidden ${dark ? 'text-white/45' : 'text-black/40'}`}>{t('Glisser →', 'Swipe →')}</p>}
     </figure>
   );
 }

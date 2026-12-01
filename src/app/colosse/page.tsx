@@ -265,15 +265,20 @@ function Case() {
       />
 
       <div className="px-2 md:px-3">
-        {/* the product, by day, drawing itself like a plan the first time it is seen */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[18vh]">
-          <div className="md:col-span-2">
-            <Line>{t('Une coupe du sous-sol, en direct, à la place des cases.', 'A live section of the ground, instead of boxes.')}</Line>
+        {/* the product, by day, standing on the ground it draws: the real subsoil across the width, the screen on it, drawing itself once */}
+        <section data-top-dark className="relative -mx-2 mt-24 overflow-hidden bg-[#1a1a1a] text-white md:-mx-3 md:mt-[16vh]">
+          <Image src={`${V}sol.jpg`} alt="" fill sizes="100vw" quality={85} className="object-cover" aria-hidden />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-transparent" />
+          <div className="relative grid grid-cols-1 gap-x-3 gap-y-8 px-2 py-20 md:grid-cols-12 md:items-center md:px-3 md:py-[20vh]">
+            <div className="md:col-span-3">
+              <p className="max-w-[16ch] text-[22px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(24px,1.7vw,36px)]">{t('Une coupe du sous-sol, en direct, à la place des cases.', 'A live section of the ground, instead of boxes.')}</p>
+              <p className="mt-6 max-w-[30ch] text-[13px] leading-[1.6] text-white/55">{t('Pilotage · le pilote, de jour comme de nuit. L’écran réel, en code : il se dessine comme un plan.', 'Driving · the driver, by day and by night. The real screen, in code: it draws itself like a plan.')}</p>
+            </div>
+            <div className="max-md:px-3 md:col-span-8 md:col-start-5 lg:col-span-6 lg:col-start-7">
+              <Live dark fit src="/colosse/live/pilotage.html" shadow="0 40px 90px -30px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.06)" label={t('Écran Pilotage, de jour : la rue et l’école en surface, les couches de sol hachurées, la nappe, le métro existant, la machine et la ligne du présent ; à droite, la pression de la roue par secteur', 'Driving screen, by day: the street and the school at the surface, the hatched ground layers, the water table, the existing metro, the machine and the line of the present; on the right, the wheel’s pressure by sector')} />
+            </div>
           </div>
-          <div className="md:col-span-10 md:col-start-3">
-            <Live src="/colosse/live/pilotage.html" label={t('Écran Pilotage, de jour : la rue et l’école en surface, les couches de sol hachurées, la nappe, le métro existant, la machine et la ligne du présent ; à droite, la pression de la roue par secteur', 'Driving screen, by day: the street and the school at the surface, the hatched ground layers, the water table, the existing metro, the machine and the line of the present; on the right, the wheel’s pressure by sector')} />
-            <Cap className="mt-2">{t('Pilotage', 'Driving')}<span className={styles.mute}> · {t('le pilote, de jour comme de nuit · l’écran réel, pas une image', 'the driver, by day and by night · the real screen, not a picture')}</span></Cap>
-          </div>
+          <p className="absolute bottom-3 right-2 text-[11px] text-white/35 md:right-3">{t('Fond : le sous-sol, image de concept', 'Ground: the subsoil, concept image')}</p>
         </section>
 
         {/* the facts and the thirty-second read, in one quiet band */}

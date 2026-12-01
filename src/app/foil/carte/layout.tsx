@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Foil — Spécimen 01 (prototype)',
+  title: 'Foil — La carte en lumière (prototype)',
   robots: { index: false, follow: false },
 };
 

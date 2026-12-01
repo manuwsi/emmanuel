@@ -6,6 +6,11 @@ import { FRAG, VERT } from './shader';
 
 type Mode = 'pointer' | 'ask' | 'tilt' | 'drag' | 'still';
 
+export const CARDS = [
+  { id: 'reshiram', name: 'Reshiram ex', ref: '174/086 · Black White Rare · White Flare (JP)', illus: '5ban Graphics' },
+  { id: 'zekrom', name: 'Zekrom ex', ref: '172/086 · Black White Rare · Black Bolt (EN)', illus: 'takuyoa' },
+];
+
 /** Ressort amorti critique : arrive sans rebond, à la vitesse choisie. */
 class Spring {
   x: number; v = 0; to: number;
@@ -31,6 +36,9 @@ function rotate(v: [number, number, number], ax: number, ay: number): [number, n
 }
 
 export default function Specimen() {
+  const [card, setCard] = useState(0);
+  const cardRef = useRef(0);
+  const switchTo = useRef<(i: number) => void>(() => {});
   const t = useT();
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -78,9 +86,10 @@ export default function Specimen() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(program, n);
     const u = { res: U('uRes'), texel: U('uTexel'), asp: U('uAspect'), cz: U('uCamZ'), tilt: U('uTilt'), light: U('uLight'), sigma: U('uSigma'), time: U('uTime') };
-    gl.uniform1i(U('uA'), 0);
-    gl.uniform1i(U('uB'), 1);
-    gl.uniform1f(u.sigma, 0.24);
+    const uA = U('uA'), uB = U('uB');
+    gl.uniform1i(uA, 0);
+    gl.uniform1i(uB, 1);
+    gl.uniform1f(u.sigma, 0.32);
 
     // ---- état : la lampe et l'inclinaison, chacune sur un ressort
     const L0: [number, number, number] = [-0.95, 0.85, 0.95];
@@ -108,15 +117,18 @@ export default function Specimen() {
         if (mip) gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
-        if (unit === 0) gl.uniform2f(u.texel, 1 / img.width, 1 / img.height);
+        if (unit === 0) { gl.uniform2f(u.texel, 1 / img.width, 1 / img.height); natH = img.height; resize(); }
         ready++;
         dirty = true;
       };
       img.onerror = () => setFallback(true);
       img.src = src;
     };
-    load('/foil/carte/a.png', 0, false);
-    load('/foil/carte/b.png', 1, true);
+    let natH = 900;
+    CARDS.forEach((c, i) => {
+      load(`/foil/cards/${c.id}.webp`, i * 2, false);
+      load(`/foil/carte/${c.id}-b.png`, i * 2 + 1, false);
+    });
 
     const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.75 : 2);
     let W = 1, H = 1;
@@ -127,7 +139,10 @@ export default function Specimen() {
       gl.viewport(0, 0, W, H);
       const asp = W / H;
       const TAN = 0.2679;
-      const cz = Math.max(0.5 / (TAN * (coarse ? 0.62 : 0.68)), 0.358 / (TAN * asp * (coarse ? 0.8 : 0.86)));
+      // la carte n'est jamais affichée au-delà de la résolution du scan
+      const cssH = H / dpr;
+      const frac = Math.min(coarse ? 0.62 : 0.68, natH / dpr / cssH);
+      const cz = Math.max(0.5 / (TAN * frac), 0.358 / (TAN * asp * (coarse ? 0.8 : 0.86)));
       gl.uniform2f(u.res, W, H);
       gl.uniform1f(u.asp, asp);
       gl.uniform1f(u.cz, cz);
@@ -217,6 +232,16 @@ export default function Specimen() {
       } else setMode('drag');
     }
 
+    // ---- changer de carte : la lumière repasse
+    switchTo.current = (i: number) => {
+      cardRef.current = i;
+      gl.uniform1i(uA, i * 2);
+      gl.uniform1i(uB, i * 2 + 1);
+      if (modeRef.current === 'pointer' || modeRef.current === 'still') { lx.x = hovering ? lx.x - 1.6 : -2.2; }
+      else { ay.x = -22 * DEG; ay.w = 2.2; }
+      dirty = true;
+    };
+
     // ---- boucle : ne dessine que si la scène est visible et que quelque chose bouge
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;
@@ -240,7 +265,7 @@ export default function Specimen() {
       }
       let moving = false;
       for (const s of springs) { if (!s.idle) { s.step(dt); moving = true; } }
-      if (ready === 2 && (moving || dirty)) {
+      if (ready === CARDS.length * 2 && (moving || dirty)) {
         let L: [number, number, number];
         let tilt: [number, number];
         if (m === 'pointer' || m === 'still') {
@@ -282,31 +307,43 @@ export default function Specimen() {
     still: '',
   };
 
+  const c = CARDS[card];
+  const pick = (i: number) => { if (i === cardRef.current) return; setCard(i); switchTo.current(i); };
+
   return (
-    <section ref={root} data-top-dark className="relative h-[100svh] min-h-[560px] select-none overflow-hidden bg-[#09090a] text-white" aria-label={t('Spécimen 01, Tamamushi : une carte Foil éclairée par une lampe', 'Specimen 01, Tamamushi: a Foil card under a single lamp')}>
+    <section ref={root} data-top-dark className="relative h-[100svh] min-h-[560px] select-none overflow-hidden bg-[#09090a] text-white" aria-label={t(`${c.name} sous une seule lampe : la lumière révèle le foil`, `${c.name} under a single lamp: the light reveals the foil`)}>
       {fallback ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/foil/carte/flat.jpg" alt="" className="absolute left-1/2 top-1/2 h-[74%] -translate-x-1/2 -translate-y-1/2 rounded-[3.4%]" />
+        <img src={`/foil/cards/${c.id}.webp`} alt="" className="absolute left-1/2 top-1/2 h-[min(62%,450px)] -translate-x-1/2 -translate-y-1/2 rounded-[3.4%]" />
       ) : (
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-pan-y" />
       )}
       <div className="pointer-events-none absolute inset-x-0 bottom-14 flex items-end justify-between gap-6 px-2 text-[13px] md:bottom-16 md:px-3">
         <p className="leading-[1.45]">
-          <span className="block">{t('Spécimen 01 · Tamamushi', 'Specimen 01 · Tamamushi')} <span className="text-white/45">玉虫</span></span>
+          <span className="block">{c.name} <span className="text-white/45">{c.ref}</span></span>
           <span className="block text-white/45">{t('La valeur est une question d’angle.', 'Value is a matter of angle.')}</span>
         </p>
-        {mode === 'ask' ? (
-          <button onClick={() => askTilt.current()} className="pointer-events-auto shrink-0 whitespace-nowrap rounded-full border border-white/25 px-4 py-2 text-[13px] text-white/85 transition-colors active:bg-white/10">
-            {t('Incliner pour éclairer', 'Tilt to light it')}
-          </button>
-        ) : mode === 'still' ? (
-          <label className="pointer-events-auto flex items-center gap-3 text-white/60">
-            {t('Lumière', 'Light')}
-            <input type="range" min={0} max={1} step={0.001} value={still} onChange={(e) => setStill(+e.target.value)} className="w-32 accent-white" />
-          </label>
-        ) : (
-          <span className="text-white/45">{hint[mode]}</span>
-        )}
+        <div className="flex items-center gap-5">
+          <div className="pointer-events-auto flex gap-3">
+            {CARDS.map((k, i) => (
+              <button key={k.id} onClick={() => pick(i)} aria-pressed={i === card} className={`transition-colors ${i === card ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
+                {k.name.replace(' ex', '')}
+              </button>
+            ))}
+          </div>
+          {mode === 'ask' ? (
+            <button onClick={() => askTilt.current()} className="pointer-events-auto shrink-0 whitespace-nowrap rounded-full border border-white/25 px-4 py-2 text-[13px] text-white/85 transition-colors active:bg-white/10">
+              {t('Incliner pour éclairer', 'Tilt to light it')}
+            </button>
+          ) : mode === 'still' ? (
+            <label className="pointer-events-auto flex items-center gap-3 text-white/60">
+              {t('Lumière', 'Light')}
+              <input type="range" min={0} max={1} step={0.001} value={still} onChange={(e) => setStill(+e.target.value)} className="w-28 accent-white" />
+            </label>
+          ) : (
+            <span className="hidden text-white/45 md:inline">{hint[mode]}</span>
+          )}
+        </div>
       </div>
     </section>
   );

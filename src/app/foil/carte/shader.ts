@@ -12,8 +12,8 @@ export const FRAG = `
 precision highp float;
 varying vec2 vNdc;
 
-uniform sampler2D uA;      // r: encre, g: relief, b: foil
-uniform sampler2D uB;      // r: orientation du réseau, g: pas, b: forme
+uniform sampler2D uA;      // l'illustration de la carte (sRGB)
+uniform sampler2D uB;      // r: poids du foil, g: relief gravé, b: orientation des traits
 uniform vec2 uRes;         // taille du canvas en px
 uniform vec2 uTexel;       // 1 / taille de texture
 uniform float uAspect;     // largeur / hauteur du canvas
@@ -89,14 +89,14 @@ void main() {
 
   if (sd < px * 1.5 && tc > 0.0) {
     vec2 uv = vec2(lp.x / CARD_W + 0.5, 0.5 - lp.y);
-    vec4 A = texture2D(uA, uv);
+    vec3 alb = pow(texture2D(uA, uv).rgb, vec3(2.2));
     vec4 Bt = texture2D(uB, uv);
-    float ink = A.r, foil = A.b;
+    float foil = Bt.r;
 
-    // relief -> normale
-    float hx = texture2D(uA, uv + vec2(uTexel.x * 1.5, 0.0)).g - texture2D(uA, uv - vec2(uTexel.x * 1.5, 0.0)).g;
-    float hy = texture2D(uA, uv - vec2(0.0, uTexel.y * 1.5)).g - texture2D(uA, uv + vec2(0.0, uTexel.y * 1.5)).g;
-    vec3 nl = normalize(vec3(-hx * 3.2, -hy * 3.2, 1.0));
+    // relief gravé -> normale
+    float hx = texture2D(uB, uv + vec2(uTexel.x, 0.0)).g - texture2D(uB, uv - vec2(uTexel.x, 0.0)).g;
+    float hy = texture2D(uB, uv - vec2(0.0, uTexel.y)).g - texture2D(uB, uv + vec2(0.0, uTexel.y)).g;
+    vec3 nl = normalize(vec3(-hx * 1.6, -hy * 1.6, 1.0));
     vec3 N = R * nl;
 
     vec3 l = L - P; float dl = length(l); l /= dl;
@@ -106,38 +106,34 @@ void main() {
     float I = 2.4 * att;
     float dif = max(dot(N, l), 0.0);
     float nh = max(dot(N, h), 0.0);
-    float grain = hash(floor(uv * vec2(1400.0, 1960.0))) - 0.5;
 
-    // papier mat (léger grain), encre noire satinée
-    vec3 paper = vec3(0.80, 0.795, 0.775) * (1.0 + grain * 0.05) * (0.025 + I * dif) + vec3(pow(nh, 40.0) * 0.04 * I);
-    vec3 inkc = vec3(0.010) * (0.025 + I * dif) + vec3(pow(nh, 90.0) * 0.10 * I);
+    // l'impression : diffuse, un peu moins là où le foil domine
+    vec3 print = alb * (0.03 + I * dif) * (1.0 - 0.4 * foil);
+    // le foil : un miroir teinté par l'encre qui le recouvre
+    vec3 metal = mix(vec3(0.7), alb, 0.3) * (0.03 + 0.85 * I * pow(nh, 18.0)) * foil;
 
-    // foil : un miroir. Sombre tant qu'il ne renvoie pas la lampe ; la couleur naît du réseau.
-    float th = (Bt.r + 0.5) * 3.14159265;
-    vec3 g0 = R * vec3(cos(th), sin(th), 0.0);
-    vec3 gW = normalize(g0 - N * dot(g0, N));           // vecteur du réseau, dans le plan local
-    vec3 tW = normalize(cross(N, gW));                  // direction des stries
+    // diffraction : les stries suivent les traits de l'illustration
+    // un réseau de fond régulier (le film holographique), dévié par la gravure de l'illustration
+    float th = 0.42 * sin(Bt.b * 6.2831853);
+    vec3 g0 = R * vec3(cos(th), -sin(th), 0.0);
+    vec3 gW = normalize(g0 - N * dot(g0, N));
+    vec3 tW = normalize(cross(N, gW));
     vec3 w = l + v;
     float u = abs(dot(w, gW));
     float along = dot(w, tW);
     float lobe = exp(-(along * along) / (uSigma * uSigma));
-    float d = mix(900.0, 1900.0, Bt.g);
+    float d = 1350.0;
     vec3 spec = vec3(0.0);
     for (int m = 1; m <= 2; m++) {
       float lam = d * u / float(m);
       if (lam > 385.0 && lam < 730.0) spec += spectrum(lam) * (m == 1 ? 1.0 : 0.3);
     }
     float lum = dot(spec, vec3(0.2126, 0.7152, 0.0722));
-    spec = mix(vec3(lum), spec, 0.8);                  // pas de néon
-    // la couleur ne vit qu'au voisinage du reflet : une frange, pas un arc-en-ciel
-    float near = pow(nh, 5.0);
-    vec3 metal = vec3(0.62, 0.63, 0.65) * (0.03 + 0.9 * I * pow(nh, 22.0) + 0.05 * I * dif);
-    vec3 foilc = metal + spec * lobe * near * I * 1.6;
-
-    vec3 c = mix(paper, foilc, foil);
-    c = mix(c, inkc, ink);
+    spec = mix(vec3(lum), spec, 0.8);
+    float near = pow(nh, 3.0);
+    vec3 c = print + metal + spec * lobe * near * I * 1.9 * foil;
     // vernis : un reflet net qui traverse la carte
-    c += vec3(pow(nh, 300.0) * 0.28 * I);
+    c += vec3(pow(nh, 300.0) * 0.22 * I);
 
     float a = 1.0 - smoothstep(-px, px, sd);
     col = mix(col, c, a);

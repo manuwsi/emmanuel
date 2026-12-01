@@ -1,5 +1,7 @@
 'use client';
 
+import type React from 'react';
+
 import { useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { useT } from '@/components/i18n';
@@ -78,7 +80,7 @@ const Dots = ({ list }: { list: D[] }) => (
   </>
 );
 
-export default function Wheel() {
+export default function Wheel({ lead }: { lead?: React.ReactNode } = {}) {
   const t = useT();
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
@@ -103,7 +105,7 @@ export default function Wheel() {
   ];
 
   return (
-    <section ref={ref} className="relative h-[170vh] md:h-[210vh]" aria-label={t('Colosse, la roue de coupe du tunnelier', 'Colosse, the cutterhead of the tunnel boring machine')}>
+    <section ref={ref} className={`relative ${lead ? 'h-[150vh] md:h-[170vh]' : 'h-[170vh] md:h-[210vh]'}`} aria-label={t('Colosse, la roue de coupe du tunnelier', 'Colosse, the cutterhead of the tunnel boring machine')}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <motion.div
           aria-hidden
@@ -131,10 +133,14 @@ export default function Wheel() {
         </motion.div>
 
         <div className="absolute left-2 top-24 text-[14px] leading-[1.6] md:left-3 md:top-[22vh] md:text-[13px]">
-          <p className="font-medium">Colosse</p>
-          <p className="text-black/55">
-            <span className="bg-white">{t('Poste de pilotage d’un tunnelier, 2026', 'Cockpit of a tunnel boring machine, 2026')}</span>
-          </p>
+          {lead ?? (
+            <>
+              <p className="font-medium">Colosse</p>
+              <p className="text-black/55">
+                <span className="bg-white">{t('Poste de pilotage d’un tunnelier, 2026', 'Cockpit of a tunnel boring machine, 2026')}</span>
+              </p>
+            </>
+          )}
         </div>
 
         <dl className="absolute bottom-24 left-2 space-y-5 text-[14px] leading-[1.6] md:bottom-[14vh] md:left-3 md:text-[13px]">

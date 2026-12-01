@@ -10,6 +10,8 @@ import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import Depth from '@/components/colosse/Depth';
 import Wheel from '@/components/colosse/Wheel';
+import Opening from '@/components/colosse/Opening';
+import Live from '@/components/colosse/Live';
 import Compare from '@/components/colosse/Compare';
 import Coupe from '@/components/colosse/Coupe';
 import CoupeM from '@/components/colosse/CoupeM';
@@ -22,7 +24,6 @@ import styles from './colosse.module.css';
 type T = <V,>(fr: V, en: V) => V;
 
 /** The folio's display voice, the same sizes as the other leading cases. */
-const H = 'text-[22px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(26px,1.7vw,42px)] md:leading-[1.1]';
 const HX = 'text-[26px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[clamp(38px,2.6vw,64px)] md:leading-[1.06] md:tracking-[-0.035em]';
 const HM = 'text-[21px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[clamp(22px,1.3vw,32px)] md:leading-[1.16]';
 const SCREEN = { width: 2880, height: 1800 };
@@ -251,23 +252,30 @@ function Case() {
         <style>{'.px-fold{grid-template-rows:1fr}.px-fold>[data-fold-in]{visibility:visible;-webkit-mask-image:none;mask-image:none}'}</style>
       </noscript>
 
-      {/* the cutterhead in dots, turning as one scrolls */}
-      <Wheel />
+      {/* the cab at night, the whole width, the name on it */}
+      <Opening />
 
-      {/* the name, the promise, and the product in a hand: the Anomaly screen on a site tablet */}
-      <section className="grid grid-cols-1 gap-x-3 gap-y-10 px-2 pt-16 md:grid-cols-12 md:items-end md:px-3 md:pt-[10vh]">
-        <div className="md:col-span-4 md:pb-[6vh] md:pr-6 xl:col-span-4">
-          <h1 className="text-[76px] font-medium leading-[0.86] tracking-[-0.05em] md:text-[clamp(80px,8.2vw,132px)]">Colosse</h1>
-          <p className={`${H} mt-7 max-w-[15em]`}>{t('Le poste de pilotage d’un tunnelier, dessiné comme un plan.', 'The driving station of a tunnel boring machine, drawn like a plan.')}</p>
-          <p className={`${FT} mt-5 max-w-[34ch] ${styles.mute}`}>{t('Une machine de 1 600 tonnes creuse sous Paris jour et nuit. J’ai conçu l’écran de la personne qui la pilote, et de celle qui décide quand le sol ne répond plus.', 'A 1,600-tonne machine digs under Paris day and night. I designed the screen of the person who drives it, and of the one who decides when the ground stops answering.')}</p>
-        </div>
-        <figure className="-mx-2 md:col-span-8 md:col-start-5 md:mx-0">
-          <Image src={`${V}tablette-anomalie.jpg`} alt={t('Image de concept : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'Concept image: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} priority sizes="(max-width: 768px) 100vw, 64vw" quality={90} className="block h-auto w-full md:max-h-[86svh] md:w-auto md:ml-auto" />
-          <Cap className="mt-2 px-2 md:px-0 md:text-right">{t('Image de concept · l’écran Anomalie, de jour, sur une tablette de chantier', 'Concept image · the Anomaly screen, by day, on a site tablet')}</Cap>
-        </figure>
-      </section>
+      {/* the machine in dots, turning as one scrolls: one sentence and three figures */}
+      <Wheel
+        lead={
+          <p className="max-w-[30ch] text-[18px] leading-[1.35] tracking-[-0.01em] md:max-w-[34ch] md:text-[22px]">
+            <span className="bg-white">{t('Une machine de 1 600 tonnes creuse sous Paris jour et nuit. J’ai conçu l’écran de la personne qui la pilote, et de celle qui décide quand le sol ne répond plus.', 'A 1,600-tonne machine digs under Paris day and night. I designed the screen of the person who drives it, and of the one who decides when the ground stops answering.')}</span>
+          </p>
+        }
+      />
 
       <div className="px-2 md:px-3">
+        {/* the product, by day, drawing itself like a plan the first time it is seen */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[18vh]">
+          <div className="md:col-span-2">
+            <Line>{t('Une coupe du sous-sol, en direct, à la place des cases.', 'A live section of the ground, instead of boxes.')}</Line>
+          </div>
+          <div className="md:col-span-10 md:col-start-3">
+            <Live src="/colosse/live/pilotage.html" label={t('Écran Pilotage, de jour : la rue et l’école en surface, les couches de sol hachurées, la nappe, le métro existant, la machine et la ligne du présent ; à droite, la pression de la roue par secteur', 'Driving screen, by day: the street and the school at the surface, the hatched ground layers, the water table, the existing metro, the machine and the line of the present; on the right, the wheel’s pressure by sector')} />
+            <Cap className="mt-2">{t('Pilotage', 'Driving')}<span className={styles.mute}> · {t('le pilote, de jour comme de nuit · l’écran réel, pas une image', 'the driver, by day and by night · the real screen, not a picture')}</span></Cap>
+          </div>
+        </section>
+
         {/* the facts and the thirty-second read, in one quiet band */}
         <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-16 md:grid-cols-12 md:pt-[12vh] ${FT}`}>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-4 md:col-span-4 md:grid-cols-2">
@@ -294,14 +302,6 @@ function Case() {
             </Why>
             <ReadingLine className={`${styles.mute} mt-4`} />
           </div>
-        </section>
-
-        {/* the product, at once: the driving screen in cab mode */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-28 md:grid-cols-12 md:items-end md:pt-[24vh]">
-          <div className="md:col-span-3 md:pb-2">
-            <Line>{t('Une coupe du sous-sol, en direct, à la place des cases.', 'A live section of the ground, instead of boxes.')}</Line>
-          </div>
-          <Screen className="md:col-span-9 md:col-start-4" bare src={`${V}1-pilotage-cab.webp`} m={{ src: `${V}1-pilotage-cab-m.webp`, w: 1940, h: 1260 }} sizes="(max-width: 768px) 100vw, 74vw" alt={t('Écran Pilotage en mode cabine : la rue, les couches de sol, la nappe, le métro existant, la machine et la ligne du présent ; à droite, la pression de la roue par secteur', 'Driving screen in cab mode: the street, the ground layers, the water table, the existing metro, the machine and the line of the present; on the right, the wheel’s pressure by sector')} name={t('Pilotage', 'Driving')} who={t('le pilote, toute la nuit', 'the driver, all night')} note={t('Tout ce qui compte est à sa place réelle : l’immeuble au-dessus, le métro à côté, la nappe, la machine et la ligne du présent. Sous chaque immeuble, le tassement estimé. À droite, une seule chose : la roue, sa pression par secteur. Rien en couleur tant que tout va bien.', 'Everything that matters is in its real place: the building above, the metro beside, the water table, the machine and the line of the present. Under each building, the estimated settlement. On the right, one thing only: the wheel and its pressure by sector. Nothing in colour as long as all is well.')} />
         </section>
 
         {/* the machine itself, monumental, and one line */}
@@ -388,11 +388,7 @@ function Case() {
           <div className="md:col-span-3">
             <Line>{t('La nuit, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, a white screen dazzles. Every screen also exists in dark.')}</Line>
           </div>
-          <figure className="md:col-span-9 md:col-start-4">
-            <Image src={`${V}cabine.jpg`} alt={t('Image de concept : la cabine de pilotage la nuit ; le pilote, casque sur la tête, dans la seule lumière de l’écran Pilotage en mode cabine', 'Concept image: the driving cab at night; the driver, helmet on, in the only light of the Driving screen in cab mode')} width={1344} height={896} sizes="(max-width: 768px) 100vw, 74vw" quality={90} className="block h-auto w-full" />
-            <Cap className="mt-2">{t('Image de concept · photo générée par IA, l’écran Pilotage incrusté', 'Concept image · AI-generated photo, the Driving screen composited')}</Cap>
-          </figure>
-          <div className="md:col-span-9 md:col-start-4 md:mt-[8vh]">
+          <div className="md:col-span-9 md:col-start-4">
             <Compare
               pairs={[
                 { name: t('Anomalie', 'Anomaly'), day: `${V}2-anomalie-day.webp`, night: `${V}2-anomalie-cab.webp`, alt: t('Anomalie', 'Anomaly') },

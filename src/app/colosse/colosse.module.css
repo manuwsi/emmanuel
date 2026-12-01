@@ -31,3 +31,6 @@
 .rise { opacity: 0; transform: translateY(14px); transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
 .rise[data-in='1'] { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rise { opacity: 1; transform: none; transition: none; } }
+
+/* the folds' buttons follow the page's ink, in the dark too */
+.page :global(.px-fold-btn) { color: var(--mute); }

@@ -50,7 +50,7 @@ export default function Scale({ label }: { label?: string }) {
   const sw = w / 900; // stroke that stays about 1px
 
   return (
-    <div ref={ref} className="relative h-[280vh]">
+    <div ref={ref} className="relative h-[180vh]">
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
         <div className="absolute left-2 md:left-3 top-16 md:top-20 z-10 text-[14px] leading-[1.6] md:text-[13px]" data-chapter={lab}>
           <div className="opacity-55">{lab}</div>

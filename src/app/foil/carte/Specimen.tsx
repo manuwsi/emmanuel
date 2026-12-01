@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/i18n';
 import { FRAG, VERT } from './shader';
 
@@ -35,7 +35,8 @@ function rotate(v: [number, number, number], ax: number, ay: number): [number, n
   return [x1, y2, z2];
 }
 
-export default function Specimen() {
+export default function Specimen({ title }: { title?: ReactNode }) {
+  const titled = !!title;
   const [card, setCard] = useState(0);
   const cardRef = useRef(0);
   const switchTo = useRef<(i: number) => void>(() => {});
@@ -85,7 +86,7 @@ export default function Specimen() {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(program, n);
-    const u = { res: U('uRes'), texel: U('uTexel'), asp: U('uAspect'), cz: U('uCamZ'), tilt: U('uTilt'), light: U('uLight'), sigma: U('uSigma'), time: U('uTime') };
+    const u = { shift: U('uShift'), res: U('uRes'), texel: U('uTexel'), asp: U('uAspect'), cz: U('uCamZ'), tilt: U('uTilt'), light: U('uLight'), sigma: U('uSigma'), time: U('uTime') };
     const uA = U('uA'), uB = U('uB');
     gl.uniform1i(uA, 0);
     gl.uniform1i(uB, 1);
@@ -141,7 +142,8 @@ export default function Specimen() {
       const TAN = 0.2679;
       // la carte n'est jamais affichée au-delà de la résolution du scan
       const cssH = H / dpr;
-      const frac = Math.min(coarse ? 0.62 : 0.68, natH / dpr / cssH);
+      const frac = Math.min(coarse ? (titled ? 0.5 : 0.62) : 0.68, natH / dpr / cssH);
+      gl.uniform1f(u.shift, coarse && titled ? 0.2 : 0);
       const cz = Math.max(0.5 / (TAN * frac), 0.358 / (TAN * asp * (coarse ? 0.8 : 0.86)));
       gl.uniform2f(u.res, W, H);
       gl.uniform1f(u.asp, asp);
@@ -318,10 +320,11 @@ export default function Specimen() {
       ) : (
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-pan-y" />
       )}
+      {title && <div className="pointer-events-none absolute inset-x-0 top-0 px-2 pt-16 md:px-3 md:pt-24">{title}</div>}
       <div className="pointer-events-none absolute inset-x-0 bottom-14 flex items-end justify-between gap-6 px-2 text-[13px] md:bottom-16 md:px-3">
-        <p className="leading-[1.45]">
-          <span className="block">{c.name} <span className="text-white/45">{c.ref}</span></span>
-          <span className="block text-white/45">{t('La valeur est une question d’angle.', 'Value is a matter of angle.')}</span>
+        <p className={`leading-[1.45] ${titled ? 'max-md:hidden' : ''}`}>
+          <span className="block">{c.name} <span className="hidden text-white/45 md:inline">{c.ref}</span></span>
+          {!titled && <span className="block text-white/45">{t('La valeur est une question d’angle.', 'Value is a matter of angle.')}</span>}
         </p>
         <div className="flex items-center gap-5">
           <div className="pointer-events-auto flex gap-3">

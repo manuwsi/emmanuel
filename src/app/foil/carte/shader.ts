@@ -22,6 +22,7 @@ uniform vec2 uTilt;        // rotation de la carte (x, y) en radians
 uniform vec3 uLight;       // position de la lampe
 uniform float uSigma;      // largeur de la bande de diffraction
 uniform float uTime;
+uniform float uShift;     // décalage vertical de la carte (téléphone, sous le titre)
 
 const float CARD_W = 0.7159;   // 63 / 88
 const float BACK_Z = -0.14;
@@ -54,7 +55,7 @@ vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59
 
 void main() {
   vec3 ro = vec3(0.0, 0.0, uCamZ);
-  vec3 rd = normalize(vec3(vNdc.x * TAN_H * uAspect, vNdc.y * TAN_H, -1.0));
+  vec3 rd = normalize(vec3(vNdc.x * TAN_H * uAspect, (vNdc.y + uShift) * TAN_H, -1.0));
   mat3 R = rot(uTilt);
   vec3 n0 = R * vec3(0.0, 0.0, 1.0);
   vec3 ax = R * vec3(1.0, 0.0, 0.0);

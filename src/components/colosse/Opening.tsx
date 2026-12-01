@@ -8,9 +8,9 @@ import { useT } from '@/components/i18n';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * The opening: the cutterhead in its shaft, the whole width, the name on it. The picture comes down from the top, as one goes down
+ * The opening: the launch shaft seen from above at night, the whole width, the name on it. The picture comes down from the top, as one goes down
  * a shaft, once, on arrival; then, while the page leaves it, it falls behind a little slower than the page, and the name
- * goes with the page. On a phone the picture is framed upright, on the wheel.
+ * goes with the page. On a phone the picture is framed upright, on the machine and the man.
  */
 export default function Opening() {
   const t = useT();
@@ -29,13 +29,13 @@ export default function Opening() {
       >
         <motion.div className="absolute inset-0" style={{ y }}>
           <Image
-            src="/colosse/roue.jpg"
-            alt={t('Image de concept, rendu 3D : la roue de coupe d’un tunnelier, dix mètres de diamètre, dans son puits de lancement, sous une seule lampe de chantier ; une personne se tient devant', 'Concept image, 3D render: the cutterhead of a tunnel boring machine, ten metres across, in its launch shaft under one site lamp; a person stands in front of it')}
+            src="/colosse/v2/puits.jpg"
+            alt={t('Image de concept : vue plongeante dans un puits de lancement circulaire, de nuit ; au fond, la machine posée sur le béton mouillé, et un homme seul dans le cercle de sa lampe', 'Concept image: looking straight down a round launch shaft at night; at the bottom, the machine on the wet concrete, and one man alone in the circle of his lamp')}
             fill
             priority
             sizes="100vw"
             quality={92}
-            className="object-cover object-[55%_50%] md:object-[50%_45%]"
+            className="object-cover object-[50%_50%] md:object-[50%_40%]"
           />
         </motion.div>
         <motion.div aria-hidden className="absolute inset-0 bg-black" style={{ opacity: dim }} />
@@ -60,7 +60,7 @@ export default function Opening() {
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 1.6 }}
         >
-          {t('Image de concept · rendu 3D, la roue de coupe dans son puits', 'Concept image · 3D render, the cutterhead in its shaft')}
+          {t('Image de concept · générée par IA, retouchée', 'Concept image · AI-generated, retouched')}
         </motion.p>
       </div>
     </section>

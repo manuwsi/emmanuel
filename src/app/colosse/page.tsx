@@ -34,10 +34,6 @@ function Line({ children, className = '' }: { children: ReactNode; className?: s
   return <p className={`${HM} max-w-[22ch] ${className}`}>{children}</p>;
 }
 
-/** A concept image is always named as such, under it. */
-function Cap({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`${FT} ${styles.mute} ${className}`}>{children}</p>;
-}
 
 
 /** A screen laid on paper: no frame, a soft shadow, its name and the person it is for under it. */
@@ -211,7 +207,7 @@ function Case() {
         <style>{'.px-fold{grid-template-rows:1fr}.px-fold>[data-fold-in]{visibility:visible;-webkit-mask-image:none;mask-image:none}'}</style>
       </noscript>
 
-      {/* the cutterhead in its shaft, the whole width, the name on it */}
+      {/* the launch shaft from above, the whole width, the name on it */}
       <Opening />
 
       {/* the machine in dots, turning as one scrolls: one sentence and three figures */}
@@ -259,19 +255,6 @@ function Case() {
             </Why>
             </div>
             <ReadingLine className={`${styles.mute} mt-4`} />
-          </div>
-        </section>
-
-        {/* the machine itself, monumental, and one line */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-28 md:grid-cols-12 md:items-center md:pt-[24vh]">
-          <figure className="md:col-span-8">
-            <div className="bg-[#050506]">
-              <Image src={`${V}puits.jpg`} alt={t('Image de concept : vue plongeante dans un puits de lancement circulaire, de nuit ; au fond, la machine posée sur le béton mouillé, et un homme seul dans le cercle de sa lampe', 'Concept image: looking straight down a round launch shaft at night; at the bottom, the machine on the wet concrete, and one man alone in the circle of his lamp')} width={2688} height={1792} sizes="(max-width: 768px) 100vw, 58vw" quality={90} className="block h-auto w-full" />
-            </div>
-            <Cap className="mt-2">{t('Image de concept · générée par IA, retouchée', 'Concept image · AI-generated, retouched')}</Cap>
-          </figure>
-          <div className="md:col-span-3 md:col-start-10">
-            <p className={`${HX} max-w-[12ch]`}>{t('Dix mètres, 1 600 tonnes, sous Paris.', 'Ten metres, 1,600 tonnes, under Paris.')}</p>
           </div>
         </section>
 

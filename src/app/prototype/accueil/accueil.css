@@ -1,0 +1,81 @@
+/* Prototype d'accueil « La règle » — hors production (route /prototype/accueil, non indexée). */
+
+.acc {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 540px;
+  overflow: hidden;
+  background: #fff;
+  color: #0a0a0a;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+}
+
+/* Le cadre : les mots arrivent par un masque dès la première image, sans attendre le script. */
+.acc-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+@media (min-width: 768px) { .acc-mask { display: block; } }
+.acc-mask > span {
+  display: block;
+  transform: translateY(108%);
+  animation: acc-rise 760ms var(--ease-arrive) both;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+.acc-fade {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: acc-fade 820ms var(--ease-arrive) both;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+.acc[data-seen] .acc-mask > span, .acc[data-seen] .acc-fade { animation-duration: 1ms; animation-delay: 0ms; }
+@keyframes acc-rise { to { transform: none; } }
+@keyframes acc-fade { to { opacity: 1; transform: none; } }
+
+/* Les planches : une seule par projet, toujours la même, de la règle à la scène. */
+.acc-plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  backface-visibility: hidden;
+  background: #efefed;
+}
+.acc-plate > div { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.acc-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.acc-plate img[data-full] { opacity: 0; transition: opacity 220ms linear; }
+.acc-plate img[data-full][data-ok] { opacity: 1; }
+
+.acc-stage { position: absolute; touch-action: pan-y; cursor: grab; }
+.acc-stage[data-drag] { cursor: grabbing; }
+.acc-open { position: absolute; display: block; cursor: pointer; touch-action: pan-y; }
+.acc-rulehit { position: absolute; touch-action: none; cursor: pointer; }
+.acc-slot { position: absolute; display: block; }
+.acc-slot:focus-visible { outline: 1px solid #0a0a0a; outline-offset: 3px; }
+
+.acc-tip {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  height: 16px;
+}
+.acc-tip > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 260ms var(--ease-arrive);
+}
+.acc-tip[data-on] > span { transform: none; }
+
+.acc-cta span { display: inline-block; transition: transform 320ms var(--ease-arrive); }
+.acc-cta:hover span, .acc[data-stagehover] .acc-cta span { transform: translateX(4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-mask > span, .acc-fade { animation: none; transform: none; opacity: 1; }
+  .acc-tip > span, .acc-cta span, .acc-plate img[data-full] { transition: none; }
+}

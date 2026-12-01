@@ -170,8 +170,8 @@ export default function Colosse() {
         </p>
       </section>
       <figure className="mx-auto mt-10 w-full max-w-[1480px] px-2 md:mt-[6vh] md:px-3">
-        <Media crisp priority src="/colosse/v2/tablette-produit.jpg" alt={t('L’écran Anomalie de Colosse sur une tablette de chantier durcie, posée sur fond blanc', 'The Colosse Anomaly screen on a rugged site tablet, on a white background')} width={2688} height={1792} />
-        <figcaption className="mt-2 text-center text-[13px] text-black/50">{t('Image de concept · photo générée, l’écran Colosse réel incrusté', 'Concept image · generated photo, the real Colosse screen composited')}</figcaption>
+        <Media crisp priority src="/colosse/v2/tablette-anomalie.jpg" alt={t('Mise en situation : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'In context: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} />
+        <figcaption className="mt-2 text-center text-[13px] text-black/50">{t('Mise en situation · l’écran Anomalie sur une tablette de chantier', 'In context · the Anomaly screen on a site tablet')}</figcaption>
       </figure>
 
       {/* the thirty-second read */}
@@ -243,6 +243,10 @@ export default function Colosse() {
       <div className="mx-auto w-full max-w-[1480px] px-2 md:px-3">
         {/* the product at a glance */}
         <section className="pt-24 md:pt-[20vh]">
+          <figure className="mb-14 md:mb-[10vh]">
+            <Image src="/colosse/v2/tablette-produit.jpg" alt={t('L’écran Anomalie de Colosse sur une tablette de chantier durcie, posée sur fond blanc', 'The Colosse Anomaly screen on a rugged site tablet, on a white background')} width={2688} height={1792} sizes="(max-width: 768px) 100vw, 90vw" quality={90} className="block h-auto w-full" />
+            <figcaption className="mt-2 text-[13px] text-black/50">{t('Image de concept · photo générée, l’écran Colosse réel incrusté', 'Concept image · generated photo, the real Colosse screen composited')}</figcaption>
+          </figure>
           <p className="text-[13px] text-black/50">{t('L’essentiel', 'At a glance')}</p>
           <div className="mt-4 grid grid-cols-2 gap-px bg-black/10 md:grid-cols-4">
             {[
@@ -270,9 +274,9 @@ export default function Colosse() {
           <p>{t('L’écran ne décide pas : il propose trois options avec leur effet en surface, le tassement estimé sous l’école. L’ingénieur de quart, qui supervise le pilote, choisit, et son choix est enregistré avec ce qu’il savait à ce moment-là.', 'The screen does not decide: it offers three options with their effect at the surface, the estimated settlement under the school. The shift engineer, who supervises the driver, chooses, and the choice is recorded with what he knew at that moment.')}</p>
         </Scene>
         <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-10 md:mt-[6vh] md:grid-cols-12">
-          <figure className="md:col-span-5">
-            <Image src="/colosse/v2/decision-gant.jpg" alt={t('Un doigt ganté sur le point d’appuyer sur « Appliquer A », l’écran Anomalie de Colosse sous la vitre', 'A gloved finger about to press “Apply A”, the Colosse Anomaly screen under the glass')} width={2048} height={2048} sizes="(max-width: 768px) 100vw, 40vw" quality={90} className="block h-auto w-full" />
-            <figcaption className="mt-2 text-[13px] text-black/50">{t('Rien ne part sans un humain · image de concept, l’écran réel incrusté', 'Nothing happens without a human · concept image, the real screen composited')}</figcaption>
+          <figure className="md:col-span-4">
+            <Image src="/colosse/v2/2-anomalie-day-decision.webp" alt={t('La décision : trois options et leur effet sous l’école, deux boutons', 'The decision: three options and their effect under the school, two buttons')} width={740} height={1330} unoptimized className="block h-auto w-full bg-white shadow-[0_22px_44px_-26px_rgba(0,0,0,0.38)] ring-1 ring-black/[0.06]" />
+            <figcaption className="mt-2 text-[13px] text-black/50">{t('Le panneau de décision, de jour', 'The decision panel, by day')}</figcaption>
           </figure>
           <div className="md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7">
             <p className="text-[13px] text-black/50">{t('Trois décisions, et ce qu’elles coûtent', 'Three decisions, and what they cost')}</p>

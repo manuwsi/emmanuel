@@ -4,9 +4,9 @@ import { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
-import DotText from '@/components/dot/DotText';
 import More from '@/components/dot/More';
-import { CaseHead, Media, Summary } from '@/components/project/ProjectPage';
+import Image from 'next/image';
+import { Media } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
 import Depth from '@/components/colosse/Depth';
 import Wheel from '@/components/colosse/Wheel';
@@ -20,35 +20,22 @@ import '@/styles/globals.css';
 
 const W = { width: 2880, height: 1800, crisp: true };
 
-/** A close-up of one screen, with its letter and one sentence. */
-function Zoom({ k, title, src, w, h, alt, bare = false, children }: { k: string; title: string; src: string; w: number; h: number; alt: string; bare?: boolean; children: ReactNode }) {
-  return (
-    <figure>
-      <div className={bare ? '' : 'border border-black/15'}>
-        <Media src={src} alt={alt} width={w} height={h} crisp />
-      </div>
-      <figcaption className="mt-3 grid grid-cols-[28px_1fr] gap-x-2 text-[13px] leading-[1.45]">
-        <span className="text-black/55">{k}</span>
-        <span><span className="font-medium">{title}</span> <span className="text-black/60">{children}</span></span>
-      </figcaption>
-    </figure>
-  );
-}
 
-function Chap({ n, title, depth, lede, children }: { n: number; title: string; depth: string; lede?: string; children?: ReactNode }) {
-  const label = `${String(n).padStart(2, '0')} → ${title}`;
+/** A scene: a quiet name and depth, one large statement, the reasoning folded under it. No numbers. */
+function Scene({ name, depth, title, children, className = '' }: { name: string; depth?: string; title: string; children?: ReactNode; className?: string }) {
   return (
-    <>
-      <div className="fine-gap" aria-hidden />
-      <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} viewport={{ once: true }} className="fine-note" data-chapter={label}>
-        <h3 className="grid grid-cols-[1fr_auto] gap-3 text-black/55">
-          <DotText text={label} play="view" />
-          <span className="tabular-nums text-[#0a0a0a]">{depth}</span>
-        </h3>
-        {lede && <p className="mt-3 font-medium">{lede}</p>}
-        {children && (lede ? <More className="text-black/70">{children}</More> : <div className="mt-3 space-y-3 text-black/70">{children}</div>)}
-      </motion.div>
-    </>
+    <motion.header initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} viewport={{ once: true, margin: '-80px' }} className={`grid grid-cols-1 gap-x-3 md:grid-cols-12 ${className}`} data-chapter={name}>
+      <p className="flex justify-between text-[13px] text-black/50 md:col-span-12">
+        <span>{name}</span>
+        {depth && <span className="tabular-nums text-[#0a0a0a]">{depth}</span>}
+      </p>
+      <h2 className="mt-3 text-[32px] font-medium leading-[1.04] tracking-[-0.04em] md:col-span-9 md:text-[clamp(40px,3.7vw,72px)] md:leading-[1.02]">{title}</h2>
+      {children && (
+        <div className="mt-5 max-w-[60ch] text-[15px] leading-[1.6] text-black/65 md:col-span-6 md:text-[14px]">
+          <More>{children}</More>
+        </div>
+      )}
+    </motion.header>
   );
 }
 
@@ -128,277 +115,263 @@ export default function Colosse() {
     { n: 5, label: t('Société du Grand Paris · Charte et référentiels sécurité des chantiers', 'Société du Grand Paris · Site safety charter (FR)'), href: 'https://media-mediatheque.societedugrandparis.fr/pm_1_186_186873-yrrkxku2sd.pdf' },
   ];
 
+  const decisions = [
+    {
+      k: t('Une coupe, pas un tableau de jauges', 'A section, not a dashboard of gauges'),
+      no: t('Écarté : le tableau de bord à cases, le standard des cabines actuelles.', 'Rejected: the dashboard of boxes, today’s standard in cabs.'),
+      why: t('La coupe fait voir les liens au lieu de les faire déduire : percevoir, puis comprendre (Endsley, 1995).', 'The section shows the links instead of making the driver infer them: perceive, then understand (Endsley, 1995).'),
+      cost: t('Le risque : chercher une valeur dans le dessin. Les chiffres clés restent donc dans un bandeau, lisibles sans le dessin.', 'The risk: hunting for a value in the drawing. So the key figures stay in a strip, readable without the drawing.'),
+    },
+    {
+      k: t('Trois options, pas de recommandation', 'Three options, no recommendation'),
+      no: t('Écarté : un bouton « appliquer la recommandation ».', 'Rejected: an “apply the recommendation” button.'),
+      why: t('La décision engage une école en surface : l’écran montre l’effet de chaque option, une personne signe.', 'The decision affects a school above: the screen shows the effect of each option, a person signs.'),
+      cost: t('Le coût : une décision plus lente à 2 h du matin. Les options sont donc triées par effet, et l’action tient en deux gestes.', 'The cost: a slower decision at 2 am. So the options are ranked by effect, and acting takes two touches.'),
+    },
+    {
+      k: t('Gris par défaut, rouge pour décider', 'Grey by default, red to decide'),
+      no: t('Écarté : un code couleur permanent par état.', 'Rejected: a permanent colour code per state.'),
+      why: t('Les normes d’interface industrielle réservent la couleur à l’anormal (ISA-101) et limitent le flot d’alarmes (EEMUA 191).', 'Industrial interface standards keep colour for the abnormal (ISA-101) and limit alarm floods (EEMUA 191).'),
+      cost: t('Le risque : un état « à surveiller » qu’on ne voit pas. L’ambre lui est réservé, et ne sert jamais à décorer.', 'The risk: a “watch” state nobody sees. Amber is kept for it, and never used as decoration.'),
+    },
+  ];
+  const bets = [
+    {
+      h: t('La coupe se lit plus vite que des cases.', 'The section reads faster than boxes.'),
+      o: t('Le temps qu’un pilote met à dire où est le vide, à quelle distance, et ce qu’il y a au-dessus, face à l’écran actuel de sa machine.', 'How long a driver takes to say where the void is, how far, and what is above it, against the current screen of his machine.'),
+      w: t('Un pilote qui cherche la valeur dans le dessin au lieu de la lire. Les cases resteraient alors pour les chiffres, et seuls les liens seraient dessinés.', 'A driver who hunts for the value in the drawing instead of reading it. The boxes would then stay for the figures and only the links would be drawn.'),
+    },
+    {
+      h: t('L’ingénieur de quart veut trois options, pas une recommandation.', 'The shift engineer wants three options, not a recommendation.'),
+      o: t('Si, à 2 h du matin, il choisit vraiment entre les trois, ou s’il demande laquelle prendre.', 'Whether, at 2 am, he really chooses between the three, or asks which one to take.'),
+      w: t('Une demande de recommandation. Les options seraient alors classées sans en choisir une, avec la raison, le pilier restant : un humain signe.', 'A request for a recommendation. The options would then be ranked without one being chosen, with the reason, the pillar unchanged: a person signs.'),
+    },
+    {
+      h: t('La relève dessinée remplace la relève orale.', 'The drawn handover replaces the spoken one.'),
+      o: t('Ce que le poste du matin demande encore à voix haute après avoir lu l’écran, sur cinq relèves.', 'What the morning shift still asks out loud after reading the screen, over five handovers.'),
+      w: t('Des questions qui reviennent et que l’écran ne porte pas. Elles deviendraient des lignes du cartouche, ou la relève resterait orale, l’écran en appui.', 'Recurring questions the screen does not carry. They would become lines of the title block, or the handover would stay spoken, with the screen in support.'),
+    },
+  ];
+
   return (
-    <main className="w-full min-h-screen bg-white text-[#0a0a0a] font-sans overflow-x-clip relative flex flex-col [scroll-snap-type:none]">
+    <main className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="Colosse" />
       <Depth />
 
       <Wheel />
 
-      <div className="px-2 pt-16 md:px-3 md:pt-24">
-        <CaseHead
-          title="Colosse"
-          subtitle={t('2026 — Concept UX/UI, poste de pilotage d’un tunnelier', '2026 — UX/UI concept, tunnel boring machine cockpit')}
-          lede={t(
-            'Un tunnelier pèse plus de 1 600 tonnes et creuse sous Paris jour et nuit. J’ai imaginé l’écran de la personne qui le pilote.',
-            'A tunnel boring machine weighs over 1,600 tonnes and digs under Paris day and night. I designed the screen of the person who drives it.'
-          )}
-          intro={
-            <>
-              <p>
-                {t('Les tunneliers du Grand Paris Express font une dizaine de mètres de diamètre et avancent d’une douzaine de mètres par jour. Chacun porte le prénom de sa marraine.', 'The Grand Paris Express tunnel boring machines are about ten metres wide and advance a dozen metres a day. Each one bears its godmother’s first name.')}
-                <Src n={1} /><Src n={2} />
-              </p>
-              <p>
-                {t('Colosse est le poste de pilotage d’un tunnelier fictif, Ysée, construit à partir de documents publics.', 'Colosse is the cockpit of a fictional tunnel boring machine, Ysée, built from public documents.')}{' '}
-                <a href="/colosse/prototype/index.html" className="text-[#0a0a0a] underline underline-offset-2">
-                  {t('Ouvrir le prototype', 'Open the prototype')}
-                </a>
-              </p>
-            </>
-          }
-          rows={[
+      {/* the product, at once: the name, one sentence, the screen in a gloved hand */}
+      <section className="px-2 pt-20 text-center md:px-3 md:pt-[14vh]">
+        <p className="text-[13px] text-black/50">{t('Concept · 2026 · Poste de pilotage d’un tunnelier', 'Concept · 2026 · Cockpit of a tunnel boring machine')}</p>
+        <h1 className="mt-4 text-[72px] font-medium leading-[0.84] tracking-[-0.055em] md:text-[clamp(110px,11vw,200px)]">Colosse</h1>
+        <p className="mx-auto mt-6 max-w-[18ch] text-[26px] font-medium leading-[1.06] tracking-[-0.035em] md:text-[clamp(30px,2.6vw,48px)]">{t('Le sous-sol, dessiné en direct.', 'The ground, drawn live.')}</p>
+        <p className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-[1.55] text-black/60 md:text-[16px]">
+          {t('Un tunnelier de 1 600 tonnes creuse sous Paris jour et nuit. J’ai conçu l’écran de la personne qui le pilote, et de celle qui décide quand le sol ne répond plus.', 'A 1,600-tonne machine digs under Paris day and night. I designed the screen of the person who drives it, and of the one who decides when the ground stops answering.')}
+        </p>
+      </section>
+      <figure className="mx-auto mt-10 w-full max-w-[1480px] px-2 md:mt-[6vh] md:px-3">
+        <Media crisp priority src="/colosse/v2/tablette-anomalie.jpg" alt={t('Mise en situation : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'In context: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} />
+        <figcaption className="mt-2 text-center text-[13px] text-black/50">{t('Mise en situation · l’écran Anomalie sur une tablette de chantier', 'In context · the Anomaly screen on a site tablet')}</figcaption>
+      </figure>
+
+      {/* the thirty-second read */}
+      <section className="mx-auto mt-16 grid w-full max-w-[1480px] grid-cols-1 gap-x-3 gap-y-8 px-2 md:mt-[10vh] md:grid-cols-12 md:px-3">
+        {[
+          { k: t('Le problème', 'The problem'), v: t('Le pilote surveille la pression, le terrain et les bâtiments dans des cases séparées, et fait les liens de tête, souvent la nuit.', 'The driver watches pressure, ground and buildings in separate boxes, and makes the links in his head, often at night.') },
+          { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Un poste de pilotage qui dessine le sous-sol comme un plan : chaque information à sa place réelle, de jour comme en cabine, et un prototype codé.', 'A cockpit that draws the ground like an engineering drawing: every piece of information in its real place, by day and in the cab, and a coded prototype.') },
+          { k: t('Le parti pris', 'The stance'), v: t('L’écran ne décide jamais : il montre l’effet de chaque option en surface, et un humain choisit.', 'The screen never decides: it shows the effect of each option at the surface, and a human chooses.') },
+        ].map((x) => (
+          <div key={x.k} className="border-t border-black/15 pt-3 md:col-span-4">
+            <div className="text-[13px] text-black/50">{x.k}</div>
+            <p className="mt-2 text-[19px] font-medium leading-[1.25] tracking-[-0.02em] md:text-[clamp(18px,1.35vw,24px)]">{x.v}</p>
+          </div>
+        ))}
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-[13px] md:col-span-12 md:grid-cols-6">
+          {[
             [t('Année', 'Year'), '2026'],
             [t('Contexte', 'Context'), t('Projet personnel, concept', 'Personal project, concept')],
             [t('Rôle', 'Role'), t('Recherche, UX/UI, prototype codé', 'Research, UX/UI, coded prototype')],
             [t('Outils', 'Tools'), t('HTML, SVG et JS avec Claude', 'HTML, SVG and JS with Claude')],
-          ]}
-        />
-      </div>
-      <div className="fine-flow mt-16 px-2 md:mt-24 md:px-3">
-        <figure className="fine-open">
-          <Media crisp priority src="/colosse/tablette-anomalie-v2.jpg" alt={t('Mise en situation : l’écran Anomalie sur une tablette de chantier, tenue par des mains gantées', 'In context: the Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} />
-          <figcaption className="mt-2 text-black/55">{t('Mise en situation, sur une tablette de chantier.', 'In context, on a rugged site tablet.')}</figcaption>
-        </figure>
-        <div className="h-2" aria-hidden />
-        <figure>
-          <Media src="/colosse/2-anomalie.webp" alt={t('Anomalie : un vide devant la roue, sous une école', 'Anomaly: a void ahead of the wheel, under a school')} {...W} />
-          <figcaption className="mt-2 text-[14px] leading-[1.6] md:text-[13px] text-black/55">
-            {t(
-              '02:09. La sonde détecte un vide sous une école. L’écran le dessine à sa place dans le sol et propose trois options à l’ingénieur de quart.',
-              '02:09. The probe picks up a void under a school. The screen draws it where it is in the ground and gives the shift engineer three options.'
-            )}
-          </figcaption>
-        </figure>
-        <div className="mt-8">
-          <Summary
-            items={[
-              { k: t('Le problème', 'The problem'), v: t('Le pilote surveille la pression, le terrain et les bâtiments dans des cases séparées, et fait les liens de tête, souvent la nuit.', 'The driver watches pressure, ground and buildings in separate boxes, and makes the links in his head, often at night.') },
-              { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Un poste de pilotage qui dessine le sous-sol comme un plan : chaque information à sa place réelle, jour et nuit, avec un prototype codé.', 'A cockpit that draws the underground like a plan: every piece of information in its real place, day and night, with a coded prototype.') },
-              { k: t('Le parti pris', 'The stance'), v: t('L’écran ne décide jamais : il montre l’effet de chaque option en surface, et un humain choisit.', 'The screen never decides: it shows the effect of each option at the surface, and a human chooses.') },
-            ]}
-          />
-        </div>
-      </div>
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-black/50">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+          <div className="md:col-span-2 md:text-right">
+            <dt className="text-black/50">{t('Prototype', 'Prototype')}</dt>
+            <dd><a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype', 'Open the prototype')} →</a></dd>
+          </div>
+        </dl>
+      </section>
 
-      {/* 01 — SCALE */}
-      <div className="mt-24 md:mt-32 px-2 md:px-3">
+      {/* the scale */}
+      <div className="mt-24 px-2 md:mt-[16vh] md:px-3">
         <Scale />
       </div>
 
-      <div className="fine-flow px-2 md:px-3">
-        {/* 02 — PROBLEM */}
-        <Chap
-          n={2}
-          title={t('Tout est lié', 'Everything is connected')}
-          depth="−3,5 m"
-          lede={t(
-            'Sous terre, tout est lié : la pression devant la roue, le sol qui bouge sous un immeuble, l’anneau qu’on pose derrière.',
-            'Underground, everything is connected: the pressure in front of the wheel, the ground moving under a building, the ring being built behind.'
-          )}
-        >
-          <p>
-            {t('Le pilote surveille tout en même temps, pendant de longs postes de nuit. Si chaque valeur vit dans sa case, c’est à lui de faire tous les liens de tête.', 'The driver watches everything at once, through long night shifts. If each value lives in its own box, he has to make every link in his head.')}
-          </p>
-          <p>{t('Je voulais un écran qui fasse ces liens avec lui.', 'I wanted a screen that makes those connections with him.')}</p>
-        </Chap>
-
-        <figure className="fine-full mt-6 md:mt-10">
+      <div className="mx-auto w-full max-w-[1480px] px-2 md:px-3">
+        {/* everything is connected: the stretch at true scale */}
+        <Scene className="pt-24 md:pt-[18vh]" name={t('Tout est lié', 'Everything is connected')} depth="−3,5 m" title={t('Sous terre, tout est lié. Le pilote fait les liens de tête.', 'Underground, everything is connected. The driver makes the links in his head.')}>
+          <p>{t('La pression devant la roue, le sol qui bouge sous un immeuble, l’anneau qu’on pose derrière : le pilote surveille tout en même temps, pendant de longs postes de nuit. Si chaque valeur vit dans sa case, c’est à lui de faire tous les liens.', 'The pressure in front of the wheel, the ground moving under a building, the ring being built behind: the driver watches everything at once, through long night shifts. If every value lives in its own box, he has to make every link himself.')}</p>
+          <p>{t('Les tunneliers du Grand Paris Express font une dizaine de mètres de diamètre et avancent d’une douzaine de mètres par jour. Colosse est le poste de pilotage d’un tunnelier fictif, Ysée, construit à partir de documents publics.', 'The Grand Paris Express machines are about ten metres across and advance about a dozen metres a day. Colosse is the cockpit of a fictional machine, Ysée, built from public documents.')}<Src n={1} /><Src n={2} /></p>
+        </Scene>
+        <figure className="mt-10 md:mt-[7vh]">
           <Troncon className="max-md:hidden" />
           <CoupeM className="md:hidden" />
-          <figcaption className="mt-2 text-[14px] leading-[1.6] text-black/55 md:text-[13px]">
-            {t('Planche 00 · le tronçon à l’échelle réelle : l’école sur ses pieux, le métro, la nappe, la machine en coupe, et le vide 31,6 m devant la roue. Le sol est une image de concept.', 'Plate 00 · the stretch at true scale: the school on its piles, the metro, the water table, the machine in section, and the void 31.6 m ahead of the wheel. The ground is a concept image.')}
-          </figcaption>
+          <figcaption className="mt-2 text-[13px] text-black/50">{t('Planche 00 · le tronçon à l’échelle réelle : l’école sur ses pieux, le métro, la nappe, la machine en coupe, et le vide 31,6 m devant la roue. Le sol est une image de concept.', 'Plate 00 · the stretch at true scale: the school on its piles, the metro, the water table, the machine in section, and the void 31.6 m ahead of the wheel. The ground is a concept image.')}</figcaption>
         </figure>
 
-        {/* 03 — IDEA */}
-        <Chap
-          n={3}
-          title={t('Un plan vivant', 'A living drawing')}
-          depth="−8 m"
-          lede={t('Les ingénieurs lisent déjà des coupes, des hachures et des cotes. Alors l’écran parle leur langue.', 'Engineers already read sections, hatches and dimensions. So the screen speaks their language.')}
-        />
-        <p className="text-black/70">
-          {t('Pas d’écran de science-fiction : à 2 h du matin, une décision peut faire tasser une école. Donc ni effets ni néons, du noir et blanc, et le rouge réservé à ce qui demande une décision.', 'No sci-fi screen: at 2 am, a decision can make a school subside. So no effects or neon, black and white, and red kept for what calls for a decision.')}
-        </p>
-        <div className="grid grid-cols-1 gap-6 py-4 md:grid-cols-3 md:gap-3">
-          {principles.map((p, i) => (
-            <div key={p.k} className="border-t border-black/15 pt-2">
-              <div className="text-black/55">0{i + 1}</div>
-              <div className="mt-1 font-medium">{p.k}</div>
-              <p className="mt-1 text-black/70">{p.v}</p>
+        {/* the idea: a living drawing */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('Un plan vivant', 'A living drawing')} depth="−8 m" title={t('Les ingénieurs lisent déjà des coupes. L’écran parle leur langue.', 'Engineers already read sections. The screen speaks their language.')}>
+          <p>{t('Pas d’écran de science-fiction : à 2 h du matin, une décision peut faire tasser une école. Donc ni effets ni néons, du noir et blanc, et le rouge réservé à ce qui demande une décision.', 'No sci-fi screen: at 2 am, a decision can make a school settle. So no effects, no neon: black and white, with red kept for what calls for a decision.')}</p>
+          <div className="pt-2"><Legend /></div>
+        </Scene>
+        <div className="mt-8 grid grid-cols-1 gap-x-3 gap-y-6 md:mt-[5vh] md:grid-cols-3">
+          {principles.map((p) => (
+            <div key={p.k} className="border-t border-black/15 pt-3">
+              <div className="font-medium">{p.k}</div>
+              <p className="mt-1 text-[14px] leading-[1.55] text-black/65 md:text-[13px]">{p.v}</p>
             </div>
           ))}
         </div>
-        <div className="pb-6">
-          <div className="text-black/55 mb-3">{t('Les hachures, une par type de sol, comme sur les plans', 'Hatches, one per type of ground, as on engineering drawings')}</div>
-          <Legend />
-        </div>
-        <div className="fine-full mt-6">
-          <Advance light />
-        </div>
+      </div>
+      <div className="mt-10 px-2 md:mt-[6vh] md:px-3">
+        <Advance light />
+      </div>
 
-        {/* 04 — 02:09 */}
-        <Chap
-          n={4}
-          title={t('Le moment critique', 'The critical moment')}
-          depth="−14 m"
-          lede={t('La sonde à l’avant de la roue détecte un vide, 31 mètres plus loin. Juste au-dessus, il y a une école.', 'The probe at the front of the wheel picks up a void, 31 metres ahead. Right above it, there’s a school.')}
-        >
-          <p>
-            {t('Paris a réellement d’anciennes carrières sous plusieurs arrondissements, surveillées par un service dédié de la Ville.', 'Paris really has old quarries under several districts, monitored by a dedicated city service.')}
-            <Src n={3} /><Src n={4} />
-          </p>
-          <p>
-            {t('L’écran ne décide pas : il propose trois options avec leur effet en surface, le tassement estimé sous l’école. L’ingénieur de quart, qui supervise le pilote, choisit, et son choix est enregistré avec ce qu’il savait à ce moment-là.', 'The screen doesn’t decide: it offers three options with their effect at the surface, the estimated settlement under the school. The shift engineer, who supervises the driver, chooses, and the choice is logged with what he knew at that moment.')}
-          </p>
-        </Chap>
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-          viewport={{ once: true, margin: '-100px' }}
-          className="text-[16vw] md:text-[4.6vw] leading-[0.85] tracking-[-0.05em] font-medium tabular-nums text-[#e3382a]"
-        >
-          02:09
-        </motion.div>
-        {/* 05 — HANDOVER */}
-        <Chap
-          n={5}
-          title={t('La relève', 'The handover')}
-          depth="−17 m"
-          lede={t('À 6 h, l’équipe du matin arrive. La nuit est dessinée le long du tunnel.', 'At 6 am, the morning crew arrives. The night is drawn along the tunnel.')}
-        >
-          <p>
-            {t('Chaque événement de la nuit est épinglé là où il s’est passé, sur les anneaux posés.', 'Each event of the night is pinned where it happened, on the rings laid.')}
-          </p>
-        </Chap>
-        <Media src="/colosse/3-releve.webp" alt={t('Relève : la nuit dessinée le long du tunnel', 'Handover: the night drawn along the tunnel')} {...W} />
-        <div>
-          <Zoom k="C" title={t('La relève.', 'The handover.')} src="/colosse/zoom-releve.webp" w={3864} h={944} alt={t('Gros plan : ce qui change pour le poste du matin, et le cartouche de relève', 'Close-up: what changes for the morning shift, and the handover title block')}>
-            {t(
-              'Ce qui change pour le poste du matin est barré puis remplacé : 12 m/jour devient 4 m/jour. La relève se signe dans un cartouche, comme un plan.',
-              'What changes for the morning shift is crossed out and replaced: 12 m/day becomes 4 m/day. The handover is signed in a title block, like a drawing.'
-            )}
-          </Zoom>
-        </div>
+      <div className="mx-auto w-full max-w-[1480px] px-2 md:px-3">
+        {/* the product at a glance */}
+        <section className="pt-24 md:pt-[20vh]">
+          <p className="text-[13px] text-black/50">{t('L’essentiel', 'At a glance')}</p>
+          <div className="mt-4 grid grid-cols-2 gap-px bg-black/10 md:grid-cols-4">
+            {[
+              { v: t('1 couleur', '1 colour'), k: t('pour décider. Le reste de l’écran est en noir et gris.', 'to decide. The rest of the screen is black and grey.'), red: true },
+              { v: '31,6 m', k: t('Le vide dessiné à sa place réelle, devant la roue, sous l’école.', 'The void drawn where it really is, ahead of the wheel, under the school.') },
+              { v: t('0', '0'), k: t('décision automatique. Trois options, et une personne qui signe.', 'automatic decisions. Three options, and a person who signs.') },
+              { v: t('2 thèmes', '2 themes'), k: t('Jour et cabine, des mêmes tokens. Rien n’est redessiné.', 'Day and cab, from the same tokens. Nothing is redrawn.') },
+              { v: '52 px', k: t('La plus petite cible : on pilote avec des gants.', 'The smallest target: the machine is driven in gloves.') },
+              { v: t('2 gestes', '2 touches'), k: t('pour appliquer une décision. Rien d’important ne se fait en glissant.', 'to apply a decision. Nothing important is done by dragging.') },
+              { v: t('1 relève', '1 handover'), k: t('signée dans un cartouche, comme un plan.', 'signed in a title block, like a drawing.') },
+              { v: t('5 écrans', '5 screens'), k: t('Pilotage, Anomalie, Voussoirs, Sous pression, Relève.', 'Driving, Anomaly, Segments, Under pressure, Handover.') },
+            ].map((x) => (
+              <div key={x.v} className="bg-white p-5 md:p-7">
+                <div className={`text-[34px] font-medium leading-none tracking-[-0.045em] tabular-nums md:text-[clamp(38px,3.2vw,60px)] ${x.red ? 'text-[#e3382a]' : ''}`}>{x.v}</div>
+                <p className="mt-3 max-w-[26ch] text-[14px] leading-[1.45] text-black/60 md:text-[13px]">{x.k}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[13px] text-black/45">{t('Des règles de conception, pas des résultats mesurés.', 'Design rules, not measured results.')}</p>
+        </section>
 
-        {/* 06 — RINGS */}
-        <Chap
-          n={6}
-          title={t('Les voussoirs', 'The segments')}
-          depth="−19 m"
-          lede={t('Derrière la roue, la machine construit le tunnel elle-même, anneau par anneau.', 'Behind the wheel, the machine builds the tunnel itself, ring by ring.')}
-        >
-          <p>
-            {t('Chaque anneau est fait de pièces de béton posées par un bras. Posées en hachures, en cours en gras, suivantes en pointillés ; à droite, les tolérances à tenir.', 'Each ring is made of concrete segments placed by an arm. Placed ones hatched, the current one bold, the next ones dotted; on the right, the tolerances to hold.')}
-          </p>
-        </Chap>
-        <Media src="/colosse/4-voussoirs.webp" alt={t('Voussoirs : l’anneau en construction', 'Segments: the ring being built')} {...W} />
-
-        {/* 07 — HYPERBARIC */}
-        <Chap
-          n={7}
-          title={t('Sous pression', 'Under pressure')}
-          depth="−21 m"
-          lede={t('Pour changer une molette usée, des techniciens entrent dans la chambre, devant la roue, sous pression.', 'To change a worn cutter, technicians go into the chamber in front of the wheel, under pressure.')}
-        >
-          <p>
-            {t('Après une intervention sous pression, il faut ressortir par paliers. L’écran suit l’équipe, le temps passé et l’heure de sortie à ne pas dépasser.', 'After working under pressure, the crew must come out in stages. The screen tracks the team, the time spent and the exit time not to exceed.')}
-            <Src n={5} />
-          </p>
-        </Chap>
-        <Media src="/colosse/5-hyperbare.webp" alt={t('Intervention sous pression', 'Intervention under pressure')} {...W} />
-
-        {/* 08 — NIGHT MODE */}
-        <Chap
-          n={8}
-          title={t('Le mode cabine', 'Cab mode')}
-          depth="−22 m"
-          lede={t('La nuit, dans une cabine, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, in a cab, a white screen dazzles. Every screen also exists in dark.')}
-        >
-          <p>
-            {t(
-              'Mêmes repères, mêmes hachures. Seule la ligne du présent passe en jaune-vert, pour rester visible du coin de l’œil.',
-              'Same landmarks, same hatches. Only the line of the present turns yellow-green, so it stays visible out of the corner of the eye.'
-            )}
-          </p>
-        </Chap>
-        <Compare
-          pairs={[
-            { name: t('Pilotage', 'Driving'), day: '/colosse/1-pilotage.webp', night: '/colosse/1-pilotage-nuit.webp', alt: t('Pilotage', 'Driving') },
-            { name: t('Anomalie', 'Anomaly'), day: '/colosse/2-anomalie.webp', night: '/colosse/2-anomalie-nuit.webp', alt: t('Anomalie', 'Anomaly') },
-          ]}
-        />
-
-        <div>
-          <Media video src="/motion/colosse-shift.mp4" width={1920} height={1080} alt={t('Animation : la nuit tombe sur l’écran de pilotage, une anomalie s’allume, puis le jour revient', 'Animation: night falls on the driving screen, an anomaly lights up, then day comes back')} />
+        {/* the critical moment, and the decisions it took */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('Le moment critique', 'The critical moment')} depth="−14 m" title={t('À 02:09, la sonde répond comme un vide. Juste au-dessus, une école.', 'At 02:09, the probe reads like a void. Right above it, a school.')}>
+          <p>{t('Paris a réellement d’anciennes carrières sous plusieurs arrondissements, surveillées par un service dédié de la Ville.', 'Paris really has old quarries under several districts, monitored by a dedicated city department.')}<Src n={3} /><Src n={4} /></p>
+          <p>{t('L’écran ne décide pas : il propose trois options avec leur effet en surface, le tassement estimé sous l’école. L’ingénieur de quart, qui supervise le pilote, choisit, et son choix est enregistré avec ce qu’il savait à ce moment-là.', 'The screen does not decide: it offers three options with their effect at the surface, the estimated settlement under the school. The shift engineer, who supervises the driver, chooses, and the choice is recorded with what he knew at that moment.')}</p>
+        </Scene>
+        <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-10 md:mt-[6vh] md:grid-cols-12">
+          <figure className="md:col-span-4">
+            <Image src="/colosse/v2/2-anomalie-day-decision.webp" alt={t('La décision : trois options et leur effet sous l’école, deux boutons', 'The decision: three options and their effect under the school, two buttons')} width={740} height={1330} unoptimized className="block h-auto w-full bg-white shadow-[0_22px_44px_-26px_rgba(0,0,0,0.38)] ring-1 ring-black/[0.06]" />
+            <figcaption className="mt-2 text-[13px] text-black/50">{t('Le panneau de décision, de jour', 'The decision panel, by day')}</figcaption>
+          </figure>
+          <div className="md:col-span-7 md:col-start-6">
+            <p className="text-[13px] text-black/50">{t('Trois décisions, et ce qu’elles coûtent', 'Three decisions, and what they cost')}</p>
+            {decisions.map((d, i) => (
+              <div key={d.k} className="mt-4 border-t border-black/15 pt-4">
+                <p className="text-[22px] font-medium leading-[1.15] tracking-[-0.025em] md:text-[clamp(20px,1.6vw,28px)]"><span className="tabular-nums text-black/35">{String.fromCharCode(65 + i)} </span>{d.k}</p>
+                <div className="mt-3 grid grid-cols-1 gap-3 text-[14px] leading-[1.55] md:grid-cols-3 md:text-[13px]">
+                  <p className="text-black/55">{d.no}</p>
+                  <p className="text-black/80">{d.why}</p>
+                  <p className="text-black/80">{d.cost}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-
-        {/* 09 — SYSTEM */}
-        <Chap n={9} title={t('Le système', 'The system')} depth="−22 m" lede={t('Six tokens, deux jeux de valeurs. Essaie le mode cabine.', 'Six tokens, two sets of values. Try cab mode.')}>
-          <p>
-            {t('Chaque couleur a un seul sens : le présent, l’alarme, l’attention, l’eau. Les écrans n’utilisent que ces noms : tout le produit passe en mode nuit sans redessiner un composant.', 'Each colour has one meaning: the present, alarm, caution, water. Screens only use these names: the whole product switches to night mode without redrawing a component.')}
-          </p>
-        </Chap>
-        <ColosseSystem />
-
-        {/* 10 — PROTOTYPE */}
-        <Chap n={10} title={t('Le prototype', 'The prototype')} depth="−22 m" lede={t('Fais avancer la machine, choisis quoi faire face au vide, puis passe la main à l’équipe du matin.', 'Move the machine forward, choose what to do about the void, then hand over to the morning crew.')} />
-        <div className="md:hidden border border-black/15">
-          <Media video src="/colosse/colosse-prototype-v2.mp4" width={1622} height={1208} alt={t('Vidéo du prototype : la machine détecte le vide, le pilote choisit l’option A, puis la relève de 6 h est signée', 'Prototype video: the machine detects the void, the driver picks option A, then the 6 am handover is signed')} />
+        {/* the rest of the night: the handover, the ring, the chamber */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('Toute la nuit', 'All night')} depth="−17 m" title={t('La machine construit aussi le tunnel. Et à 6 h, la nuit se transmet.', 'The machine also builds the tunnel. And at 6 am, the night is handed over.')}>
+          <p>{t('Chaque événement de la nuit est épinglé là où il s’est passé, sur les anneaux posés. Ce qui change pour le poste du matin est barré puis remplacé, et la relève se signe dans un cartouche, comme un plan.', 'Each event of the night is pinned where it happened, on the rings laid. What changes for the morning shift is crossed out and replaced, and the handover is signed in a title block, like a drawing.')}</p>
+          <p>{t('Pour changer une molette usée, trois personnes entrent devant la roue, sous pression, et ressortent par paliers. L’écran suit le temps passé et l’heure de sortie à ne pas dépasser ; il ne remplace aucune procédure.', 'To change a worn cutter, three people go in front of the wheel, under pressure, and come out in stages. The screen follows the time spent and the latest exit time; it replaces no procedure.')}<Src n={5} /></p>
+        </Scene>
+        <div className="mt-10 md:mt-[6vh]">
+          <Media src="/colosse/v2/3-releve-day.webp" alt={t('Relève : la nuit dessinée le long du tunnel, et le cartouche de relève', 'Handover: the night drawn along the tunnel, and the handover title block')} {...W} />
+          <p className="mt-2 text-[13px] text-black/50">{t('Relève · le poste de nuit et le poste du matin', 'Handover · the night shift and the morning shift')}</p>
         </div>
-        <div className="fine-r hidden md:block w-full aspect-[16/9] border border-black/15">
-          <iframe src="/colosse/prototype/index.html" title={t('Prototype Colosse', 'Colosse prototype')} className="w-full h-full" loading="lazy" />
+        <div className="mt-6 grid grid-cols-1 gap-x-3 gap-y-8 md:grid-cols-2">
+          <div>
+            <Media src="/colosse/v2/4-voussoirs-day.webp" alt={t('Voussoirs : l’anneau en construction, le voussoir en cours et ses contrôles', 'Segments: the ring being built, the current segment and its checks')} {...W} />
+            <p className="mt-2 text-[13px] text-black/50">{t('Voussoirs · la machine construit le tunnel, anneau par anneau', 'Segments · the machine builds the tunnel, ring by ring')}</p>
+          </div>
+          <div>
+            <Media src="/colosse/v2/5-hyperbare-day.webp" alt={t('Sous pression : la roue bloquée, le profil de pression, l’heure de sortie au plus tard, l’équipe de trois', 'Under pressure: the locked wheel, the pressure profile, the latest exit time, the crew of three')} {...W} />
+            <p className="mt-2 text-[13px] text-black/50">{t('Sous pression · le pilote et le chef d’opération hyperbare', 'Under pressure · the driver and the hyperbaric operations leader')}</p>
+          </div>
         </div>
-        <p>
-          <a href="/colosse/prototype/index.html" className="underline underline-offset-2">
-            {t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')} →
-          </a>
-          <span className="text-black/55 md:hidden"> {t('(à essayer sur ordinateur)', '(try it on a computer)')}</span>
-        </p>
 
-        {/* 11 — WHAT'S LEFT */}
-        <Chap
-          n={11}
-          title={t('La suite', 'What’s next')}
-          depth={t('Arrivée', 'Arrived')}
-          lede={t('Ce qui vient ensuite.', 'What comes next.')}
-        >
-          <p>
-            {t('Les ordres de grandeur viennent de documents publics ; les écrans, les seuils et le scénario de la nuit sont mes choix de conception.', 'The orders of magnitude come from public documents; the screens, thresholds and night scenario are my design choices.')}
-          </p>
-          <p>
-            {t('Prochaine étape : confronter le prototype à des équipes de chantier. Si c’est ton métier, écris-moi.', 'Next step: put the prototype in front of site crews. If this is your job, write to me.')}
-          </p>
-        </Chap>
+        {/* cab mode and the system */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('Le mode cabine', 'Cab mode')} depth="−22 m" title={t('La nuit, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, a white screen dazzles. Every screen also exists in dark.')}>
+          <p>{t('Mêmes repères, mêmes hachures. Seule la ligne du présent passe en jaune-vert, pour rester visible du coin de l’œil. Chaque couleur a un seul sens, et tout le produit change de thème sans redessiner un composant.', 'Same landmarks, same hatches. Only the line of the present turns yellow-green, to stay visible out of the corner of the eye. Each colour has one meaning, and the whole product changes theme without redrawing a component.')}</p>
+        </Scene>
+        <div className="mt-10 md:mt-[6vh]">
+          <Compare
+            pairs={[
+              { name: t('Anomalie', 'Anomaly'), day: '/colosse/v2/2-anomalie-day.webp', night: '/colosse/v2/2-anomalie-cab.webp', alt: t('Anomalie', 'Anomaly') },
+              { name: t('Pilotage', 'Driving'), day: '/colosse/v2/1-pilotage-day.webp', night: '/colosse/v2/1-pilotage-cab.webp', alt: t('Pilotage', 'Driving') },
+            ]}
+          />
+        </div>
+        <div className="mt-8">
+          <details className="group">
+            <summary className="cursor-pointer list-none text-[13px] text-black/60 [&::-webkit-details-marker]:hidden"><span className="inline-block w-4 group-open:rotate-45 transition-transform">+</span>{t('Le système : tokens, couleurs, hachures', 'The system: tokens, colours, hatches')}</summary>
+            <div className="mt-4"><ColosseSystem /></div>
+          </details>
+        </div>
 
-        {/* SOURCES */}
-        <section className="mt-16">
-          <div className="text-black/55 border-t border-black/15 pt-2 mb-3">{t('Sources', 'Sources')}</div>
+        {/* the prototype */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('Le prototype', 'The prototype')} depth="−22 m" title={t('Fais avancer la machine. Décide quoi faire face au vide. Passe la main au matin.', 'Move the machine forward. Decide what to do about the void. Hand over to the morning.')} />
+        <div className="mt-10 md:mt-[6vh]">
+          <div className="border border-black/15 md:hidden">
+            <Media video src="/colosse/colosse-prototype-v2.mp4" width={1622} height={1208} alt={t('Vidéo du prototype : la machine détecte le vide, le pilote choisit l’option A, puis la relève de 6 h', 'Prototype video: the machine detects the void, the driver picks option A, then the 6 am handover')} />
+          </div>
+          <div className="hidden aspect-[16/9] w-full border border-black/15 md:block">
+            <iframe src="/colosse/prototype/index.html" title={t('Prototype Colosse', 'Colosse prototype')} className="h-full w-full" loading="lazy" />
+          </div>
+          <p className="mt-3 text-[13px]">
+            <a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')} →</a>
+            <span className="text-black/50 md:hidden"> {t('(à essayer sur ordinateur)', '(try it on a computer)')}</span>
+          </p>
+        </div>
+
+        {/* what I would test first */}
+        <Scene className="pt-24 md:pt-[22vh]" name={t('La suite', 'What’s next')} depth={t('Arrivée', 'Arrived')} title={t('Ce que je teste d’abord : la relève seule, sur une tablette, sans toucher à la conduite.', 'What I test first: the handover alone, on a tablet, without touching the driving.')}>
+          <p>{t('Le pilotage d’un tunnelier est un système certifié que personne ne remplace par un prototype. La première version lit les données que la machine enregistre déjà et les dessine le long du tunnel : elle se livre sans rien modifier, et elle teste le langage de la coupe en grandeur réelle.', 'A TBM’s control system is certified and nobody replaces it with a prototype. The first version reads the data the machine already records and draws it along the tunnel: it ships without changing anything, and tests the section language at full scale.')}</p>
+          <p>{t('Les ordres de grandeur viennent de documents publics ; les écrans, les seuils et le scénario sont mes choix de conception. Prochaine étape : confronter le prototype à des équipes de chantier. Si c’est ton métier, écris-moi.', 'The orders of magnitude come from public documents; the screens, thresholds and scenario are my design choices. Next step: put the prototype in front of site crews. If this is your job, write to me.')}</p>
+        </Scene>
+        <div className="mt-8 md:mt-[5vh]">
+          <p className="text-[13px] text-black/50">{t('Trois paris, et ce qui me ferait changer d’avis', 'Three bets, and what would change my mind')}</p>
+          {bets.map((x, i) => (
+            <div key={i} className="grid grid-cols-1 gap-x-3 gap-y-2 border-t border-black/15 py-5 md:grid-cols-12">
+              <p className="text-[20px] font-medium leading-[1.2] tracking-[-0.02em] md:col-span-5 md:text-[clamp(19px,1.4vw,24px)]"><span className="tabular-nums text-black/35">{i + 1} </span>{x.h}</p>
+              <p className="text-[14px] leading-[1.55] md:col-span-3 md:col-start-7 md:text-[13px]"><span className="text-black/50">{t('J’observerais : ', 'I would watch: ')}</span>{x.o}</p>
+              <p className="text-[14px] leading-[1.55] md:col-span-3 md:text-[13px]"><span className="text-black/50">{t('Changerait la conception : ', 'Would change the design: ')}</span>{x.w}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* sources */}
+        <section className="mt-20 text-[13px]">
+          <div className="mb-3 border-t border-black/15 pt-2 text-black/50">{t('Sources', 'Sources')}</div>
           <ol className="space-y-1">
             {sources.map((s) => (
               <li key={s.n} id={`src-${s.n}`} className="flex gap-3">
-                <span className="text-black/55 w-4">{s.n}</span>
-                <a href={s.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                  {s.label}
-                </a>
+                <span className="w-4 text-black/50">{s.n}</span>
+                <a href={s.href} target="_blank" rel="noreferrer" className="underline underline-offset-2">{s.label}</a>
               </li>
             ))}
           </ol>
+          <p className="mt-3 text-black/50">{t('Normes citées : ANSI/ISA-101.01 (interfaces de supervision industrielle), EEMUA 191 (gestion des alarmes), Endsley 1995 (conscience de la situation).', 'Standards cited: ANSI/ISA-101.01 (industrial supervision interfaces), EEMUA 191 (alarm management), Endsley 1995 (situation awareness).')}</p>
         </section>
-
       </div>
       <NextProject path="/colosse" />
     </main>

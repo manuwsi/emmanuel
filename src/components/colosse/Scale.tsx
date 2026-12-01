@@ -51,8 +51,8 @@ export default function Scale() {
   return (
     <div ref={ref} className="relative h-[280vh]">
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
-        <div className="absolute left-2 md:left-3 top-16 md:top-20 z-10 text-[14px] leading-[1.6] md:text-[13px]" data-chapter={t('01 → L’échelle', '01 → The scale')}>
-          <div className="text-black/55">{t('01 → L’échelle', '01 → The scale')}</div>
+        <div className="absolute left-2 md:left-3 top-16 md:top-20 z-10 text-[14px] leading-[1.6] md:text-[13px]" data-chapter={t('L’échelle', 'The scale')}>
+          <div className="text-black/55">{t('L’échelle', 'The scale')}</div>
           <div key={stage.big} className="mt-3 text-[14vw] md:text-[4.6vw] leading-[0.85] tracking-[-0.05em] font-medium tabular-nums">
             {stage.big}
           </div>

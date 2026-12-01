@@ -11,6 +11,7 @@ import { useTT } from './typo';
 import Specimen from './carte/Specimen';
 import Band from './Band';
 import States from './States';
+import Etat from './Etat';
 import Constellation from './Constellation';
 import Ledger from './Ledger';
 
@@ -194,25 +195,35 @@ export default function Page() {
           <p className="mt-6 text-[13px] text-black/50">{t('Seuils de conception, à calibrer sur de vraies ventes.', 'Design thresholds, to be calibrated on real sales.')}</p>
         </div>
 
-        {/* en boutique : trois gestes, dans l'ordre où ils arrivent */}
-        <div className="mt-24 md:mt-[20vh]">
-          <p className="text-[13px] text-black/50">{t('En boutique · scanner, vérifier, décider', 'In the shop · scan, check, decide')}</p>
-          <div className="mt-8 grid grid-cols-12 items-start gap-x-3 gap-y-14 md:mt-12">
-            {[
-              { k: 'scan', cls: 'col-span-8 md:col-span-3 md:col-start-1', n: t('Scanner', 'Scan'), d: t('La carte est reconnue sans réseau. Il ne reste qu’à recopier le prix de l’étiquette.', 'The card is recognised offline. All that is left is copying the price on the label.'), alt: t('Écran Scanner : Reshiram ex reconnue, saisie du prix de l’étiquette, 57 800 ¥', 'Scan screen: Reshiram ex recognised, entering the label price, ¥57,800') },
-              { k: 'etat', cls: 'col-span-8 col-start-5 md:col-span-3 md:col-start-5 md:mt-[12vh]', n: t('Vérifier l’état', 'Check the condition'), d: t('Quatre points à regarder sous la lampe. Une rayure fait passer la carte de A− à B+ : la fourchette descend, et l’achat n’est presque plus rentable.', 'Four points to look at under the lamp. One scratch takes the card from A− to B+: the range drops, and the purchase hardly pays off any more.'), alt: t('Écran État : coins et bords nets, une rayure fine en surface, état constaté B+, fourchette de 262 à 331 €, marge nette de −51 à +18 €', 'Condition screen: clean corners and edges, one fine surface scratch, grade observed B+, range €262 to €331, net margin −€51 to +€18') },
-              { k: 'panier', cls: 'col-span-8 md:col-span-3 md:col-start-9 md:mt-[24vh]', n: t('Le comptoir', 'The counter'), d: t('Deux cartes dépassent la franchise de 16 €. La valeur d’une carte ne se partage pas : l’app chiffre ce que coûte de garder les deux.', 'Two cards exceed the allowance by €16. A card’s value cannot be split: the app prices what keeping both would cost.'), alt: t('Écran Comptoir : deux cartes pour 82 600 ¥, soit 446 € pour une franchise de 430 € ; déclarer Gol D. Roger coûterait 31 €', 'Counter screen: two cards for ¥82,600, i.e. €446 against a €430 allowance; declaring Gol D. Roger would cost €31') },
-            ].map((x, i) => (
-              <figure key={x.k} className={x.cls}>
-                <Screen src={t(`/foil/v3/${x.k}.webp`, `/foil/v3/${x.k}-en.webp`)} alt={x.alt} delay={i * 0.1} />
-                <figcaption className="mt-4 text-[13px] leading-[1.4]">
-                  <span className="font-medium">{x.n}</span>
-                  <span className="mt-1 block text-black/50 [text-wrap:pretty]">{x.d}{x.k === 'panier' && <Src n={1} />}</span>
-                </figcaption>
-              </figure>
-            ))}
+        {/* en boutique : le doute au scan, puis l'état, qu'on peut essayer */}
+        <div className="mt-24 md:mt-[22vh]">
+          <p className="text-[13px] text-black/50">{t('En boutique · reconnaître, vérifier, décider', 'In the shop · recognise, check, decide')}</p>
+          <div className="mt-8 grid grid-cols-12 items-start gap-x-3 md:mt-12">
+            <figure className="col-span-8 md:col-span-3 md:col-start-1">
+              <Screen src={t('/foil/v3/scan.webp', '/foil/v3/scan-en.webp')} alt={t('Écran Scanner : deux versions de Reshiram ex se ressemblent, une loupe montre le numéro en bas à gauche, qui tranche', 'Scan screen: two versions of Reshiram ex look alike, a loupe shows the number at the bottom left, which settles it')} />
+              <figcaption className="mt-4 max-w-[34ch] text-[13px] leading-[1.4] text-black/50 [text-wrap:pretty]">{t('Deux versions d’une même carte peuvent valoir du simple au triple. Le scan montre où regarder plutôt que de trancher seul.', 'Two versions of the same card can differ threefold in value. The scan shows where to look rather than deciding alone.')}</figcaption>
+            </figure>
+            <figure className="col-span-8 col-start-5 mt-14 md:col-span-3 md:col-start-5 md:mt-[16vh]">
+              <Screen src={t('/foil/v3/etat.webp', '/foil/v3/etat-en.webp')} alt={t('Écran État : coins et bords nets, une rayure fine en surface, état constaté B+, fourchette de 262 à 331 €', 'Condition screen: clean corners and edges, one fine surface scratch, grade observed B+, range €262 to €331')} delay={0.12} />
+            </figure>
+            <div className="col-span-12 mt-16 md:col-span-4 md:col-start-9 md:mt-[30vh]">
+              <Etat />
+            </div>
           </div>
-          <p className="mt-10 text-[13px] text-black/50">{t('Chiffres de démonstration ; la reconnaissance hors connexion est une intention de conception, non testée.', 'Demonstration figures; offline recognition is a design intent, not tested.')}</p>
+          <p className="mt-12 text-[13px] text-black/50 md:mt-16">{t('Fourchettes de démonstration ; la reconnaissance hors connexion est une intention de conception, non testée.', 'Demonstration ranges; offline recognition is a design intent, not tested.')}</p>
+        </div>
+
+        {/* le comptoir : deux cartes, une franchise */}
+        <div className="mt-24 grid grid-cols-12 items-center gap-x-3 md:mt-[20vh]">
+          <div className="col-span-12 md:col-span-7">
+            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.2, ease: EASE }} className="text-[96px] font-medium leading-[0.82] tracking-[-0.06em] tabular-nums md:text-[clamp(120px,13vw,250px)]">
+              446<span className="text-black/25">/</span>430
+            </motion.p>
+            <Beat className="mt-8 md:mt-12" title={t('Deux cartes sur le comptoir, seize euros de trop.', 'Two cards on the counter, sixteen euros over.')}>
+              <p>{t('La franchise se compte carte par carte : la valeur d’une carte ne se partage pas, et celle qui dépasse est taxée en entier. Avant de payer, l’app chiffre les deux issues : garder les deux et en déclarer une, ou en laisser une.', 'The allowance is counted card by card: a card’s value cannot be split, and the one that exceeds it is taxed in full. Before paying, the app prices both outcomes: keep both and declare one, or leave one.')}<Src n={1} /></p>
+            </Beat>
+          </div>
+          <Screen className="col-span-8 col-start-3 mt-12 md:col-span-3 md:col-start-9 md:mt-0" src={t('/foil/v3/panier.webp', '/foil/v3/panier-en.webp')} alt={t('Écran Comptoir : deux cartes pour 82 600 ¥, soit 446 € pour une franchise de 430 € ; déclarer Gol D. Roger coûterait 31 €', 'Counter screen: two cards for ¥82,600, i.e. €446 against a €430 allowance; declaring Gol D. Roger would cost €31')} />
         </div>
 
         {/* collectionner : l'app s'ouvre sur la collection */}

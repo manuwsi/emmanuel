@@ -137,21 +137,25 @@ def corner(x, y, dx, dy):
 
 
 def scan():
-    # la carte posée sur le comptoir, dans le viseur ; reconnue : son nom arrive en bas, le prix de l'étiquette reste à saisir
-    cw, ch, cx, cy = 186, 260, 102, 116
-    fr = ''.join(corner(*a) for a in ((cx - 12, cy - 12, 1, 1), (cx + cw + 12, cy - 12, -1, 1), (cx - 12, cy + ch + 12, 1, -1), (cx + cw + 12, cy + ch + 12, -1, -1)))
-    keys = ''.join(f'<span style="width:33.33%;text-align:center;padding:9px 0;font-size:22px;font-weight:300">{k}</span>' for k in ('1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'))
-    return page(f"""<div style="position:absolute;inset:0;background:radial-gradient(90% 46% at 50% 36%,#2a2c31 0%,#0b0c0f 62%,#050608 100%)"></div>
+    # le moment du doute : deux versions de la même carte se ressemblent ; l'app montre où regarder, et ce que ça change
+    cw, ch, cx, cy = 176, 246, 34, 112
+    zx, zy, zs = 236, 150, 120   # la loupe : le coin bas gauche de la carte, agrandi
+    def ver(n, sub, val, on):
+        dot = '<span style="width:16px;height:16px;border-radius:50%;background:#f2f2f4;display:inline-block"></span>' if on else '<span style="width:16px;height:16px;border-radius:50%;border:1.4px solid rgba(255,255,255,.5);display:inline-block"></span>'
+        return f'<div style="display:flex;gap:14px;align-items:center;padding:15px 0;border-top:1px solid rgba(255,255,255,.09)">{dot}<div style="flex:1"><div style="font-size:15.5px;font-weight:500;letter-spacing:-.01em">{n}</div><div class="mut" style="font-size:12px;margin-top:2px">{sub}</div></div><div style="text-align:right;font-size:15px" class="{"" if on else "mut"}">{val}</div></div>'
+    return page(f"""<div style="position:absolute;inset:0;background:radial-gradient(90% 46% at 40% 30%,#2a2c31 0%,#0b0c0f 62%,#050608 100%)"></div>
 {sb()}<div class="top"><span>Fermer</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f2f2f4;margin-right:7px;vertical-align:1px"></span>Akihabara</span></div>
 <img class="card" src="{RES}" style="position:absolute;left:{cx}px;top:{cy}px;width:{cw}px;transform:rotate(-1.6deg);box-shadow:0 40px 60px -20px #000">
-<svg width="390" height="844" style="position:absolute;left:0;top:0">{fr}</svg>
-<div style="position:absolute;left:0;right:0;top:{cy + ch + 28}px;text-align:center;font-size:12px" class="mut">Reconnue en 0,4 s · hors connexion</div>
-<div style="position:absolute;left:0;right:0;bottom:0;background:#0d0e12;border-radius:26px 26px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.08);padding:20px 22px 22px">
-<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:17px;font-weight:500;letter-spacing:-.01em">Reshiram ex</div><div class="mut" style="font-size:12.5px;margin-top:2px">174/086 · Black White Rare · JP</div></div><span class="chip">Pas elle ?</span></div>
-<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Prix sur l’étiquette</span><span class="mut" style="font-size:12px">en yens</span></div>
-<div class="num" style="font-size:44px;margin-top:8px">57 800<span style="display:inline-block;width:1.5px;height:38px;background:#f2f2f4;margin-left:4px;vertical-align:-4px"></span><span style="font-size:20px;letter-spacing:-.02em" class="mut"> ¥</span></div>
-<div style="display:flex;flex-wrap:wrap;margin:10px -8px 0">{keys}</div>
-<div class="btn w" style="margin-top:8px">Voir ce qu’elle vaut</div></div>""")
+<div style="position:absolute;left:{cx + 2}px;top:{cy + ch - 30}px;width:46px;height:22px;border:1.4px solid #f2f2f4;border-radius:4px"></div>
+<svg width="390" height="500" style="position:absolute;left:0;top:0"><line x1="{cx + 48}" y1="{cy + ch - 19}" x2="{zx}" y2="{zy + zs / 2}" stroke="#f2f2f4" stroke-width="1" stroke-dasharray="2 4"/></svg>
+<div style="position:absolute;left:{zx}px;top:{zy}px;width:{zs}px;height:{zs}px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.4px #f2f2f4,0 20px 40px -10px #000;background:#ddd url('{RES}') no-repeat;background-size:{zs * 5.6:.0f}px auto;background-position:-58px {-(zs * 5.6 * 900 / 645) + zs + 4:.0f}px"></div>
+<div style="position:absolute;left:{zx}px;top:{zy + zs + 12}px;width:{zs}px;text-align:center;font-size:12px" class="mut">Le numéro, en bas à gauche</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#0d0e12;border-radius:26px 26px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.08);padding:22px 22px 30px">
+<div class="lab">Reshiram ex · deux versions se ressemblent</div>
+<div class="ttl" style="font-size:23px;margin-top:10px">C’est le numéro qui tranche.</div>
+<div style="margin-top:16px">{ver('174/086', 'Black White Rare · tout en relief', '300 – 380 €', True)}{ver('Un autre numéro', 'même illustration, autre rareté', 'à vérifier', False)}<div style="border-top:1px solid rgba(255,255,255,.09)"></div></div>
+<div class="mut" style="font-size:12px;margin-top:14px">Reconnue hors connexion. Les fourchettes se mettent à jour au prochain réseau.</div>
+<div class="btn w" style="margin-top:18px">C’est la 174/086</div></div>""")
 
 
 def etat():
@@ -173,7 +177,7 @@ def etat():
 <div style="position:relative;padding:14px 22px 0"><div class="lab">État constaté</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:8px"><div class="num" style="font-size:64px">B+</div><div class="mut" style="font-size:13.5px">déclaré A− par la boutique</div></div></div>
 <div style="position:relative;margin:18px 22px 0">{chk('1', 'Coins', 'nets')}{chk('2', 'Bords', 'nets')}{chk('3', 'Surface', 'une rayure fine', False, 'visible en inclinant, sous la lampe')}{chk('4', 'Centrage', 'à regarder', False)}</div>
 <div style="position:relative;margin:34px 22px 0"><div style="display:flex;justify-content:space-between"><span class="lab">Valeur en Europe, à cet état</span><span class="mut" style="font-size:11px">9 ventes · 30 j</span></div><svg width="{w}" height="72" style="display:block;margin:10px -4px 0">{s}</svg></div>
-<div style="position:relative;margin:8px 22px 0"><div class="row" style="padding:14px 0"><span class="mut">Marge nette</span><span style="font-size:17px;font-weight:500;text-align:right">−51 à +18 €<div class="mut" style="font-size:11.5px;margin-top:3px;font-weight:400">elle était de −13 à +63 €</div></span></div><div class="row" style="padding:14px 0"><span class="mut">Incertitude</span><span style="text-align:right">Moyenne<div class="mut" style="font-size:11.5px;margin-top:3px">peu de ventes · état vérifié</div></span></div></div>
+<div style="position:relative;margin:8px 22px 0"><div class="row" style="padding:14px 0"><span class="mut">Marge nette</span><span style="font-size:17px;font-weight:500;text-align:right">−49 à +16 €<div class="mut" style="font-size:11.5px;margin-top:3px;font-weight:400">elle était de −13 à +63 €</div></span></div><div class="row" style="padding:14px 0"><span class="mut">Incertitude</span><span style="text-align:right">Moyenne<div class="mut" style="font-size:11.5px;margin-top:3px">peu de ventes · état vérifié</div></span></div></div>
 <div style="position:absolute;left:22px;right:22px;bottom:34px;display:flex;gap:10px"><div class="btn o" style="flex:1">Reprendre</div><div class="btn w" style="flex:1">Centrage</div></div>""")
 
 
@@ -206,6 +210,16 @@ S = {'scan': scan, 'etat': etat, 'panier': panier, 'chasse': chasse} if __import
 
 # ------------------------------------------------------------------ English variants (phrases first, then figures)
 EN = [
+    ('Reconnue hors connexion. Les fourchettes se mettent à jour au prochain réseau.', 'Recognised offline. Ranges update at the next connection.'),
+    ('Reshiram ex · deux versions se ressemblent', 'Reshiram ex · two versions look alike'),
+    ('même illustration, autre rareté', 'same artwork, another rarity'),
+    ('Black White Rare · tout en relief', 'Black White Rare · fully embossed'),
+    ('C’est le numéro qui tranche.', 'The number settles it.'),
+    ('Le numéro, en bas à gauche', 'The number, bottom left'),
+    ('C’est la 174/086', 'It is 174/086'),
+    ('Un autre numéro', 'Another number'),
+    ('à vérifier', 'to check'),
+    ('300 – 380 €', '€300 – 380'),
     ('16 € au-dessus. <span class="mut">La valeur d’une carte ne se partage pas : l’une des deux serait taxée en entier à l’arrivée.</span>', '€16 over. <span class="mut">A card’s value cannot be split: one of the two would be taxed in full on arrival.</span>'),
     ('Pour chaque carte, le prix en boutique au-dessous duquel la revente en Europe reste rentable.', 'For each card, the shop price below which reselling in Europe still pays off.'),
     ('Garder les deux, déclarer Gol D. Roger', 'Keep both, declare Gol D. Roger'),
@@ -232,7 +246,7 @@ EN = [
     ('déclaré 380 €', 'declared €380'),
     ('État constaté', 'Grade observed'),
     ('12 – 19 nov.', '12 – 19 Nov'),
-    ('−51 à +18 €', '−€51 to +€18'),
+    ('−49 à +16 €', '−€49 to +€16'),
     ('+22 à +71 €', '+€22 to +€71'),
     ('446 / 430 €', '€446 / 430'),
     ('à regarder', 'to check'),

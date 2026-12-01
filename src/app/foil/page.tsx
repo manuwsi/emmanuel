@@ -39,6 +39,15 @@ function Screen({ src, alt, w = 1170, h = 2532, className = '', delay = 0 }: { s
   );
 }
 
+/** Une image éditoriale : apparition lente, sans zoom. */
+function Photo({ src, alt }: { src: string; alt: string }) {
+  return (
+    <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10%' }} transition={{ duration: 1.4, ease: EASE }}>
+      <Image src={src} alt={alt} width={1920} height={2400} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
+    </motion.div>
+  );
+}
+
 function Src({ n }: { n: number }) {
   return (
     <a href={`#src-${n}`} className="ml-0.5 align-super text-[10px] text-black/55">
@@ -137,20 +146,26 @@ export default function Page() {
           <p>{t('La fourchette est la moitié centrale des ventes récentes en Europe, pour l’état déclaré. La ligne pointillée est le prix de revente au-delà duquel l’achat devient rentable, frais, envoi et détaxe compris. Peu de ventes, ou un état non vérifié, élargissent l’incertitude.', 'The range is the middle half of recent sales in Europe, for the declared condition. The dotted line is the resale price above which the purchase pays off, fees, shipping and tax refund included. Few sales, or an unchecked condition, widen the uncertainty.')}</p>
           <p>{t('Chiffres de démonstration, calés sur des prix publics de 2026 : 57 800 ¥ pour cette carte en état A− dans une grande boutique d’Akihabara.', 'Demonstration figures, set against public 2026 prices: ¥57,800 for this card in A− condition in a large Akihabara shop.')}<Src n={4} /></p>
         </Scene>
-        <div className="mt-12 grid grid-cols-12 items-center gap-x-3 md:mt-[8vh]">
-          <div className="col-span-12 md:col-span-7 md:col-start-1">
+        <div className="mt-12 grid grid-cols-12 items-end gap-x-3 md:mt-[8vh]">
+          <figure className="col-span-12 md:col-span-6">
+            <Photo src="/foil/v3/inspection.jpg" alt={t('Une main gantée incline Reshiram ex sous une lampe pour vérifier sa surface, une loupe floue au premier plan', 'A gloved hand tilts Reshiram ex under a lamp to check its surface, a blurred loupe in the foreground')} />
+            <figcaption className="mt-2 text-[13px] text-black/50">{t('Vérifier l’état, sous la lampe · image de concept, la vraie carte incrustée', 'Checking the condition, under the lamp · concept image, the real card composited')}</figcaption>
+          </figure>
+          <Screen className="col-span-8 col-start-5 mt-8 md:col-span-3 md:col-start-9 md:mt-0 md:mb-[6vh]" src="/foil/v3/opportunite.webp" alt={t('Écran Opportunité : Reshiram ex à 57 800 ¥, fourchette de 300 à 380 €, marge nette de −13 à +63 €, incertitude moyenne', 'Opportunity screen: Reshiram ex at ¥57,800, range €300 to €380, net margin −€13 to +€63, medium uncertainty')} delay={0.15} />
+        </div>
+        <div className="mt-16 grid grid-cols-12 items-end gap-x-3 md:mt-[14vh]">
+          <div className="col-span-12 md:col-span-8">
             <Band />
-            <div className="mt-8 grid grid-cols-1 gap-5 text-[14px] leading-[1.5] md:grid-cols-3 md:gap-3 md:text-[13px]">
-              {[
-                [t('La fourchette', 'The range'), t('la moitié centrale des 12 ventes', 'the middle half of the 12 sales')],
-                [t('Le seuil', 'The threshold'), t('314 €, là où l’achat devient rentable', '€314, where the purchase pays off')],
-                [t('L’incertitude', 'The uncertainty'), t('moyenne : peu de ventes, état non vérifié', 'medium: few sales, unchecked condition')],
-              ].map(([k, v]) => (
-                <p key={k} className="border-t border-black/15 pt-2"><span className="font-medium">{k}</span> <span className="text-black/60">{v}</span></p>
-              ))}
-            </div>
           </div>
-          <Screen className="col-span-8 col-start-3 mt-12 md:col-span-3 md:col-start-10 md:mt-0" src="/foil/v3/opportunite.webp" alt={t('Écran Opportunité : Reshiram ex à 57 800 ¥, fourchette de 300 à 380 €, marge nette de −13 à +63 €, incertitude moyenne', 'Opportunity screen: Reshiram ex at ¥57,800, range €300 to €380, net margin −€13 to +€63, medium uncertainty')} delay={0.15} />
+          <div className="col-span-12 mt-8 grid grid-cols-1 gap-5 text-[14px] leading-[1.5] md:col-span-3 md:col-start-10 md:mt-0 md:text-[13px]">
+            {[
+              [t('La fourchette', 'The range'), t('la moitié centrale des 12 ventes', 'the middle half of the 12 sales')],
+              [t('Le seuil', 'The threshold'), t('314 €, là où l’achat devient rentable', '€314, where the purchase pays off')],
+              [t('L’incertitude', 'The uncertainty'), t('moyenne : peu de ventes, état non vérifié', 'medium: few sales, unchecked condition')],
+            ].map(([k, v]) => (
+              <p key={k} className="border-t border-black/15 pt-2"><span className="font-medium">{k}</span> <span className="text-black/60">{v}</span></p>
+            ))}
+          </div>
         </div>
 
         {/* valoriser : ce qu'il reste vraiment */}
@@ -164,6 +179,12 @@ export default function Page() {
             <Ledger />
           </div>
         </div>
+
+        {/* une pause : la collection conservée */}
+        <figure className="mx-auto mt-24 w-full md:mt-[24vh] md:w-[50%]">
+          <Photo src="/foil/v3/planche.jpg" alt={t('Vue de dessus, sur un fond gris : Reshiram ex et Zekrom ex dans deux étuis en acrylique, une paire de gants de coton et une règle en laiton', 'Top view on grey: Reshiram ex and Zekrom ex in two acrylic cases, a pair of cotton gloves and a brass ruler')} />
+          <figcaption className="mt-2 text-[13px] text-black/50">{t('Noir, blanc · image de concept, les vraies cartes incrustées', 'Black, white · concept image, the real cards composited')}</figcaption>
+        </figure>
 
         {/* collectionner : l'histoire de chaque carte */}
         <Scene className="pt-24 md:pt-[24vh]" name={t('Collectionner', 'Collect')} title={t('Chaque carte garde son histoire, pas seulement son prix.', 'Each card keeps its story, not just its price.')}>

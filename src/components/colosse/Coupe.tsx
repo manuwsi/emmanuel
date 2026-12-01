@@ -58,9 +58,11 @@ export default function Coupe({ className = '' }: { className?: string }) {
 
       {/* the ground: hatches, a line between layers, the name of each in its layer */}
       <g clipPath="url(#cp-ground)">
+        {/* the ground itself, printed light under the drawing: fill, marl, limestone, each in its own band (concept image) */}
+        <image href="/colosse/v2/strates.jpg" x="112" y={y(0)} width="1088" height={27.8 * S} preserveAspectRatio="none" />
         {layers.map((l) => (
           <g key={l.id}>
-            <rect x="112" y={y(l.a)} width="1088" height={(l.b - l.a) * S} fill={`url(#cp-${l.id})`} opacity=".42" />
+            <rect x="112" y={y(l.a)} width="1088" height={(l.b - l.a) * S} fill={`url(#cp-${l.id})`} opacity={l.id === 'argi' ? 0.42 : 0.22} />
             <line x1="112" x2="1200" y1={y(l.b)} y2={y(l.b)} stroke="currentColor" strokeOpacity=".5" strokeWidth=".8" />
             <text x="124" y={y(l.a) + 16} fontSize="10.5" letterSpacing="1" fill="var(--paper, #fff)" stroke="var(--paper, #fff)" strokeWidth="5" paintOrder="stroke" dy="0.35em">{t(l.fr, l.en)}</text>
             <text x="124" y={y(l.a) + 16} fontSize="10.5" letterSpacing="1" fill="currentColor" fillOpacity=".75" dy="0.35em">{t(l.fr, l.en)}</text>

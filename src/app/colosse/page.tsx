@@ -308,9 +308,9 @@ function Case() {
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-28 md:grid-cols-12 md:items-center md:pt-[24vh]">
           <figure className="md:col-span-7">
             <div className="bg-[#050506]">
-              <Image src="/colosse/roue.jpg" alt={t('Image de concept : la roue de coupe d’un tunnelier, dix mètres de diamètre, dans son puits, sous une seule lampe de chantier ; une personne se tient devant', 'Concept image: the cutterhead of a tunnel boring machine, ten metres across, in its shaft under one site lamp; a person stands in front of it')} width={2400} height={1500} sizes="(max-width: 768px) 100vw, 58vw" quality={88} className="block h-auto w-full" />
+              <Image src={`${V}puits.jpg`} alt={t('Image de concept : vue plongeante dans un puits de lancement circulaire, de nuit ; au fond, la machine posée sur le béton mouillé, et un homme seul dans le cercle de sa lampe', 'Concept image: looking straight down a round launch shaft at night; at the bottom, the machine on the wet concrete, and one man alone in the circle of his lamp')} width={1344} height={896} sizes="(max-width: 768px) 100vw, 58vw" quality={90} className="block h-auto w-full" />
             </div>
-            <Cap className="mt-2">{t('Image de concept · rendu 3D', 'Concept image · 3D render')}</Cap>
+            <Cap className="mt-2">{t('Image de concept · générée par IA, retouchée', 'Concept image · AI-generated, retouched')}</Cap>
           </figure>
           <div className="md:col-span-4 md:col-start-9">
             <p className={`${HX} max-w-[12ch]`}>{t('Dix mètres, 1 600 tonnes, sous Paris.', 'Ten metres, 1,600 tonnes, under Paris.')}</p>
@@ -326,7 +326,7 @@ function Case() {
           <figure className="md:col-span-5 md:col-start-6">
             <Coupe className="max-md:hidden" />
             <CoupeM className="md:hidden" />
-            <figcaption className={`${FT} mt-2`}>{t('Planche 01', 'Plate 01')}<span className={styles.mute}> · {t('la coupe, à l’échelle', 'the section, to scale')}</span></figcaption>
+            <figcaption className={`${FT} mt-2`}>{t('Planche 01', 'Plate 01')}<span className={styles.mute}> · {t('la coupe, à l’échelle ; le sol en image de concept', 'the section, to scale; the ground as a concept image')}</span></figcaption>
           </figure>
         </section>
 
@@ -388,7 +388,11 @@ function Case() {
           <div className="md:col-span-3">
             <Line>{t('La nuit, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, a white screen dazzles. Every screen also exists in dark.')}</Line>
           </div>
-          <div className="md:col-span-9 md:col-start-4">
+          <figure className="md:col-span-9 md:col-start-4">
+            <Image src={`${V}cabine.jpg`} alt={t('Image de concept : la cabine de pilotage la nuit ; le pilote, casque sur la tête, dans la seule lumière de l’écran Pilotage en mode cabine', 'Concept image: the driving cab at night; the driver, helmet on, in the only light of the Driving screen in cab mode')} width={1344} height={896} sizes="(max-width: 768px) 100vw, 74vw" quality={90} className="block h-auto w-full" />
+            <Cap className="mt-2">{t('Image de concept · photo générée par IA, l’écran Pilotage incrusté', 'Concept image · AI-generated photo, the Driving screen composited')}</Cap>
+          </figure>
+          <div className="md:col-span-9 md:col-start-4 md:mt-[8vh]">
             <Compare
               pairs={[
                 { name: t('Anomalie', 'Anomaly'), day: `${V}2-anomalie-day.webp`, night: `${V}2-anomalie-cab.webp`, alt: t('Anomalie', 'Anomaly') },

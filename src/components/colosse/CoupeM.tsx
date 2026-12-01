@@ -41,9 +41,10 @@ export default function CoupeM({ className = '' }: { className?: string }) {
       ))}
       <line x1="58" x2="58" y1={y(0)} y2={y(31)} stroke="currentColor" strokeOpacity=".6" />
       {/* the ground */}
+      <image href="/colosse/v2/strates-m.jpg" x="58" y={y(0)} width="318" height={27.8 * S} preserveAspectRatio="none" />
       {layers.map((l) => (
         <g key={l.id}>
-          <rect x="58" y={y(l.a)} width="318" height={(l.b - l.a) * S} fill={`url(#cm-${l.id})`} opacity=".42" />
+          <rect x="58" y={y(l.a)} width="318" height={(l.b - l.a) * S} fill={`url(#cm-${l.id})`} opacity={l.id === 'argi' ? 0.42 : 0.22} />
           <line x1="58" x2="376" y1={y(l.b)} y2={y(l.b)} stroke="currentColor" strokeOpacity=".5" strokeWidth=".8" />
           <text x="66" y={y(l.a) + 12} fontSize="8.5" letterSpacing="1" fill="var(--paper, #fff)" stroke="var(--paper, #fff)" strokeWidth="4" paintOrder="stroke" dy="0.35em">{t(l.fr, l.en)}</text>
           <text x="66" y={y(l.a) + 12} fontSize="8.5" letterSpacing="1" fill="currentColor" fillOpacity=".75" dy="0.35em">{t(l.fr, l.en)}</text>

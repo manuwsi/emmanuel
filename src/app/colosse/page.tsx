@@ -170,8 +170,8 @@ export default function Colosse() {
         </p>
       </section>
       <figure className="mx-auto mt-10 w-full max-w-[1480px] px-2 md:mt-[6vh] md:px-3">
-        <Media crisp priority src="/colosse/v2/tablette-anomalie.jpg" alt={t('Mise en situation : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'In context: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} />
-        <figcaption className="mt-2 text-center text-[13px] text-black/50">{t('Mise en situation · l’écran Anomalie sur une tablette de chantier', 'In context · the Anomaly screen on a site tablet')}</figcaption>
+        <Media crisp priority src="/colosse/v2/tablette-produit.jpg" alt={t('L’écran Anomalie de Colosse sur une tablette de chantier durcie, posée sur fond blanc', 'The Colosse Anomaly screen on a rugged site tablet, on a white background')} width={2688} height={1792} />
+        <figcaption className="mt-2 text-center text-[13px] text-black/50">{t('Image de concept · photo générée, l’écran Colosse réel incrusté', 'Concept image · generated photo, the real Colosse screen composited')}</figcaption>
       </figure>
 
       {/* the thirty-second read */}
@@ -270,11 +270,11 @@ export default function Colosse() {
           <p>{t('L’écran ne décide pas : il propose trois options avec leur effet en surface, le tassement estimé sous l’école. L’ingénieur de quart, qui supervise le pilote, choisit, et son choix est enregistré avec ce qu’il savait à ce moment-là.', 'The screen does not decide: it offers three options with their effect at the surface, the estimated settlement under the school. The shift engineer, who supervises the driver, chooses, and the choice is recorded with what he knew at that moment.')}</p>
         </Scene>
         <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-10 md:mt-[6vh] md:grid-cols-12">
-          <figure className="md:col-span-4">
-            <Image src="/colosse/v2/2-anomalie-day-decision.webp" alt={t('La décision : trois options et leur effet sous l’école, deux boutons', 'The decision: three options and their effect under the school, two buttons')} width={740} height={1330} unoptimized className="block h-auto w-full bg-white shadow-[0_22px_44px_-26px_rgba(0,0,0,0.38)] ring-1 ring-black/[0.06]" />
-            <figcaption className="mt-2 text-[13px] text-black/50">{t('Le panneau de décision, de jour', 'The decision panel, by day')}</figcaption>
+          <figure className="md:col-span-5">
+            <Image src="/colosse/v2/decision-gant.jpg" alt={t('Un doigt ganté sur le point d’appuyer sur « Appliquer A », l’écran Anomalie de Colosse sous la vitre', 'A gloved finger about to press “Apply A”, the Colosse Anomaly screen under the glass')} width={2048} height={2048} sizes="(max-width: 768px) 100vw, 40vw" quality={90} className="block h-auto w-full" />
+            <figcaption className="mt-2 text-[13px] text-black/50">{t('Rien ne part sans un humain · image de concept, l’écran réel incrusté', 'Nothing happens without a human · concept image, the real screen composited')}</figcaption>
           </figure>
-          <div className="md:col-span-7 md:col-start-6">
+          <div className="md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7">
             <p className="text-[13px] text-black/50">{t('Trois décisions, et ce qu’elles coûtent', 'Three decisions, and what they cost')}</p>
             {decisions.map((d, i) => (
               <div key={d.k} className="mt-4 border-t border-black/15 pt-4">
@@ -313,7 +313,11 @@ export default function Colosse() {
         <Scene className="pt-24 md:pt-[22vh]" name={t('Le mode cabine', 'Cab mode')} depth="−22 m" title={t('La nuit, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, a white screen dazzles. Every screen also exists in dark.')}>
           <p>{t('Mêmes repères, mêmes hachures. Seule la ligne du présent passe en jaune-vert, pour rester visible du coin de l’œil. Chaque couleur a un seul sens, et tout le produit change de thème sans redessiner un composant.', 'Same landmarks, same hatches. Only the line of the present turns yellow-green, to stay visible out of the corner of the eye. Each colour has one meaning, and the whole product changes theme without redrawing a component.')}</p>
         </Scene>
-        <div className="mt-10 md:mt-[6vh]">
+        <figure className="mt-10 md:mt-[6vh]">
+          <Image src="/colosse/v2/tablette-jour-cabine.jpg" alt={t('La même tablette, coupée en deux : l’écran Anomalie de jour à gauche, en mode cabine à droite', 'The same tablet, split in two: the Anomaly screen by day on the left, in cab mode on the right')} width={2688} height={1792} sizes="(max-width: 768px) 100vw, 90vw" quality={90} className="block h-auto w-full" />
+          <figcaption className="mt-2 text-[13px] text-black/50">{t('Le même écran, de jour et en cabine · image de concept, l’écran réel incrusté', 'The same screen, by day and in the cab · concept image, the real screen composited')}</figcaption>
+        </figure>
+        <div className="mt-10">
           <Compare
             pairs={[
               { name: t('Anomalie', 'Anomaly'), day: '/colosse/v2/2-anomalie-day.webp', night: '/colosse/v2/2-anomalie-cab.webp', alt: t('Anomalie', 'Anomaly') },

@@ -20,7 +20,7 @@ export default function Ledger() {
   const reveal = (i: number) => ({
     initial: still ? false : { opacity: 0, y: 12 },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-10%' },
+    viewport: { once: true, margin: '-10% 0px' },
     transition: { duration: 0.75, delay: i * 0.09, ease: EASE },
   });
   return (

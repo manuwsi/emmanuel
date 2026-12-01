@@ -53,7 +53,7 @@ def page(body):
 
 
 # ------------------------------------------------------------------ the value band (shared with the case)
-SALES = [288, 296, 301, 309, 318, 326, 333, 341, 352, 364, 377, 402]   # 12 ventes sur 30 j, démo
+SALES = [276, 285, 294, 304, 318, 331, 343, 357, 372, 388, 399, 412]   # 12 ventes sur 30 j, démo : six dans la fourchette (la moitié centrale)
 LO, HI, THR = 300, 380, 314
 
 
@@ -114,7 +114,7 @@ def fiche():
     s += ''.join(f'<text x="{x(v):.1f}" y="{y}" fill="#8d909a" font-size="10" text-anchor="{a_}" font-family="Geist">{t_}</text>' for v, t_, a_, y in lbl)
     R = lambda a, b: f'<div class="row" style="padding:10px 0;font-size:14px"><span class="mut">{a}</span><span>{b}</span></div>'
     return page(f"""{sb()}<div class="top"><span>‹ Collection</span><span>Pokémon · EN</span></div>
-<div style="position:relative;margin:12px auto 0;width:176px;padding:8px;border-radius:12px;background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 40%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 30px 60px -24px #000"><img class="card" src="{ZEK}" style="width:160px"></div>
+<div style="position:relative;margin:14px auto 0;width:216px;padding:9px;border-radius:12px;background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 40%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 30px 60px -24px #000"><img class="card" src="{ZEK}" style="width:198px"></div>
 <div style="position:relative;padding:18px 22px 0;display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-size:24px;font-weight:300;letter-spacing:-.035em">Zekrom ex</div><div class="mut" style="font-size:12.5px;margin-top:3px">172/086 · Black White Rare · Black Bolt</div></div></div>
 <div style="position:relative;margin:12px 22px 0"><div class="lab" style="margin-bottom:2px">Provenance</div>{R('Origine', 'Booster, le jour de sa sortie')}{R('Rareté', '≈ 1 booster sur 992')}{R('Protection', 'Toploader')}</div>
 <div style="position:relative;margin:12px 22px 0"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Valeur estimée</span><span class="chip" style="padding:3px 9px;font-size:11px">Incertitude élevée</span></div><div class="num" style="font-size:34px;margin-top:8px">497 – 642 €</div><svg width="{w}" height="52" style="display:block;margin-top:4px">{s}</svg><div class="mut" style="font-size:10.5px;margin-top:4px">Moyennes et tendance Cardmarket · 11 oct. 2026</div></div>{tab('Collection')}""")
@@ -133,17 +133,82 @@ def revente():
 
 S = {'accueil': accueil, 'opportunite': opportunite, 'fiche': fiche, 'revente': revente}
 
+# ------------------------------------------------------------------ English variants (phrases first, then figures)
+EN = [
+    ('57 800<span style="font-size:24px;letter-spacing:-.02em"> ¥</span>', '<span style="font-size:24px;letter-spacing:-.02em">¥</span>57,800'),
+    ('Hors franchise, avec le forfait de 2,5 % et la TVA de 20 %, il resterait ', 'Beyond the allowance, with the 2.5% flat duty and 20% VAT, you would keep '),
+    ('Ventes en Europe, version japonaise · relevé le 1 déc.', 'Sales in Europe, Japanese print · read on 1 Dec'),
+    ('Moyennes et tendance Cardmarket · 11 oct. 2026', 'Cardmarket averages and trend · 11 Oct 2026'),
+    ('vendue 360 €, dans la franchise du voyage', 'sold for €360, within the trip allowance'),
+    ('détaxe comprise, après frais et envoi', 'tax refund included, after fees and shipping'),
+    ('Payé · 57 800 ¥ au taux d’achat', 'Paid · ¥57,800 at the purchase rate'),
+    ('peu de ventes · état non vérifié', 'few sales · condition unchecked'),
+    ('Akihabara · 14 nov. · 57 800 ¥', 'Akihabara · 14 Nov · ¥57,800'),
+    ('TVA d’import · franchise 430 €', 'Import VAT · €430 allowance'),
+    ('Booster, le jour de sa sortie', 'Booster, on release day'),
+    ('Commission Cardmarket · 5 %', 'Cardmarket commission · 5%'),
+    ('Détaxe japonaise obtenue', 'Japanese tax refund received'),
+    ('≈ 312 € · 1 € = 185 ¥', '≈ €312 · €1 = ¥185'),
+    ('≈ 1 booster sur 992', '≈ 1 booster in 992'),
+    ('rentable au-delà de', 'pays off above'),
+    ('moy. 1 j 1 504 €', '1-day avg €1,504'),
+    ('3 900 – 4 600 €', '€3,900 – 4,600'),
+    ('Incertitude élevée', 'High uncertainty'),
+    ('État A− · déclaré', 'Grade A− · declared'),
+    ('Franchise du voyage', 'Trip allowance'),
+    ('Ce qu’il te reste', 'What you keep'),
+    ('12 ventes · 30 j', '12 sales · 30 d'),
+    ('moy. 7 j 841 €', '7-day avg €841'),
+    ('plus bas 230 €', 'lowest €230'),
+    ('Dernière arrivée', 'Latest arrival'),
+    ('Valeur en Europe', 'Value in Europe'),
+    ('Valeur estimée', 'Estimated value'),
+    ('Mettre en vente', 'List for sale'),
+    ('−13 à +63 €', '−€13 to +€63'),
+    ('312 / 430 €', '€312 / 430'),
+    ('497 – 642 €', '€497 – 642'),
+    ('Noter l’achat', 'Log the purchase'),
+    ('Garder en vue', 'Keep in view'),
+    ('Prix de vente', 'Sale price'),
+    ('Envoi assuré', 'Insured shipping'),
+    ('Prix demandé', 'Asking price'),
+    ('3 jeux<br>4 langues', '3 games<br>4 languages'),
+    ('Marge nette', 'Net margin'),
+    ('Incertitude', 'Uncertainty'),
+    ('‹ Scanner', '‹ Scan'),
+    ('>Scanner<', '>Scan<'),
+    ('Tout voir', 'See all'),
+    ('>Moyenne<', '>Medium<'),
+    ('>Voyage<', '>Trip<'),
+    ('>Ventes<', '>Sales<'),
+    ('>Vitrine<', '>Showcase<'),
+    ('>Origine<', '>Origin<'),
+    ('>Rareté<', '>Rarity<'),
+    ('>cartes<', '>cards<'),
+]
+
+
+def to_en(html):
+    import re
+    head, body = html.split('</head>', 1)
+    for fr, en in EN:
+        body = body.replace(fr, en)
+    body = re.sub(r'(\d{1,3}(?: \d{3})*) €', lambda m: '€' + m.group(1).replace(' ', ','), body)
+    return head + '</head>' + body
+
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=3)
         for k, f in S.items():
-            open(OUT + '_s.html', 'w').write(f())
-            await pg.goto('file://' + OUT + '_s.html')
-            await pg.evaluate('document.fonts.ready')
-            await pg.wait_for_timeout(400)
-            await pg.screenshot(path=f'{OUT}{k}.png')
+            for lang in ('', '-en'):
+                html = f() if not lang else to_en(f())
+                open(OUT + '_s.html', 'w').write(html)
+                await pg.goto('file://' + OUT + '_s.html')
+                await pg.evaluate('document.fonts.ready')
+                await pg.wait_for_timeout(400)
+                await pg.screenshot(path=f'{OUT}{k}{lang}.png')
         await b.close()
 
 asyncio.run(main())

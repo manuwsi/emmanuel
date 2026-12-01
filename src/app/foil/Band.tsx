@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useT } from '@/components/i18n';
 
 // Les mêmes données que l'écran Opportunité (démonstration calée sur des prix publics de 2026).
-const SALES = [288, 296, 301, 309, 318, 326, 333, 341, 352, 364, 377, 402];
+const SALES = [276, 285, 294, 304, 318, 331, 343, 357, 372, 388, 399, 412];   // six des douze dans la fourchette : la moitié centrale
 const LO = 300, HI = 380, THR = 314, A0 = 270, A1 = 420;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -17,7 +17,7 @@ export default function Band() {
   const show = (i: number, op: number) => ({
     initial: still ? false : { opacity: 0, y: 10 },
     whileInView: { opacity: op, y: 0 },
-    viewport: { once: true, margin: '-15%' },
+    viewport: { once: true, margin: '-12% 0px' },
     transition: { duration: 0.7, delay: 0.25 + i * 0.035, ease: EASE },
   });
 
@@ -29,7 +29,7 @@ export default function Band() {
           <circle key={i} cx={20 + i * 12} cy={base + 14} r={1.6} fill="#0a0a0a" opacity={0.22} />
         ))}
         {/* la fourchette */}
-        <motion.rect x={x(LO)} y={40} width={x(HI) - x(LO)} height={base - 40} fill="#0a0a0a" initial={still ? false : { opacity: 0 }} whileInView={{ opacity: 0.03 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 1.2, ease: EASE }} />
+        <motion.rect x={x(LO)} y={40} width={x(HI) - x(LO)} height={base - 40} fill="#0a0a0a" initial={still ? false : { opacity: 0 }} whileInView={{ opacity: 0.03 }} viewport={{ once: true, margin: '-12% 0px' }} transition={{ duration: 1.2, ease: EASE }} />
         {/* chaque vente : une colonne de points */}
         {SALES.map((v, i) => {
           const n = 4 + Math.round(3 * Math.exp(-(((v - 335) / 40) ** 2)));
@@ -39,7 +39,7 @@ export default function Band() {
           ));
         })}
         {/* le seuil de rentabilité */}
-        <motion.line x1={x(THR)} x2={x(THR)} y1={18} y2={base} stroke="#0a0a0a" strokeWidth={1.5} strokeDasharray="4 6" style={{ transformOrigin: `${x(THR)}px ${base}px` }} initial={still ? false : { scaleY: 0, opacity: 0 }} whileInView={{ scaleY: 1, opacity: 1 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 1.1, delay: 0.9, ease: EASE }} />
+        <motion.line x1={x(THR)} x2={x(THR)} y1={18} y2={base} stroke="#0a0a0a" strokeWidth={1.5} strokeDasharray="4 6" style={{ transformOrigin: `${x(THR)}px ${base}px` }} initial={still ? false : { scaleY: 0, opacity: 0 }} whileInView={{ scaleY: 1, opacity: 1 }} viewport={{ once: true, margin: '-12% 0px' }} transition={{ duration: 1.1, delay: 0.9, ease: EASE }} />
         <text x={x(THR) + 12} y={26} fontSize={17} fill="#0a0a0a">{t('rentable au-delà de 314 €', 'pays off above €314')}</text>
         {/* crochet de la fourchette */}
         <line x1={x(LO)} x2={x(HI)} y1={base + 44} y2={base + 44} stroke="#0a0a0a" strokeWidth={2} />

@@ -11,6 +11,8 @@ import More from '@/components/dot/More';
 import { Strip } from './Kit';
 import Specimen from './carte/Specimen';
 import Band from './Band';
+import States from './States';
+import Constellation from './Constellation';
 import Ledger from './Ledger';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -30,10 +32,24 @@ function Scene({ name, title, children, className = '' }: { name: string; title:
   );
 }
 
+/** Un temps plus court à l'intérieur d'une scène : une phrase moyenne, le détail replié. */
+function Beat({ title, children, className = '' }: { title: string; children?: ReactNode; className?: string }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={className}>
+      <h3 className="max-w-[22ch] text-[24px] font-medium leading-[1.08] tracking-[-0.035em] md:text-[clamp(26px,2.4vw,44px)]">{title}</h3>
+      {children && (
+        <div className="mt-4 max-w-[52ch] text-[15px] leading-[1.6] text-black/65 md:text-[14px]">
+          <More>{children}</More>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 /** Un écran de l'app, net, sans téléphone autour : l'interface ne se confond pas avec son support. */
 function Screen({ src, alt, w = 1170, h = 2532, className = '', delay = 0 }: { src: string; alt: string; w?: number; h?: number; className?: string; delay?: number }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10%' }} transition={{ duration: 1, delay, ease: EASE }} className={className}>
+    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1, delay, ease: EASE }} className={className}>
       <Image unoptimized src={src} alt={alt} width={w} height={h} className="block h-auto w-full rounded-[11.5%/5.3%] shadow-[0_50px_90px_-50px_rgba(0,0,0,0.6)] ring-1 ring-black/10" />
     </motion.div>
   );
@@ -42,7 +58,7 @@ function Screen({ src, alt, w = 1170, h = 2532, className = '', delay = 0 }: { s
 /** Une image éditoriale : apparition lente, sans zoom. */
 function Photo({ src, alt }: { src: string; alt: string }) {
   return (
-    <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10%' }} transition={{ duration: 1.4, ease: EASE }}>
+    <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.4, ease: EASE }}>
       <Image src={src} alt={alt} width={1920} height={2400} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
     </motion.div>
   );
@@ -151,7 +167,7 @@ export default function Page() {
             <Photo src="/foil/v3/inspection.jpg" alt={t('Une main gantée incline Reshiram ex sous une lampe pour vérifier sa surface, une loupe floue au premier plan', 'A gloved hand tilts Reshiram ex under a lamp to check its surface, a blurred loupe in the foreground')} />
             <figcaption className="mt-2 text-[13px] text-black/50">{t('Vérifier l’état, sous la lampe · image de concept, la vraie carte incrustée', 'Checking the condition, under the lamp · concept image, the real card composited')}</figcaption>
           </figure>
-          <Screen className="col-span-8 col-start-5 mt-8 md:col-span-3 md:col-start-9 md:mt-0 md:mb-[6vh]" src="/foil/v3/opportunite.webp" alt={t('Écran Opportunité : Reshiram ex à 57 800 ¥, fourchette de 300 à 380 €, marge nette de −13 à +63 €, incertitude moyenne', 'Opportunity screen: Reshiram ex at ¥57,800, range €300 to €380, net margin −€13 to +€63, medium uncertainty')} delay={0.15} />
+          <Screen className="col-span-8 col-start-5 mt-8 md:col-span-3 md:col-start-9 md:mt-0 md:mb-[6vh]" src={t('/foil/v3/opportunite.webp', '/foil/v3/opportunite-en.webp')} alt={t('Écran Opportunité : Reshiram ex à 57 800 ¥, fourchette de 300 à 380 €, marge nette de −13 à +63 €, incertitude moyenne', 'Opportunity screen: Reshiram ex at ¥57,800, range €300 to €380, net margin −€13 to +€63, medium uncertainty')} delay={0.15} />
         </div>
         <div className="mt-16 grid grid-cols-12 items-end gap-x-3 md:mt-[14vh]">
           <div className="col-span-12 md:col-span-8">
@@ -168,53 +184,76 @@ export default function Page() {
           </div>
         </div>
 
+        <div className="mt-16 md:mt-[12vh]">
+          <p className="text-[13px] text-black/50">{t('Le même composant, de « sûre » à « pas de fourchette »', 'The same component, from “sure” to “no range”')}</p>
+          <div className="mt-6"><States /></div>
+          <p className="mt-4 text-[13px] text-black/45">{t('Des seuils de conception, à calibrer sur de vraies ventes.', 'Design thresholds, to be calibrated on real sales.')}</p>
+        </div>
+
+        {/* collectionner : l'app s'ouvre sur la collection */}
+        <Scene className="pt-24 md:pt-[24vh]" name={t('Collectionner', 'Collect')} title={t('L’app s’ouvre sur la collection, plus sur un pourcentage.', 'The app opens on the collection, no longer on a percentage.')}>
+          <p>{t('La première version ouvrait sur « 4 218 €, +12,4 % ». Une app qui ne montre que de l’argent pousse à spéculer, et on finit par ne plus l’ouvrir. L’accueil montre maintenant la dernière arrivée et la vitrine ; la valeur reste en bas, en fourchette.', 'The first version opened on “€4,218, +12.4%”. An app that only shows money pushes you to speculate, and you end up not opening it. The home screen now shows the latest arrival and the showcase; value stays at the bottom, as a range.')}</p>
+        </Scene>
+        <div className="mt-12 grid grid-cols-12 items-end gap-x-3 md:mt-[8vh]">
+          <figure className="col-span-5 md:col-span-2 md:col-start-1">
+            <Screen src="/foil/p/accueil.webp" w={780} h={1688} alt={t('Ancien accueil : 4 218 €, plus 12,4 %', 'Former home screen: €4,218, plus 12.4%')} className="opacity-60 grayscale" />
+            <figcaption className="mt-3 text-[13px] text-black/50">{t('Avant', 'Before')}</figcaption>
+          </figure>
+          <figure className="col-span-7 md:col-span-3 md:col-start-4">
+            <Screen src={t('/foil/v3/accueil.webp', '/foil/v3/accueil-en.webp')} alt={t('Nouvel accueil : 148 cartes, la dernière arrivée Reshiram ex achetée à Akihabara, la vitrine, et la valeur en fourchette en bas', 'New home screen: 148 cards, the latest arrival Reshiram ex bought in Akihabara, the showcase, and value as a range at the bottom')} delay={0.12} />
+            <figcaption className="mt-3 text-[13px] text-black/50">{t('Maintenant', 'Now')}</figcaption>
+          </figure>
+          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.2, delay: 0.3, ease: EASE }} className="col-span-12 mt-10 text-[64px] font-medium leading-[0.86] tracking-[-0.055em] tabular-nums md:col-span-5 md:col-start-8 md:mb-10 md:mt-0 md:text-right md:text-[clamp(84px,9vw,170px)]">
+            <span className="text-black/20 line-through decoration-[0.06em]">+12,4&nbsp;%</span>
+            <br />
+            148
+            <span className="mt-4 block text-[15px] font-normal leading-[1.5] tracking-normal text-black/60 md:ml-auto md:max-w-[30ch] md:text-[14px]">{t('Le premier chiffre de l’app est le nombre de cartes, plus un rendement.', 'The first figure in the app is the number of cards, no longer a return.')}</span>
+          </motion.p>
+        </div>
+      </div>
+
+      {/* la constellation : toute la collection, sous quatre angles */}
+      <div className="mt-24 md:mt-[18vh]">
+        <Constellation />
+      </div>
+
+      <div className="mx-auto w-full max-w-[1480px] px-2 md:px-3">
+        {/* une carte, son histoire */}
+        <div className="mt-24 grid grid-cols-12 items-center gap-x-3 md:mt-[16vh]">
+          <div className="col-span-12 md:col-span-7">
+            <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1.2, ease: EASE }} className="text-[96px] font-medium leading-[0.82] tracking-[-0.06em] tabular-nums md:text-[clamp(120px,13vw,250px)]">
+              1<span className="text-black/25">/</span>992
+            </motion.p>
+            <Beat className="mt-8 md:mt-12" title={t('Chaque carte garde son histoire, pas seulement son prix.', 'Each card keeps its story, not just its price.')}>
+              <p>{t('Environ un booster sur 992 contient cette Zekrom ex. Elle est sortie du mien le jour de sa sortie : Foil le retient, avec sa protection et sa provenance.', 'About one booster in 992 holds this Zekrom ex. It came out of mine on release day: Foil keeps that, along with its protection and provenance.')}<Src n={6} /></p>
+              <p>{t('La valeur passe en second, avec son incertitude : sur Cardmarket, la même carte s’est vendue de 230 € à 1 504 € selon les jours.', 'Value comes second, with its uncertainty: on Cardmarket, the same card sold from €230 to €1,504 depending on the day.')}<Src n={5} /></p>
+            </Beat>
+          </div>
+          <Screen className="col-span-8 col-start-3 mt-12 md:col-span-3 md:col-start-9 md:mt-0" src={t('/foil/v3/fiche.webp', '/foil/v3/fiche-en.webp')} alt={t('Fiche de Zekrom ex dans son toploader : provenance, rareté, protection, valeur estimée de 497 à 642 € avec une incertitude élevée', 'Zekrom ex card page in its toploader: provenance, rarity, protection, estimated value €497 to €642 with high uncertainty')} />
+        </div>
+
+        {/* la collection conservée */}
+        <div className="mt-24 grid grid-cols-12 items-end gap-x-3 md:mt-[18vh]">
+          <p className="order-2 col-span-12 mt-3 text-[13px] leading-[1.5] text-black/50 md:order-1 md:col-span-3 md:col-start-3 md:mt-0 md:text-right">
+            {t('Noir, blanc. Reshiram ex et Zekrom ex, les deux cartes du case.', 'Black, white. Reshiram ex and Zekrom ex, the two cards of this case.')}
+            <br />
+            {t('Image de concept, les vraies cartes incrustées.', 'Concept image, the real cards composited.')}
+          </p>
+          <figure className="order-1 col-span-12 md:order-2 md:col-span-5 md:col-start-7">
+            <Photo src="/foil/v3/planche.jpg" alt={t('Vue de dessus, sur un fond gris : Reshiram ex et Zekrom ex dans deux étuis en acrylique, une paire de gants de coton et une règle en laiton', 'Top view on grey: Reshiram ex and Zekrom ex in two acrylic cases, a pair of cotton gloves and a brass ruler')} />
+          </figure>
+        </div>
+
         {/* valoriser : ce qu'il reste vraiment */}
         <Scene className="pt-24 md:pt-[24vh]" name={t('Valoriser', 'Value')} title={t('Ce qu’il reste vraiment, une fois la douane et la détaxe comptées.', 'What is really left, once customs and the tax refund are counted.')}>
           <p>{t('Une carte rapportée dans ses bagages entre dans la franchise de 430 € par voyageur en avion. Au-delà, on la déclare : un forfait de 2,5 % jusqu’à 700 €, puis le tarif douanier, et la TVA de 20 %. Au Japon, la taxe de 10 % est remboursée au départ dans les boutiques qui pratiquent la détaxe.', 'A card brought back in your luggage falls within the €430 allowance per air traveller. Beyond it, you declare it: a 2.5% flat duty up to €700, then the customs tariff, and 20% VAT. In Japan, the 10% tax is refunded on departure in shops that offer tax-free.')}<Src n={1} /><Src n={2} /><Src n={3} /></p>
           <p>{t('Foil compte ces lignes, même quand personne ne les déclare. Règles vérifiées le 1er décembre 2026 ; elles ne remplacent pas l’avis de la douane.', 'Foil counts these lines, even when nobody declares them. Rules checked on 1 December 2026; they do not replace customs advice.')}</p>
         </Scene>
         <div className="mt-12 grid grid-cols-12 gap-x-3 md:mt-[8vh]">
-          <Screen className="col-span-7 md:col-span-3 md:col-start-1 md:mt-[10vh]" src="/foil/v3/revente.webp" alt={t('Écran Revente : vendue 360 €, il reste 44 € ; hors franchise, il resterait −28 €', 'Sale screen: sold for €360, €44 is left; beyond the allowance, −€28 would be left')} />
+          <Screen className="col-span-7 md:col-span-3 md:col-start-1 md:mt-[10vh]" src={t('/foil/v3/revente.webp', '/foil/v3/revente-en.webp')} alt={t('Écran Revente : vendue 360 €, il reste 44 € ; hors franchise, il resterait −28 €', 'Sale screen: sold for €360, €44 is left; beyond the allowance, −€28 would be left')} />
           <div className="col-span-12 mt-10 md:col-span-7 md:col-start-6 md:mt-0">
             <Ledger />
           </div>
-        </div>
-
-        {/* une pause : la collection conservée */}
-        <figure className="mx-auto mt-24 w-full md:mt-[24vh] md:w-[50%]">
-          <Photo src="/foil/v3/planche.jpg" alt={t('Vue de dessus, sur un fond gris : Reshiram ex et Zekrom ex dans deux étuis en acrylique, une paire de gants de coton et une règle en laiton', 'Top view on grey: Reshiram ex and Zekrom ex in two acrylic cases, a pair of cotton gloves and a brass ruler')} />
-          <figcaption className="mt-2 text-[13px] text-black/50">{t('Noir, blanc · image de concept, les vraies cartes incrustées', 'Black, white · concept image, the real cards composited')}</figcaption>
-        </figure>
-
-        {/* collectionner : l'histoire de chaque carte */}
-        <Scene className="pt-24 md:pt-[24vh]" name={t('Collectionner', 'Collect')} title={t('Chaque carte garde son histoire, pas seulement son prix.', 'Each card keeps its story, not just its price.')}>
-          <p>{t('D’où elle vient, quand, ce qu’elle a coûté dans sa devise, comment elle est protégée. La valeur passe en second, avec son incertitude : sur Cardmarket, Zekrom ex s’est vendue de 230 € à 1 504 € selon les jours.', 'Where it comes from, when, what it cost in its currency, how it is protected. Value comes second, with its uncertainty: on Cardmarket, Zekrom ex sold from €230 to €1,504 depending on the day.')}<Src n={5} /></p>
-        </Scene>
-        <div className="mt-12 grid grid-cols-12 items-center gap-x-3 md:mt-[8vh]">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-10%' }} transition={{ duration: 1.2, ease: EASE }} className="col-span-12 md:col-span-6">
-            <p className="text-[96px] font-medium leading-[0.82] tracking-[-0.06em] tabular-nums md:text-[clamp(120px,13vw,250px)]">
-              1<span className="text-black/25">/</span>992
-            </p>
-            <p className="mt-8 max-w-[34ch] text-[15px] leading-[1.5] text-black/60 md:mt-12 md:text-[14px]">
-              {t('Environ un booster sur 992 contient cette carte. Elle est sortie du mien le jour de sa sortie : Foil le retient, à côté du prix.', 'About one booster in 992 holds this card. It came out of mine on release day: Foil keeps that, next to the price.')}<Src n={6} />
-            </p>
-          </motion.div>
-          <Screen className="col-span-8 col-start-3 mt-12 md:col-span-3 md:col-start-9 md:mt-0" src="/foil/v3/fiche.webp" alt={t('Fiche de Zekrom ex dans son toploader : provenance, rareté, protection, valeur estimée de 497 à 642 € avec une incertitude élevée', 'Zekrom ex card page in its toploader: provenance, rarity, protection, estimated value €497 to €642 with high uncertainty')} />
-        </div>
-
-        {/* l'accueil : la collection, plus le pourcentage */}
-        <Scene className="pt-24 md:pt-[24vh]" name={t('L’accueil', 'Home')} title={t('L’app s’ouvre sur la collection, plus sur un pourcentage.', 'The app opens on the collection, no longer on a percentage.')}>
-          <p>{t('La première version ouvrait sur « 4 218 €, +12,4 % ». Une app qui ne montre que de l’argent pousse à spéculer, et on finit par ne plus l’ouvrir. L’accueil montre maintenant la dernière arrivée et la vitrine ; la valeur reste en bas, en fourchette.', 'The first version opened on “€4,218, +12.4%”. An app that only shows money pushes you to speculate, and you end up not opening it. The home screen now shows the latest arrival and the showcase; value stays at the bottom, as a range.')}</p>
-        </Scene>
-        <div className="mt-12 grid grid-cols-12 items-end gap-x-3 md:mt-[8vh]">
-          <figure className="col-span-5 md:col-span-2 md:col-start-3">
-            <Screen src="/foil/p/accueil.webp" w={780} h={1688} alt={t('Ancien accueil : 4 218 €, plus 12,4 %', 'Former home screen: €4,218, plus 12.4%')} className="opacity-60 grayscale" />
-            <figcaption className="mt-3 text-[13px] text-black/50">{t('Avant', 'Before')}</figcaption>
-          </figure>
-          <figure className="col-span-7 md:col-span-3 md:col-start-6">
-            <Screen src="/foil/v3/accueil.webp" alt={t('Nouvel accueil : 148 cartes, la dernière arrivée Reshiram ex achetée à Akihabara, la vitrine, et la valeur en fourchette en bas', 'New home screen: 148 cards, the latest arrival Reshiram ex bought in Akihabara, the showcase, and value as a range at the bottom')} delay={0.12} />
-            <figcaption className="mt-3 text-[13px] text-black/50">{t('Maintenant', 'Now')}</figcaption>
-          </figure>
         </div>
 
         {/* trois décisions */}
@@ -237,6 +276,15 @@ export default function Page() {
           <p className="text-[13px] text-black/50 md:col-span-3">{t('Ce qui existe déjà', 'What already exists')}</p>
           <div className="mt-3 max-w-[62ch] text-[15px] leading-[1.6] text-black/70 md:col-span-6 md:mt-0 md:text-[14px]">
             <p>{t('Le calcul Japon → Europe existe déjà : tcg.lv, Cardtelligence, Pokeka Tracker ou TCGinvest comparent les prix entre marchés. Foil ne revendique pas l’idée. Il change la posture : une seule carte en main au lieu d’un tableau, une incertitude visible, les coûts légaux, et la collection avant la valeur.', 'The Japan → Europe calculation already exists: tcg.lv, Cardtelligence, Pokeka Tracker or TCGinvest compare prices across markets. Foil does not claim the idea. It changes the stance: one card in hand instead of a table, visible uncertainty, legal costs, and the collection before the value.')}</p>
+          </div>
+        </section>
+
+        {/* comment c'est fait */}
+        <section className="grid grid-cols-1 gap-x-3 pt-14 md:grid-cols-12 md:pt-[8vh]">
+          <p className="text-[13px] text-black/50 md:col-span-3">{t('Fabrication', 'How it is made')}</p>
+          <div className="mt-3 grid grid-cols-1 gap-x-3 gap-y-5 text-[15px] leading-[1.6] text-black/70 md:col-span-9 md:mt-0 md:grid-cols-2 md:text-[14px]">
+            <p><span className="text-[#0a0a0a]">{t('La carte en lumière.', 'The card in light.')}</span> {t('Un seul shader WebGL. Le relief et le foil sont déduits du scan de la carte ; la couleur vient de la formule du réseau de diffraction et n’apparaît qu’au voisinage du reflet. On l’éclaire à la souris, en inclinant le téléphone ou au doigt.', 'A single WebGL shader. The relief and the foil are derived from the card scan; colour comes from the diffraction-grating formula and only appears near the reflection. You light it with the mouse, by tilting the phone, or with a finger.')}</p>
+            <p><span className="text-[#0a0a0a]">{t('La constellation.', 'The constellation.')}</span> {t('148 points sur ressorts amortis, dessinés dans un canvas. Quatre rangements calculés : des spirales de tournesol, des colonnes, un essaim sur un axe logarithmique. Elle ne s’anime que lorsqu’elle est visible.', '148 dots on damped springs, drawn in a canvas. Four computed arrangements: sunflower spirals, columns, a swarm on a log axis. It only animates while visible.')}</p>
           </div>
         </section>
 

@@ -266,7 +266,7 @@ function Case() {
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-28 md:grid-cols-12 md:items-center md:pt-[24vh]">
           <figure className="md:col-span-8">
             <div className="bg-[#050506]">
-              <Image src={`${V}puits.jpg`} alt={t('Image de concept : vue plongeante dans un puits de lancement circulaire, de nuit ; au fond, la machine posée sur le béton mouillé, et un homme seul dans le cercle de sa lampe', 'Concept image: looking straight down a round launch shaft at night; at the bottom, the machine on the wet concrete, and one man alone in the circle of his lamp')} width={1344} height={896} sizes="(max-width: 768px) 100vw, 58vw" quality={90} className="block h-auto w-full" />
+              <Image src={`${V}puits.jpg`} alt={t('Image de concept : vue plongeante dans un puits de lancement circulaire, de nuit ; au fond, la machine posée sur le béton mouillé, et un homme seul dans le cercle de sa lampe', 'Concept image: looking straight down a round launch shaft at night; at the bottom, the machine on the wet concrete, and one man alone in the circle of his lamp')} width={2688} height={1792} sizes="(max-width: 768px) 100vw, 58vw" quality={90} className="block h-auto w-full" />
             </div>
             <Cap className="mt-2">{t('Image de concept · générée par IA, retouchée', 'Concept image · AI-generated, retouched')}</Cap>
           </figure>

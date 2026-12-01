@@ -53,28 +53,28 @@ def page(body):
 
 
 # ------------------------------------------------------------------ the value band (shared with the case)
-SALES = [276, 285, 294, 304, 318, 331, 343, 357, 372, 388, 399, 412]   # 12 ventes sur 30 j, démo : six dans la fourchette (la moitié centrale)
+SALES = [281, 289, 296, 304, 316, 322, 338, 347, 374, 386, 395, 409]   # 12 ventes sur 30 j, démo. Quartiles : Q1 = 300, Q3 = 380 (la moitié centrale), médiane 330
 LO, HI, THR = 300, 380, 314
 
 
-def band(w=346, h=118, lo_axis=260, hi_axis=420):
+def band(w=346, h=112, lo_axis=265, hi_axis=425):
+    """Un point = une vente. Rien d'autre n'est encodé : la taille est constante, seul le ton distingue l'intérieur de la fourchette."""
     x = lambda v: 8 + (v - lo_axis) / (hi_axis - lo_axis) * (w - 16)
+    base = h - 30
     o = ''
     # the axis as a dotted line
     for i in range(0, int(w - 16) // 6 + 1):
-        o += f'<circle cx="{8 + i * 6}" cy="{h - 26}" r=".9" fill="#fff" fill-opacity=".28"/>'
-    # the likely range (half of sales): a band of light
-    o += f'<rect x="{x(LO):.1f}" y="22" width="{x(HI) - x(LO):.1f}" height="{h - 52}" rx="2" fill="#fff" fill-opacity=".045"/>'
+        o += f'<circle cx="{8 + i * 6}" cy="{base}" r=".9" fill="#fff" fill-opacity=".28"/>'
+    # the likely range (the middle half of sales): a band of light
+    o += f'<rect x="{x(LO):.1f}" y="22" width="{x(HI) - x(LO):.1f}" height="{base - 22}" rx="2" fill="#fff" fill-opacity=".055"/>'
     o += f'<line x1="{x(LO):.1f}" y1="{h - 20}" x2="{x(HI):.1f}" y2="{h - 20}" stroke="#fff" stroke-width="1.2"/>'
     o += ''.join(f'<line x1="{x(v):.1f}" y1="{h - 24}" x2="{x(v):.1f}" y2="{h - 16}" stroke="#fff" stroke-width="1.2"/>' for v in (LO, HI))
-    # each sale: a column of dots, brighter inside the range
+    # each sale: one dot
     for v in SALES:
-        n = 4 + int(3 * math.exp(-((v - 335) / 40) ** 2))
         inside = LO <= v <= HI
-        for k in range(n):
-            o += f'<circle cx="{x(v):.1f}" cy="{h - 34 - k * 8}" r="{2.3 if inside else 1.6}" fill="#fff" fill-opacity="{(.95 if inside else .38) - k * .06:.2f}"/>'
+        o += f'<circle cx="{x(v):.1f}" cy="{base - 13}" r="3.7" fill="#fff" fill-opacity="{.96 if inside else .34}"/>'
     # break-even threshold
-    o += f'<line x1="{x(THR):.1f}" y1="16" x2="{x(THR):.1f}" y2="{h - 30}" stroke="#fff" stroke-width="1" stroke-dasharray="2 3"/>'
+    o += f'<line x1="{x(THR):.1f}" y1="16" x2="{x(THR):.1f}" y2="{base - 2}" stroke="#fff" stroke-width="1" stroke-dasharray="2 3"/>'
     lab = lambda v, t, a='middle', c='#f2f2f4': f'<text x="{x(v):.1f}" y="{h - 2}" fill="{c}" font-size="11" text-anchor="{a}" font-family="Geist">{t}</text>'
     o += lab(LO, '300 €', 'end') + lab(HI, '380 €', 'start')
     o += f'<text x="{x(THR) - 5:.1f}" y="12" fill="#8d909a" font-size="10.5" text-anchor="end" font-family="Geist">rentable au-delà de</text><text x="{x(THR) + 5:.1f}" y="12" fill="#f2f2f4" font-size="10.5" font-family="Geist">314 €</text>'
@@ -82,13 +82,13 @@ def band(w=346, h=118, lo_axis=260, hi_axis=420):
 
 
 def opportunite():
-    R = lambda a, b, s='', sub='': f'<div class="row"><span class="mut">{a}</span><span style="text-align:right;{s}">{b}{("<div class=mut style=font-size:11.5px;margin-top:3px>" + sub + "</div>") if sub else ""}</span></div>'
+    R = lambda a, b, s='', sub='': f'<div class="row" style="padding:15px 0"><span class="mut">{a}</span><span style="text-align:right;{s}">{b}{("<div class=mut style=font-size:11.5px;margin-top:3px>" + sub + "</div>") if sub else ""}</span></div>'
     return page(f"""{sb()}<div class="top"><span>‹ Scanner</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f2f2f4;margin-right:7px;vertical-align:1px"></span>Akihabara</span></div>
 <div style="position:relative;display:flex;gap:14px;align-items:center;padding:14px 22px 0"><img class="card" src="{RES}" style="width:58px;border-radius:3px"><div style="flex:1"><div style="font-size:17px;font-weight:500;letter-spacing:-.01em">Reshiram ex</div><div class="mut" style="font-size:12.5px;margin-top:2px">174/086 · Black White Rare · JP</div><div style="margin-top:7px"><span class="chip">État A− · déclaré</span></div></div></div>
-<div style="position:relative;padding:22px 22px 0"><div class="lab">Prix demandé</div><div class="num" style="font-size:54px;margin-top:8px">57 800<span style="font-size:24px;letter-spacing:-.02em"> ¥</span></div><div class="mut" style="font-size:13.5px;margin-top:7px">≈ 312 € · 1 € = 185 ¥</div></div>
-<div style="position:relative;margin:20px 22px 0"><div style="display:flex;justify-content:space-between"><span class="lab">Valeur en Europe</span><span class="mut" style="font-size:11px">12 ventes · 30 j</span></div><div style="margin:12px -4px 0">{band()}</div></div>
-<div style="position:relative;margin:6px 22px 0">{R('Marge nette', '−13 à +63 €', 'font-size:17px;font-weight:500', 'détaxe comprise, après frais et envoi')}{R('Incertitude', 'Moyenne', '', 'peu de ventes · état non vérifié')}{R('Franchise du voyage', '312 / 430 €')}</div>
-<div class="mut" style="position:absolute;left:22px;right:22px;bottom:96px;font-size:10.5px">Ventes en Europe, version japonaise · relevé le 1 déc.</div>
+<div style="position:relative;padding:26px 22px 0"><div class="lab">Prix demandé</div><div class="num" style="font-size:54px;margin-top:8px">57 800<span style="font-size:24px;letter-spacing:-.02em"> ¥</span></div><div class="mut" style="font-size:13.5px;margin-top:7px">≈ 312 € · 1 € = 185 ¥</div></div>
+<div style="position:relative;margin:26px 22px 0"><div style="display:flex;justify-content:space-between"><span class="lab">Valeur en Europe</span><span class="mut" style="font-size:11px">12 ventes · 30 j</span></div><div style="margin:12px -4px 0">{band()}</div></div>
+<div style="position:relative;margin:10px 22px 0">{R('Marge nette', '−13 à +63 €', 'font-size:17px;font-weight:500', 'détaxe comprise, après frais et envoi')}{R('Incertitude', 'Moyenne', '', 'peu de ventes · état non vérifié')}{R('Franchise du voyage', '312 / 430 €')}</div>
+<div class="mut" style="position:absolute;left:22px;right:22px;bottom:96px;font-size:10.5px">Ventes en Europe, version japonaise · relevé le 14 nov.</div>
 <div style="position:absolute;left:22px;right:22px;bottom:34px;display:flex;gap:10px"><div class="btn o" style="flex:1">Garder en vue</div><div class="btn w" style="flex:1">Noter l’achat</div></div>""")
 
 
@@ -122,10 +122,10 @@ def fiche():
 
 def revente():
     R = lambda a, b, s='': f'<div class="row" style="padding:11px 0"><span class="mut">{a}</span><span style="{s}">{b}</span></div>'
-    knob = ''.join(f'<circle cx="{5 + i * 8}" cy="10" r="{4.6 if i == 30 else 1.7}" fill="#fff" fill-opacity="{1 if i <= 30 else .3}"/>' for i in range(43))
+    knob = ''.join(f'<circle cx="{5 + i * 8.4:.1f}" cy="10" r="{4.6 if i == 30 else 1.7}" fill="#fff" fill-opacity="{1 if i <= 30 else .3}"/>' for i in range(41))   # 300 → 380 € ; le curseur à 360 € (30/40)
     return page(f"""{sb()}<div class="top"><span>‹ Reshiram ex</span><span>Cardmarket</span></div>
-<div style="position:relative;padding:16px 22px 0"><div class="lab">Ce qu’il te reste</div><div class="num" style="font-size:72px;margin-top:10px">+ 44 €</div><div class="mut" style="font-size:13.5px;margin-top:8px">vendue 360 €, dans la franchise du voyage</div></div>
-<div style="position:relative;margin:20px 22px 0"><div style="position:relative;height:16px;font-size:12px" class="mut"><span style="position:absolute;left:0">300 €</span><span style="position:absolute;left:245px;transform:translateX(-50%);color:#f2f2f4">360 €</span><span style="position:absolute;right:0">380 €</span></div><svg width="346" height="20" style="display:block;margin-top:6px">{knob}</svg></div>
+<div style="position:relative;padding:16px 22px 0"><div class="lab">Ce qu’il te reste</div><div class="num" style="font-size:72px;margin-top:10px">+ 44 €</div><div class="mut" style="font-size:13.5px;margin-top:8px">pour une vente à 360 €, dans la franchise du voyage</div></div>
+<div style="position:relative;margin:20px 22px 0"><div style="position:relative;height:16px;font-size:12px" class="mut"><span style="position:absolute;left:0">300 €</span><span style="position:absolute;left:257px;transform:translateX(-50%);color:#f2f2f4">360 €</span><span style="position:absolute;right:0">380 €</span></div><svg width="346" height="20" style="display:block;margin-top:6px">{knob}</svg></div>
 <div style="position:relative;margin:16px 22px 0">{R('Prix de vente', '360 €')}{R('Commission Cardmarket · 5 %', '− 18 €')}{R('Envoi assuré', '− 14 €')}{R('Payé · 57 800 ¥ au taux d’achat', '− 312 €')}{R('Détaxe japonaise obtenue', '+ 28 €')}{R('TVA d’import · franchise 430 €', '0 €')}</div>
 <div style="position:relative;margin:12px 22px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.14);border-radius:14px;font-size:12.5px;line-height:1.45"><span class="mut">Hors franchise, avec le forfait de 2,5 % et la TVA de 20 %, il resterait </span>− 28 €<span class="mut">.</span></div>
 <div style="position:absolute;left:22px;right:22px;bottom:34px" class="btn w">Mettre en vente</div>""")
@@ -137,9 +137,9 @@ S = {'accueil': accueil, 'opportunite': opportunite, 'fiche': fiche, 'revente': 
 EN = [
     ('57 800<span style="font-size:24px;letter-spacing:-.02em"> ¥</span>', '<span style="font-size:24px;letter-spacing:-.02em">¥</span>57,800'),
     ('Hors franchise, avec le forfait de 2,5 % et la TVA de 20 %, il resterait ', 'Beyond the allowance, with the 2.5% flat duty and 20% VAT, you would keep '),
-    ('Ventes en Europe, version japonaise · relevé le 1 déc.', 'Sales in Europe, Japanese print · read on 1 Dec'),
+    ('Ventes en Europe, version japonaise · relevé le 14 nov.', 'Sales in Europe, Japanese print · read on 14 Nov'),
     ('Moyennes et tendance Cardmarket · 11 oct. 2026', 'Cardmarket averages and trend · 11 Oct 2026'),
-    ('vendue 360 €, dans la franchise du voyage', 'sold for €360, within the trip allowance'),
+    ('pour une vente à 360 €, dans la franchise du voyage', 'for a sale at €360, within the trip allowance'),
     ('détaxe comprise, après frais et envoi', 'tax refund included, after fees and shipping'),
     ('Payé · 57 800 ¥ au taux d’achat', 'Paid · ¥57,800 at the purchase rate'),
     ('peu de ventes · état non vérifié', 'few sales · condition unchecked'),
@@ -188,6 +188,15 @@ EN = [
 ]
 
 
+def nbsp(html):
+    import re
+    head, body = html.split('</head>', 1)
+    body = re.sub(r'(\d) (\d{3})(?!\d)', r'\1&nbsp;\2', body)
+    body = re.sub(r'(\d) ([€%¥])', r'\1&nbsp;\2', body)
+    body = re.sub(r'([−+]) (\d)', r'\1&nbsp;\2', body)
+    return head + '</head>' + body
+
+
 def to_en(html):
     import re
     head, body = html.split('</head>', 1)
@@ -203,7 +212,7 @@ async def main():
         pg = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=3)
         for k, f in S.items():
             for lang in ('', '-en'):
-                html = f() if not lang else to_en(f())
+                html = nbsp(f() if not lang else to_en(f()))
                 open(OUT + '_s.html', 'w').write(html)
                 await pg.goto('file://' + OUT + '_s.html')
                 await pg.evaluate('document.fonts.ready')

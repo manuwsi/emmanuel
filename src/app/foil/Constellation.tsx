@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useT } from '@/components/i18n';
+import { useTT } from './typo';
 
 /**
  * La Constellation : les 148 cartes de la collection, un point chacune (plus la carte vaut, plus le point est gros).
  * On change d'angle : les mêmes points se rangent par jeu, par provenance, par année ou par valeur.
  * Données de démonstration, tirées d'une graine fixe ; seules Reshiram ex et Zekrom ex portent une valeur sourcée.
+ * La somme des valeurs (≈ 4 260 €) tombe dans la fourchette affichée par l'accueil (3 900 – 4 600 €) ;
+ * les dix cartes les plus chères en portent 48 %.
  */
 
-type Card = { g: number; o: number; y: number; v: number; name?: string; range?: string; hollow?: boolean };
+type Card = { g: number; o: number; y: number; v: number; name?: string; range?: string; rangeEn?: string; hollow?: boolean };
 type Label = { x: number; y: number; text: string; align: CanvasTextAlign };
 type Layout = { x: Float32Array; y: Float32Array; r: Float32Array; labels: Label[] };
 
@@ -33,10 +35,10 @@ function build(): Card[] {
   const ORIGIN = [[0.45, 0.25, 0.3], [0.7, 0.1, 0.2], [0.3, 0, 0.7]];
   const cards: Card[] = [];
   COUNTS.forEach((n, g) => {
-    for (let k = 0; k < n; k++) cards.push({ g, o: pick(ORIGIN[g]), y: pick([0.12, 0.22, 0.33, 0.33]), v: Math.min(VMAX, Math.max(VMIN, Math.exp(2.3 + 1.25 * gauss()))) });
+    for (let k = 0; k < n; k++) cards.push({ g, o: pick(ORIGIN[g]), y: pick([0.12, 0.22, 0.33, 0.33]), v: Math.min(VMAX, Math.max(VMIN, Math.exp(2.04 + 1.25 * gauss()))) });
   });
-  cards[0] = { g: 0, o: 0, y: 3, v: 340, name: 'Reshiram ex', range: '300 – 380 €', hollow: true };
-  cards[1] = { g: 0, o: 2, y: 2, v: 570, name: 'Zekrom ex', range: '497 – 642 €' };
+  cards[0] = { g: 0, o: 0, y: 3, v: 340, name: 'Reshiram ex', range: '300 – 380 €', rangeEn: '€300 – 380', hollow: true };
+  cards[1] = { g: 0, o: 2, y: 2, v: 570, name: 'Zekrom ex', range: '497 – 642 €', rangeEn: '€497 – 642' };
   cards[2] = { ...cards[2], o: 2, y: 0, v: 190, name: 'Mewtwo δ' };
   cards[92] = { ...cards[92], o: 0, y: 2, v: 260, name: 'Gol D. Roger' };
   cards[123] = { ...cards[123], o: 2, y: 1, v: 120, name: 'Stardust Dragon' };
@@ -45,7 +47,7 @@ function build(): Card[] {
 
 const size = (v: number) => 0.16 + 0.69 * Math.sqrt(v / VMAX);
 
-function layouts(cards: Card[], W: number, H: number, top: number, bottom: number, names: { games: string[]; origins: string[] }): Layout[] {
+function layouts(cards: Card[], W: number, H: number, top: number, bottom: number, names: { games: string[]; origins: string[]; euro: (v: number) => string }): Layout[] {
   const n = cards.length;
   const ax0 = W * 0.05, ax1 = W * 0.95, ay0 = top, ay1 = H - bottom;
   const AW = ax1 - ax0, AH = ay1 - ay0;
@@ -145,14 +147,14 @@ function layouts(cards: Card[], W: number, H: number, top: number, bottom: numbe
       if (hmax <= (AH - 34) / 2) break;
       u *= 0.88;
     }
-    for (const v of [5, 50, 500]) value.labels.push({ x: lx(v), y: ay1 - 6, text: `${v} €`, align: 'center' });
+    for (const v of [5, 50, 500]) value.labels.push({ x: lx(v), y: ay1 - 6, text: names.euro(v), align: 'center' });
   }
 
   return [grid, clusters((c) => c.g, names.games), clusters((c) => c.o, names.origins), years, value];
 }
 
 export default function Constellation() {
-  const t = useT();
+  const t = useTT();
   const lang = t('fr', 'en');
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -167,7 +169,7 @@ export default function Constellation() {
     t('Trois jeux dans une seule collection.', 'Three games in one collection.'),
     t('Là où chaque carte a été achetée.', 'Where each card was bought.'),
     t('Quatre ans de collection, année par année.', 'Four years of collecting, year by year.'),
-    t('Quelques cartes portent l’essentiel de la valeur.', 'A few cards hold most of the value.'),
+    t('Dix cartes portent près de la moitié de la valeur.', 'Ten cards hold nearly half of the value.'),
   ];
   const origins = [t('Japon', 'Japan'), t('Chine', 'China'), t('Europe', 'Europe')];
   const games = ['Pokémon', 'One Piece', 'Yu-Gi-Oh!'];
@@ -257,7 +259,7 @@ export default function Constellation() {
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       const bottom = (controls.current?.offsetHeight ?? 110) + 26;
-      L = layouts(cards, W, H, 84, bottom, { games, origins });
+      L = layouts(cards, W, H, 84, bottom, { games, origins, euro: (v) => t(`${v} €`, `€${v}`) });
       if (started) snap(cur); else { snap(0); labelA = 0; draw(); }
     };
     const ro = new ResizeObserver(resize);
@@ -316,19 +318,19 @@ export default function Constellation() {
         <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap bg-[#0a0a0a] px-3 py-2 text-[12px] leading-[1.4] text-white" style={{ left: `clamp(84px, ${tip.x}px, calc(100% - 84px))`, top: tip.y - 12 }}>
           <span className="block font-medium">{c.name ?? games[c.g]}</span>
           <span className="block text-white/60">{c.name ? `${games[c.g]} · ` : ''}{origins[c.o]} · {YEARS[c.y]}</span>
-          {c.range && <span className="block text-white/60">{c.range}</span>}
+          {c.range && <span className="block text-white/60">{t(c.range, c.rangeEn ?? c.range)}</span>}
         </div>
       )}
       <div ref={controls} className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 px-2 pb-16 md:flex-row md:items-end md:justify-between md:px-3 md:pb-8">
         <div className="pointer-events-auto flex flex-wrap gap-x-4 gap-y-1 text-[21px] font-medium leading-[1.1] tracking-[-0.035em] md:gap-x-7 md:text-[clamp(26px,2.3vw,42px)]">
           {ANGLES.map((a, i) => (
-            <button key={a} type="button" aria-pressed={i === angle} onClick={() => { if (i !== angle) { setAngle(i); go.current(i); } }} className={`transition-colors duration-500 ${i === angle ? 'text-[#0a0a0a]' : 'text-black/25 hover:text-black/55'}`}>
+            <button key={a} type="button" aria-pressed={i === angle} onClick={() => { if (i !== angle) { setAngle(i); go.current(i); } }} className={`transition-colors duration-500 ${i === angle ? 'text-[#0a0a0a]' : 'text-black/25 hover:text-black/60'}`}>
               {a}
             </button>
           ))}
         </div>
-        <p className="min-h-[4.4em] max-w-[36ch] text-[14px] leading-[1.45] text-black/55 md:min-h-0 md:text-right md:text-[13px]">
-          {NOTES[angle]} <span className="text-black/35">{t('Plus une carte vaut, plus son point est gros.', 'The more a card is worth, the bigger its dot.')}</span>
+        <p className="min-h-[4.4em] max-w-[36ch] text-[14px] leading-[1.45] text-black/60 md:min-h-0 md:text-right md:text-[13px]">
+          {NOTES[angle]} <span className="text-black/50">{t('Plus une carte vaut, plus son point est gros.', 'The more a card is worth, the bigger its dot.')}</span>
         </p>
       </div>
     </section>

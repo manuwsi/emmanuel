@@ -323,8 +323,8 @@ export default function Specimen({ title }: { title?: ReactNode }) {
       {title && <div className="pointer-events-none absolute inset-x-0 top-0 px-2 pt-16 md:px-3 md:pt-24">{title}</div>}
       <div className="pointer-events-none absolute inset-x-0 bottom-14 flex items-end justify-between gap-6 px-2 text-[13px] md:bottom-16 md:px-3">
         <p className={`leading-[1.45] ${titled ? 'max-md:hidden' : ''}`}>
-          <span className="block">{c.name} <span className="hidden text-white/45 md:inline">{c.ref}</span></span>
-          {!titled && <span className="block text-white/45">{t('La valeur est une question d’angle.', 'Value is a matter of angle.')}</span>}
+          <span className="block">{c.name} <span className="hidden text-white/[0.45] md:inline">{c.ref}</span></span>
+          {!titled && <span className="block text-white/[0.45]">{t('La valeur est une question d’angle.', 'Value is a matter of angle.')}</span>}
         </p>
         <div className="flex items-center gap-5">
           <div className="pointer-events-auto flex gap-3">
@@ -335,7 +335,7 @@ export default function Specimen({ title }: { title?: ReactNode }) {
             ))}
           </div>
           {mode === 'ask' ? (
-            <button onClick={() => askTilt.current()} className="pointer-events-auto shrink-0 whitespace-nowrap rounded-full border border-white/25 px-4 py-2 text-[13px] text-white/85 transition-colors active:bg-white/10">
+            <button onClick={() => askTilt.current()} className="pointer-events-auto shrink-0 whitespace-nowrap rounded-full border border-white/25 px-4 py-2 text-[13px] text-white/[0.85] transition-colors active:bg-white/10">
               {t('Incliner pour éclairer', 'Tilt to light it')}
             </button>
           ) : mode === 'still' ? (
@@ -344,7 +344,7 @@ export default function Specimen({ title }: { title?: ReactNode }) {
               <input type="range" min={0} max={1} step={0.001} value={still} onChange={(e) => setStill(+e.target.value)} className="w-28 accent-white" />
             </label>
           ) : (
-            <span className="hidden text-white/45 md:inline">{hint[mode]}</span>
+            <span className="hidden text-white/[0.45] md:inline">{hint[mode]}</span>
           )}
         </div>
       </div>

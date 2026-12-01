@@ -8,9 +8,9 @@ import { useT } from '@/components/i18n';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * The opening: the cab at night, the whole width, the name on it. The picture comes down from the top, as one goes down
+ * The opening: the cutterhead in its shaft, the whole width, the name on it. The picture comes down from the top, as one goes down
  * a shaft, once, on arrival; then, while the page leaves it, it falls behind a little slower than the page, and the name
- * goes with the page. On a phone the picture is framed upright, on the screen's light and the driver's face.
+ * goes with the page. On a phone the picture is framed upright, on the wheel.
  */
 export default function Opening() {
   const t = useT();
@@ -29,13 +29,13 @@ export default function Opening() {
       >
         <motion.div className="absolute inset-0" style={{ y }}>
           <Image
-            src="/colosse/v2/cabine.jpg"
-            alt={t('Image de concept : la cabine de pilotage la nuit ; le pilote, casque sur la tête, dans la seule lumière de l’écran Pilotage de Colosse', 'Concept image: the driving cab at night; the driver, helmet on, in the only light of the Colosse Driving screen')}
+            src="/colosse/roue.jpg"
+            alt={t('Image de concept, rendu 3D : la roue de coupe d’un tunnelier, dix mètres de diamètre, dans son puits de lancement, sous une seule lampe de chantier ; une personne se tient devant', 'Concept image, 3D render: the cutterhead of a tunnel boring machine, ten metres across, in its launch shaft under one site lamp; a person stands in front of it')}
             fill
             priority
             sizes="100vw"
             quality={92}
-            className="object-cover object-[60%_50%] md:object-[50%_30%]"
+            className="object-cover object-[55%_50%] md:object-[50%_45%]"
           />
         </motion.div>
         <motion.div aria-hidden className="absolute inset-0 bg-black" style={{ opacity: dim }} />
@@ -60,7 +60,7 @@ export default function Opening() {
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 1.6 }}
         >
-          {t('Image de concept · photo générée par IA, l’écran Pilotage incrusté', 'Concept image · AI-generated photo, the Driving screen composited')}
+          {t('Image de concept · rendu 3D, la roue de coupe dans son puits', 'Concept image · 3D render, the cutterhead in its shaft')}
         </motion.p>
       </div>
     </section>

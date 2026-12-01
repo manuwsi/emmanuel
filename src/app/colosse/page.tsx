@@ -211,7 +211,7 @@ function Case() {
         <style>{'.px-fold{grid-template-rows:1fr}.px-fold>[data-fold-in]{visibility:visible;-webkit-mask-image:none;mask-image:none}'}</style>
       </noscript>
 
-      {/* the cab at night, the whole width, the name on it */}
+      {/* the cutterhead in its shaft, the whole width, the name on it */}
       <Opening />
 
       {/* the machine in dots, turning as one scrolls: one sentence and three figures */}

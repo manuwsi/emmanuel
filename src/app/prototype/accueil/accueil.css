@@ -44,6 +44,23 @@
   backface-visibility: hidden;
   background: #efefed;
 }
+.acc-plate[data-dots] {
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.7px));
+  mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.7px));
+  -webkit-mask-size: 10px 10px;
+  mask-size: 10px 10px;
+}
+.acc-plate[data-dots][data-alt] { -webkit-mask-position: 5px 5px; mask-position: 5px 5px; }
+.acc-thumb {
+  --dr: 0px;
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.6px));
+  mask-image: radial-gradient(circle, #000 var(--dr), transparent calc(var(--dr) + 0.6px));
+  -webkit-mask-size: 5px 5px;
+  mask-size: 5px 5px;
+  transition: --dr 900ms var(--ease-print);
+}
+.acc-thumb[data-in] { --dr: 4px; }
+.acc-thumb[data-done] { -webkit-mask-image: none; mask-image: none; }
 .acc-thumb { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; background: #efefed; }
 .acc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .acc-plate > div { position: absolute; inset: 0; transform-origin: 50% 50%; }

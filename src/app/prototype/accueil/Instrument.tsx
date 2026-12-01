@@ -172,7 +172,7 @@ export default function Instrument() {
     leave: -1, leaveK: 0, fired: false,
     wheel: false, wheelAt: 0, scrub: false, direct: false,
     ptr: null as Ptr | null, dragged: 0,
-    hover: -1, hs: 0, hsT: 0, jump: null as [number, number] | null,
+    hover: -1, hs: 0, hsT: 0, dots: false, jump: null as [number, number] | null,
     nod: new Array(N).fill(0) as number[],
     z: new Array(N).fill(0) as number[],
     cp: new Array(N).fill('?') as string[],
@@ -186,6 +186,7 @@ export default function Instrument() {
     const el = root.current!;
     const st = S.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    st.dots = new URLSearchParams(window.location.search).get('t') === 'trame';
     // l'ancien lancement de l'accueil n'existe plus ici : on lève son drapeau pour que le reste du site n'attende pas
     if (document.documentElement.dataset.homeIntro === '1') {
       delete document.documentElement.dataset.homeIntro;
@@ -295,12 +296,18 @@ export default function Instrument() {
           st.z[k] = z;
         }
         if (role !== 0) {
-          const r = 7.5 * (role === 1 ? pe : 1 - pe);
-          if (r >= 7.42) {
-            if (pl.hasAttribute('data-dots')) pl.removeAttribute('data-dots');
+          if (st.dots) {
+            const r = 7.5 * (role === 1 ? pe : 1 - pe);
+            if (r >= 7.42) {
+              if (pl.hasAttribute('data-dots')) pl.removeAttribute('data-dots');
+            } else {
+              if (!pl.hasAttribute('data-dots')) pl.setAttribute('data-dots', '');
+              pl.style.setProperty('--dr', `${r.toFixed(2)}px`);
+            }
           } else {
-            if (!pl.hasAttribute('data-dots')) pl.setAttribute('data-dots', '');
-            pl.style.setProperty('--dr', `${r.toFixed(2)}px`);
+            // un fondu enchaîné lent : l'image qui part s'efface d'abord, celle qui arrive se pose ensuite
+            pl.style.opacity = (role === 1 ? smooth(0.25, 1, pe) : 1 - smooth(0, 0.75, pe)).toFixed(3);
+            pl.style.zIndex = role === 1 ? '21' : '20';
           }
           const inn = inners.current[k];
           if (inn) {

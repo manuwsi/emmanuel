@@ -43,19 +43,21 @@ const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
 const N = ITEMS.length;
 
 /* ── la grammaire du mouvement ─────────────────────────────────────────────── */
-const OMEGA = 8.5; // ressort amorti critique du déplacement (rad/s) : posé en ~0,75 s, sans rebond
-const BLOOM = 1.35; // la planche s'ouvre un peu avant la fin de la course : l'arrivée est nette, sans traîne
+const OMEGA = 5.8; // ressort amorti critique du déplacement (rad/s) : un glissement d'environ 1,1 s, sans rebond
+const BLOOM = 1.15; // la planche s'ouvre un peu avant la fin de la course : l'arrivée est nette, sans traîne
 const WHEEL_PX = 300; // course de molette pour passer d'un projet au suivant
-const RULE_END = 900; // la règle et ses cases sont en place (ms)
-const LIFT_AT = 520; // la première sélection part ici, si son image est prête
-const LIFT_END = 1200; // durée de la première sélection (ms)
+const DEAL_AT = 320; // les planches quittent la pile
+const DEAL = 1000; // durée du trajet d'une planche vers sa case
+const DEAL_GAP = 26; // décalage entre deux planches
+const RULE_END = 1750; // la règle et ses cases sont en place (ms)
+const LIFT_AT = 1380; // la première sélection part ici, si son image est prête
+const LIFT_END = 1450; // durée de la première sélection (ms)
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
 const quartIO = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
-const cubicOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const cubicIn = (t: number) => t * t * t;
 const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
@@ -96,7 +98,7 @@ function compute(W: number, H: number, dpr: number): Geo {
     ruleX = Math.round(m + 3 * (colW + gut));
     ruleW = W - m - ruleX;
     ruleY = H - 86;
-    slotH = Math.min(44, Math.floor((ruleW - gaps) / sumAR));
+    slotH = Math.min(30, Math.floor((ruleW - gaps) / sumAR));
     stage = { x: ruleX, y: 56, w: ruleW, h: Math.max(160, ruleY - slotH - 44 - 56) };
     const tw = 3 * colW + 2 * gut;
     text = { x: m, w: tw, top: null, bottom: H - (ruleY + 23) };
@@ -116,11 +118,12 @@ function compute(W: number, H: number, dpr: number): Geo {
   const poses: Rect[] = [];
   const s0: number[] = [];
   ITEMS.forEach((it) => {
-    const sc = Math.min(stage.w / it.w, stage.h / it.h, 1 / cap);
+    const sc = Math.min(stage.w / it.w, (stage.h * (mobile ? 1 : 0.94)) / it.h, 1 / cap);
     const w = Math.round(it.w * sc);
     const h = Math.round(it.h * sc);
     // au bureau l'image pend de la ligne haute, alignée sur le titre de la page ; au téléphone elle se pose juste au-dessus de son nom
-    poses.push({ x: stage.x, y: mobile ? stage.y + stage.h - h : stage.y, w, h });
+    // l'image sélectionnée occupe le centre de la scène, avec de l'air autour
+    poses.push({ x: Math.round(stage.x + (stage.w - w) / 2), y: mobile ? stage.y + stage.h - h : Math.round(stage.y + (stage.h - h) / 2), w, h });
     s0.push(slotH / h);
   });
   const slots: Rect[] = [];
@@ -195,7 +198,7 @@ export default function Instrument() {
     } catch {
       /* stockage indisponible : on ouvre sur le premier projet */
     }
-    st.o = reduced ? RULE_END : seen ? 480 : 0;
+    st.o = reduced ? RULE_END : seen ? LIFT_AT - 80 : 0;
     if (seen) {
       st.speed = 1.5;
       el.setAttribute('data-seen', '');
@@ -232,12 +235,12 @@ export default function Instrument() {
       const lv = st.leave;
       const out = lv < 0 ? 0 : cubicIn(clamp(lv / 300));
       // l'ouverture : la règle se trace, les cases se lèvent sur son passage, puis le système fait lui-même sa première sélection
-      const lineE = quartIO(clamp(o / 620));
-      const liftE = quartIO(clamp(ol / 1050));
-      const cursorE = quartIO(clamp((o - 470) / 420));
-      const ctaE = clamp((ol - 730) / 380);
+      const lineE = quartIO(clamp((o - DEAL_AT - 150) / 1050));
+      const liftE = quartIO(clamp(ol / 1300));
+      const cursorE = quartIO(clamp((o - LIFT_AT + 60) / 420));
+      const ctaE = clamp((ol - 950) / 420);
       // le bloc du titre entre et sort par son propre masque ; entre deux projets, c'est le tambour qui tourne
-      const away = 1.08 * (1 - expoOut(clamp((ol - 40) / 1000))) + out * 1.08;
+      const away = 1.08 * (1 - expoOut(clamp((ol - 250) / 1100))) + out * 1.08;
       const here = clamp(1 - away * 1.6);
 
       for (let k = 0; k < N; k++) {
@@ -247,21 +250,30 @@ export default function Instrument() {
         const po = g.poses[k];
         const s0 = g.s0[k];
         const d = Math.abs(p - k);
-        let w = d < 1 ? (1 - d) * st.G : 0;
+        // la fenêtre est adoucie aux deux bouts : la planche part et arrive sans à-coup
+        const lin = d < 1 ? 1 - d : 0;
+        let w = lin * lin * (3 - 2 * lin) * st.G;
         if (k === st.k0 && ol < LIFT_END) w *= liftE;
         // un zoom optique : l'échelle progresse géométriquement, et la position suit l'échelle (homothétie)
         const s = w > 0 ? Math.pow(s0, Math.pow(1 - w, BLOOM)) : s0;
         const a = (s - s0) / (1 - s0);
-        const f = (sl.x - g.ruleX) / g.ruleW;
-        const slotE = cubicOut(clamp((o - (80 + 420 * f)) / 360));
+        // l'ouverture : toutes les planches partent d'une seule pile au centre de la scène, puis se rangent sur la règle
+        const deal = quartIO(clamp((o - DEAL_AT - k * DEAL_GAP) / DEAL));
+        const pileX = g.stage.x + g.stage.w / 2 - sl.w / 2 + (k - (N - 1) / 2) * 1.2;
+        const pileY = g.stage.y + g.stage.h / 2 - sl.h / 2;
+        const bx = pileX + (sl.x - pileX) * deal;
+        const by = pileY + (sl.y - pileY) * deal;
         // au départ, les cases rentrent dans la règle comme elles en sont sorties, de proche en proche à partir de la sélection
         const back = lv < 0 || a > 0.5 ? 0 : cubicIn(clamp((lv - Math.abs(k - st.leaveK) * 14) / 260));
-        const x = sl.x + (po.x - sl.x) * a;
-        const y = sl.y + (po.y - sl.y) * a - (1 - a) * st.nod[k] * 5;
+        const x = bx + (po.x - bx) * a;
+        const y = by + (po.y - by) * a - (1 - a) * st.nod[k] * 4;
+        // sur la règle, les planches se taisent ; seule celle qui monte reprend toute sa présence
+        const quiet = clamp(Math.max(a * 1.6, st.nod[k], 1 - deal));
+        pl.style.opacity = (0.42 + 0.58 * quiet).toFixed(3);
         // seules les planches en vol, et les voisines de la sélection, ont leur propre couche graphique
         const hot = w > 0.001 || Math.abs(k - st.sel) <= 1;
         pl.style.transform = hot ? `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})` : `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
-        const hide = Math.max(1 - slotE, back);
+        const hide = back;
         const cp = hide > 0 ? `inset(${(hide * 100).toFixed(1)}% 0 0 0)` : '';
         if (st.cp[k] !== cp) {
           pl.style.clipPath = cp;
@@ -275,11 +287,11 @@ export default function Instrument() {
         }
         // contre-mouvement à l'intérieur de la planche : l'image se détend pendant que le cadre grandit
         const inn = inners.current[k];
-        if (inn) inn.style.transform = `scale(${(1 + 0.07 * (1 - w) + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
+        if (inn) inn.style.transform = `scale(${(1 + 0.1 * (1 - w) + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
 
         const nu = nums.current[k];
         if (nu) {
-          const numE = clamp((o - (150 + 420 * f)) / 300);
+          const numE = clamp((o - (DEAL_AT + k * DEAL_GAP + DEAL - 120)) / 360);
           nu.style.opacity = (numE * (0.36 + 0.64 * clamp(1 - d)) * (1 - out)).toFixed(3);
           nu.style.transform = `translate3d(0,${((1 - numE) * 4).toFixed(1)}px,0)`;
         }
@@ -300,7 +312,7 @@ export default function Instrument() {
         for (let k = 0; k < N; k++) if (ITEMS[k].group === gI) op += clamp(1 - Math.abs(p - k) * 2.3);
         la.style.opacity = (clamp(op) * here).toFixed(3);
       }
-      if (seats.current) seats.current.style.opacity = (clamp((o - 700) / 200) * (lv < 0 ? 1 : 1 - clamp(lv / 90))).toFixed(3);
+      if (seats.current) seats.current.style.opacity = (clamp((o - RULE_END + 250) / 250) * (lv < 0 ? 1 : 1 - clamp(lv / 90))).toFixed(3);
       if (line.current) {
         line.current.style.transformOrigin = lv < 0 ? '0 0' : '100% 0';
         line.current.style.transform = `scaleX(${(lineE * (1 - (lv < 0 ? 0 : quartIO(clamp(lv / 380))))).toFixed(4)})`;
@@ -373,7 +385,7 @@ export default function Instrument() {
           st.v = 0;
         } else {
           // la cible est adoucie (départ sans à-coup), puis suivie par un ressort amorti critique, résolu exactement
-          st.Ts += (st.T - st.Ts) * (1 - Math.exp(-dt / (st.direct ? 1 : 55)));
+          st.Ts += (st.T - st.Ts) * (1 - Math.exp(-dt / (st.direct ? 1 : 95)));
           const om = st.scrub ? 22 : OMEGA;
           const h = dt / 1000;
           const de = st.p - st.Ts;

@@ -131,10 +131,124 @@ def revente():
 <div style="position:absolute;left:22px;right:22px;bottom:34px" class="btn w">Mettre en vente</div>""")
 
 
-S = {'accueil': accueil, 'opportunite': opportunite, 'fiche': fiche, 'revente': revente}
+# ------------------------------------------------------------------ en boutique : scanner, vérifier l'état, le panier ; puis la liste de chasse
+def corner(x, y, dx, dy):
+    return f'<path d="M{x + dx * 26} {y} H{x} V{y + dy * 26}" fill="none" stroke="#f2f2f4" stroke-width="1.6" stroke-linecap="round"/>'
+
+
+def scan():
+    # la carte posée sur le comptoir, dans le viseur ; reconnue : son nom arrive en bas, le prix de l'étiquette reste à saisir
+    cw, ch, cx, cy = 186, 260, 102, 116
+    fr = ''.join(corner(*a) for a in ((cx - 12, cy - 12, 1, 1), (cx + cw + 12, cy - 12, -1, 1), (cx - 12, cy + ch + 12, 1, -1), (cx + cw + 12, cy + ch + 12, -1, -1)))
+    keys = ''.join(f'<span style="width:33.33%;text-align:center;padding:9px 0;font-size:22px;font-weight:300">{k}</span>' for k in ('1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'))
+    return page(f"""<div style="position:absolute;inset:0;background:radial-gradient(90% 46% at 50% 36%,#2a2c31 0%,#0b0c0f 62%,#050608 100%)"></div>
+{sb()}<div class="top"><span>Fermer</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f2f2f4;margin-right:7px;vertical-align:1px"></span>Akihabara</span></div>
+<img class="card" src="{RES}" style="position:absolute;left:{cx}px;top:{cy}px;width:{cw}px;transform:rotate(-1.6deg);box-shadow:0 40px 60px -20px #000">
+<svg width="390" height="844" style="position:absolute;left:0;top:0">{fr}</svg>
+<div style="position:absolute;left:0;right:0;top:{cy + ch + 28}px;text-align:center;font-size:12px" class="mut">Reconnue en 0,4 s · hors connexion</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#0d0e12;border-radius:26px 26px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.08);padding:20px 22px 22px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:17px;font-weight:500;letter-spacing:-.01em">Reshiram ex</div><div class="mut" style="font-size:12.5px;margin-top:2px">174/086 · Black White Rare · JP</div></div><span class="chip">Pas elle ?</span></div>
+<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Prix sur l’étiquette</span><span class="mut" style="font-size:12px">en yens</span></div>
+<div class="num" style="font-size:44px;margin-top:8px">57 800<span style="display:inline-block;width:1.5px;height:38px;background:#f2f2f4;margin-left:4px;vertical-align:-4px"></span><span style="font-size:20px;letter-spacing:-.02em" class="mut"> ¥</span></div>
+<div style="display:flex;flex-wrap:wrap;margin:10px -8px 0">{keys}</div>
+<div class="btn w" style="margin-top:8px">Voir ce qu’elle vaut</div></div>""")
+
+
+def etat():
+    # quatre points à regarder, dans l'ordre où on incline la carte ; le résultat déplace la fourchette
+    def chk(n, t_, r_, ok=True, sub=''):
+        mark = '<span style="width:18px;height:18px;border-radius:50%;background:#f2f2f4;display:inline-block"></span>' if ok else '<span style="width:18px;height:18px;border-radius:50%;border:1.4px solid #f2f2f4;display:inline-block"></span>'
+        return f'<div class="row" style="padding:17px 0;align-items:center"><span style="display:flex;gap:12px;align-items:center">{mark}<span><span class="mut" style="font-size:11px;margin-right:8px">{n}</span>{t_}{("<div class=mut style=font-size:11.5px;margin-top:2px;margin-left:0>" + sub + "</div>") if sub else ""}</span></span><span style="font-size:13.5px" class="{"" if not ok else "mut"}">{r_}</span></div>'
+    w, a0, a1 = 346, 230, 425
+    x = lambda v: 8 + (v - a0) / (a1 - a0) * (w - 16)
+    s = ''.join(f'<circle cx="{8 + i * 6}" cy="34" r=".9" fill="#fff" fill-opacity=".28"/>' for i in range(int((w - 16) // 6) + 1))
+    # la fourchette de l'état déclaré, en retrait ; celle de l'état constaté, pleine
+    s += f'<line x1="{x(300):.1f}" y1="34" x2="{x(380):.1f}" y2="34" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 3"/>'
+    s += f'<rect x="{x(262):.1f}" y="20" width="{x(331) - x(262):.1f}" height="28" rx="2" fill="#fff" fill-opacity=".07"/><line x1="{x(262):.1f}" y1="34" x2="{x(331):.1f}" y2="34" stroke="#fff" stroke-width="1.6"/>'
+    s += ''.join(f'<line x1="{x(v):.1f}" y1="29" x2="{x(v):.1f}" y2="39" stroke="#fff" stroke-width="1.6"/>' for v in (262, 331))
+    s += f'<line x1="{x(314):.1f}" y1="12" x2="{x(314):.1f}" y2="52" stroke="#fff" stroke-width="1" stroke-dasharray="2 3"/>'
+    tx = lambda v, t_, a_, y, c='#f2f2f4': f'<text x="{x(v):.1f}" y="{y}" fill="{c}" font-size="11" text-anchor="{a_}" font-family="Geist">{t_}</text>'
+    s += tx(262, '262 €', 'end', 66) + tx(331, '331 €', 'start', 66) + tx(380, 'déclaré 380 €', 'start', 14, '#8d909a') + tx(314, '314 €', 'middle', 8)
+    return page(f"""{sb()}<div class="top"><span>‹ Reshiram ex</span><span>3 sur 4</span></div>
+<div style="position:relative;padding:14px 22px 0"><div class="lab">État constaté</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:8px"><div class="num" style="font-size:64px">B+</div><div class="mut" style="font-size:13.5px">déclaré A− par la boutique</div></div></div>
+<div style="position:relative;margin:18px 22px 0">{chk('1', 'Coins', 'nets')}{chk('2', 'Bords', 'nets')}{chk('3', 'Surface', 'une rayure fine', False, 'visible en inclinant, sous la lampe')}{chk('4', 'Centrage', 'à regarder', False)}</div>
+<div style="position:relative;margin:34px 22px 0"><div style="display:flex;justify-content:space-between"><span class="lab">Valeur en Europe, à cet état</span><span class="mut" style="font-size:11px">9 ventes · 30 j</span></div><svg width="{w}" height="72" style="display:block;margin:10px -4px 0">{s}</svg></div>
+<div style="position:relative;margin:8px 22px 0"><div class="row" style="padding:14px 0"><span class="mut">Marge nette</span><span style="font-size:17px;font-weight:500;text-align:right">−51 à +18 €<div class="mut" style="font-size:11.5px;margin-top:3px;font-weight:400">elle était de −13 à +63 €</div></span></div><div class="row" style="padding:14px 0"><span class="mut">Incertitude</span><span style="text-align:right">Moyenne<div class="mut" style="font-size:11.5px;margin-top:3px">peu de ventes · état vérifié</div></span></div></div>
+<div style="position:absolute;left:22px;right:22px;bottom:34px;display:flex;gap:10px"><div class="btn o" style="flex:1">Reprendre</div><div class="btn w" style="flex:1">Centrage</div></div>""")
+
+
+def panier():
+    def line(src, n, sub, yen, eur, m):
+        return f'<div style="display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.09)"><img class="card" src="{src}" style="width:46px;border-radius:3px"><div style="flex:1"><div style="font-size:15.5px;font-weight:500;letter-spacing:-.01em">{n}</div><div class="mut" style="font-size:12px;margin-top:2px">{sub}</div><div class="mut" style="font-size:12px;margin-top:6px">Marge nette <span style="color:#f2f2f4">{m}</span></div></div><div style="text-align:right"><div style="font-size:15.5px">{yen} ¥</div><div class="mut" style="font-size:12px;margin-top:2px">≈ {eur} €</div></div></div>'
+    # la jauge de la franchise : 430 € = 43 points, 446 € engagés
+    g = ''.join(f'<circle cx="{4 + i * 7.5:.1f}" cy="7" r="{2.1 if i < 43 else 2.6}" fill="#fff" fill-opacity="{.95 if i < 43 else 1}" {"" if i < 43 else "stroke=#fff stroke-width=1.2 fill-opacity=0"}/>' for i in range(46))
+    return page(f"""{sb()}<div class="top"><span>‹ Voyage</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#f2f2f4;margin-right:7px;vertical-align:1px"></span>Akihabara</span></div>
+<div style="position:relative;padding:14px 22px 0"><div class="lab">Sur le comptoir · 2 cartes</div><div class="num" style="font-size:54px;margin-top:8px">82 600<span style="font-size:24px;letter-spacing:-.02em"> ¥</span></div><div class="mut" style="font-size:13.5px;margin-top:7px">≈ 446 € · 1 € = 185 ¥</div></div>
+<div style="position:relative;margin:22px 22px 0">{line(RES, 'Reshiram ex', '174/086 · État A− · déclaré', '57 800', '312', '−13 à +63 €')}{line(ROG, 'Gol D. Roger', 'OP09-118 · État A · déclaré', '24 800', '134', '+22 à +71 €')}<div style="border-top:1px solid rgba(255,255,255,.09)"></div></div>
+<div style="position:relative;margin:22px 22px 0"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Franchise du voyage</span><span style="font-size:13.5px">446 / 430 €</span></div><svg width="346" height="14" style="display:block;margin-top:12px">{g}</svg>
+<div style="margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.2);border-radius:14px;font-size:13px;line-height:1.45">16 € au-dessus. <span class="mut">La valeur d’une carte ne se partage pas : l’une des deux serait taxée en entier à l’arrivée.</span></div></div>
+<div style="position:relative;margin:14px 22px 0">{''.join(f'<div class="row" style="padding:12px 0;font-size:14px"><span class="mut">{a}</span><span>{b_}</span></div>' for a, b_ in (('Garder les deux, déclarer Gol D. Roger', '− 31 €'), ('Laisser Gol D. Roger', '0 €')))}</div>
+<div style="position:absolute;left:22px;right:22px;bottom:34px;display:flex;gap:10px"><div class="btn o" style="flex:1">Scanner une autre</div><div class="btn w" style="flex:1">Noter l’achat</div></div>""")
+
+
+def chasse():
+    def row(src, n, sub, cap, seen='', ok=False):
+        th = f'<img class="card" src="{src}" style="width:46px;border-radius:3px">' if src else '<div style="width:46px;height:64px;border-radius:3px;border:1px dashed rgba(255,255,255,.28)"></div>'
+        st = f'<div style="font-size:12px;margin-top:6px">{("<span style=display:inline-block;width:6px;height:6px;border-radius:50%;background:#f2f2f4;margin-right:7px;vertical-align:1px></span>" if ok else "")}<span class="{"" if ok else "mut"}">{seen}</span></div>' if seen else ''
+        return f'<div style="display:flex;gap:14px;align-items:center;padding:19px 0;border-top:1px solid rgba(255,255,255,.09)">{th}<div style="flex:1"><div style="font-size:15.5px;font-weight:500;letter-spacing:-.01em">{n}</div><div class="mut" style="font-size:12px;margin-top:2px">{sub}</div>{st}</div><div style="text-align:right"><div class="mut" style="font-size:11px">jusqu’à</div><div style="font-size:15.5px;margin-top:2px">{cap} ¥</div></div></div>'
+    return page(f"""{sb()}<div style="position:relative;padding:14px 22px 0;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lab">Liste de chasse</div><div class="num" style="font-size:44px;margin-top:8px">4 <span style="font-size:20px;letter-spacing:-.02em" class="mut">cartes</span></div></div><div class="mut" style="font-size:12.5px;text-align:right;padding-bottom:4px">Tokyo<br>12 – 19 nov.</div></div>
+<div style="position:relative;margin:20px 22px 0;font-size:13px;line-height:1.45" class="mut">Pour chaque carte, le prix en boutique au-dessous duquel la revente en Europe reste rentable.</div>
+<div style="position:relative;margin:14px 22px 0">{row(RES, 'Reshiram ex', '174/086 · Black White Rare · JP', '58 100', 'Vue à 57 800 ¥ · Akihabara', True)}{row(ROG, 'Gol D. Roger', 'OP09-118 · JP', '33 900', 'Vue à 24 800 ¥ · Akihabara', True)}{row('', 'Zekrom ex', 'Black White Rare · JP', '61 400', 'Pas encore vue')}{row('', 'Umbreon ex', '217/187 · Special Art Rare · JP', '96 000', 'Vue à 118 000 ¥ · Nakano')}<div style="border-top:1px solid rgba(255,255,255,.09)"></div></div>
+<div style="position:absolute;left:22px;right:22px;bottom:96px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px"><span class="mut">Plafonds recalculés le 14 nov.</span><span>Ajouter une carte</span></div>{tab('Voyage')}""")
+
+
+S = {'scan': scan, 'etat': etat, 'panier': panier, 'chasse': chasse} if __import__('sys').argv[1:] == ['boutique'] else {'accueil': accueil, 'opportunite': opportunite, 'fiche': fiche, 'revente': revente}
 
 # ------------------------------------------------------------------ English variants (phrases first, then figures)
 EN = [
+    ('16 € au-dessus. <span class="mut">La valeur d’une carte ne se partage pas : l’une des deux serait taxée en entier à l’arrivée.</span>', '€16 over. <span class="mut">A card’s value cannot be split: one of the two would be taxed in full on arrival.</span>'),
+    ('Pour chaque carte, le prix en boutique au-dessous duquel la revente en Europe reste rentable.', 'For each card, the shop price below which reselling in Europe still pays off.'),
+    ('Garder les deux, déclarer Gol D. Roger', 'Keep both, declare Gol D. Roger'),
+    ('peu de ventes · état vérifié', 'few sales · condition checked'),
+    ('visible en inclinant, sous la lampe', 'visible when tilted, under the lamp'),
+    ('Valeur en Europe, à cet état', 'Value in Europe, at this grade'),
+    ('déclaré A− par la boutique', 'declared A− by the shop'),
+    ('elle était de −13 à +63 €', 'it was −€13 to +€63'),
+    ('Reconnue en 0,4 s · hors connexion', 'Recognised in 0.4 s · offline'),
+    ('Vue à 118 000 ¥ · Nakano', 'Seen at ¥118,000 · Nakano'),
+    ('Vue à 57 800 ¥ · Akihabara', 'Seen at ¥57,800 · Akihabara'),
+    ('Vue à 24 800 ¥ · Akihabara', 'Seen at ¥24,800 · Akihabara'),
+    ('Plafonds recalculés le 14 nov.', 'Ceilings recomputed on 14 Nov'),
+    ('Sur le comptoir · 2 cartes', 'On the counter · 2 cards'),
+    ('Laisser Gol D. Roger', 'Leave Gol D. Roger'),
+    ('État A · déclaré', 'Grade A · declared'),
+    ('Prix sur l’étiquette', 'Price on the label'),
+    ('Voir ce qu’elle vaut', 'See what it is worth'),
+    ('Scanner une autre', 'Scan another'),
+    ('Ajouter une carte', 'Add a card'),
+    ('Pas encore vue', 'Not seen yet'),
+    ('Liste de chasse', 'Hunt list'),
+    ('une rayure fine', 'one fine scratch'),
+    ('déclaré 380 €', 'declared €380'),
+    ('État constaté', 'Grade observed'),
+    ('12 – 19 nov.', '12 – 19 Nov'),
+    ('−51 à +18 €', '−€51 to +€18'),
+    ('+22 à +71 €', '+€22 to +€71'),
+    ('446 / 430 €', '€446 / 430'),
+    ('à regarder', 'to check'),
+    ('en yens', 'in yen'),
+    ('Pas elle ?', 'Not this one?'),
+    ('9 ventes · 30 j', '9 sales · 30 d'),
+    ('3 sur 4', '3 of 4'),
+    ('>Reprendre<', '>Start over<'),
+    ('>Centrage<', '>Centring<'),
+    ('>Surface<', '>Surface<'),
+    ('>Coins<', '>Corners<'),
+    ('>Bords<', '>Edges<'),
+    ('>nets<', '>clean<'),
+    ('>Fermer<', '>Close<'),
+    ('>jusqu’à<', '>up to<'),
+    ('‹ Voyage', '‹ Trip'),
     ('57 800<span style="font-size:24px;letter-spacing:-.02em"> ¥</span>', '<span style="font-size:24px;letter-spacing:-.02em">¥</span>57,800'),
     ('Hors franchise, avec le forfait de 2,5 % et la TVA de 20 %, il resterait ', 'Beyond the allowance, with the 2.5% flat duty and 20% VAT, you would keep '),
     ('Ventes en Europe, version japonaise · relevé le 14 nov.', 'Sales in Europe, Japanese print · read on 14 Nov'),

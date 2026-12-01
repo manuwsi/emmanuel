@@ -259,7 +259,7 @@ function Case() {
         <div className="md:col-span-4 md:pb-[6vh] md:pr-6 xl:col-span-4">
           <h1 className="text-[76px] font-medium leading-[0.86] tracking-[-0.05em] md:text-[clamp(80px,8.2vw,132px)]">Colosse</h1>
           <p className={`${H} mt-7 max-w-[15em]`}>{t('Le poste de pilotage d’un tunnelier, dessiné comme un plan.', 'The driving station of a tunnel boring machine, drawn like a plan.')}</p>
-          <p className={`${FT} mt-5 max-w-[34ch] ${styles.mute}`}>{t('Une machine de 1 600 tonnes creuse sous Paris jour et nuit. J’ai conçu l’écran de la personne qui la pilote, et de celle qui décide quand le sol ne répond plus.', 'A 1,600-tonne machine digs under Paris day and night. I designed the screen of the person who drives it, and of the one who decides when the ground stops answering.')}</p>
+          <p className={`${FT} mt-5 max-w-[34ch] ${styles.mute}`}>{t('Une machine de 1 600 tonnes creuse sous Paris jour et nuit. J’ai conçu l’écran de la personne qui la pilote, et de celle qui décide quand le sol ne répond plus.', 'A 1,600-tonne machine digs under Paris day and night. I designed the screen of the person who drives it, and of the one who decides when the ground stops answering.')}</p>
         </div>
         <figure className="-mx-2 md:col-span-8 md:col-start-5 md:mx-0">
           <Image src={`${V}tablette-anomalie.jpg`} alt={t('Image de concept : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'Concept image: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} priority sizes="(max-width: 768px) 100vw, 64vw" quality={90} className="block h-auto w-full md:max-h-[86svh] md:w-auto md:ml-auto" />
@@ -313,7 +313,7 @@ function Case() {
             <Cap className="mt-2">{t('Image de concept · rendu 3D', 'Concept image · 3D render')}</Cap>
           </figure>
           <div className="md:col-span-4 md:col-start-9">
-            <p className={`${HX} max-w-[12ch]`}>{t('Dix mètres, 1 600 tonnes, sous Paris.', 'Ten metres, 1,600 tonnes, under Paris.')}</p>
+            <p className={`${HX} max-w-[12ch]`}>{t('Dix mètres, 1 600 tonnes, sous Paris.', 'Ten metres, 1,600 tonnes, under Paris.')}</p>
           </div>
         </section>
 

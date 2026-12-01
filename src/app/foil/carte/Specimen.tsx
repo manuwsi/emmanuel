@@ -7,8 +7,8 @@ import { FRAG, VERT } from './shader';
 type Mode = 'pointer' | 'ask' | 'tilt' | 'drag' | 'still';
 
 export const CARDS = [
-  { id: 'reshiram', name: 'Reshiram ex', ref: '174/086 · Black White Rare · White Flare (JP)', illus: '5ban Graphics' },
   { id: 'zekrom', name: 'Zekrom ex', ref: '172/086 · Black White Rare · Black Bolt (EN)', illus: 'takuyoa' },
+  { id: 'reshiram', name: 'Reshiram ex', ref: '174/086 · Black White Rare · White Flare (JP)', illus: '5ban Graphics' },
 ];
 
 /** Ressort amorti critique : arrive sans rebond, à la vitesse choisie. */

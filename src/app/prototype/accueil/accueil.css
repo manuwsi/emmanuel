@@ -44,6 +44,8 @@
   backface-visibility: hidden;
   background: #efefed;
 }
+.acc-thumb { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; background: #efefed; }
+.acc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .acc-plate > div { position: absolute; inset: 0; transform-origin: 50% 50%; }
 .acc-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .acc-plate img[data-full] { opacity: 0; transition: opacity 220ms linear; }

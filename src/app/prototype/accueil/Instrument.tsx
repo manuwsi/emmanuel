@@ -43,8 +43,7 @@ const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
 const N = ITEMS.length;
 
 /* ── la grammaire du mouvement ─────────────────────────────────────────────── */
-const OMEGA = 5.8; // ressort amorti critique du déplacement (rad/s) : un glissement d'environ 1,1 s, sans rebond
-const BLOOM = 1.15; // la planche s'ouvre un peu avant la fin de la course : l'arrivée est nette, sans traîne
+const OMEGA = 6.4; // ressort amorti critique du déplacement (rad/s) : un glissement d'environ 1,1 s, sans rebond
 const WHEEL_PX = 300; // course de molette pour passer d'un projet au suivant
 const DEAL_AT = 320; // les planches quittent la pile
 const DEAL = 1000; // durée du trajet d'une planche vers sa case
@@ -148,6 +147,7 @@ export default function Instrument() {
   const [hover, setHover] = useState(-1);
 
   const plates = useRef<(HTMLDivElement | null)[]>([]);
+  const thumbs = useRef<(HTMLDivElement | null)[]>([]);
   const inners = useRef<(HTMLDivElement | null)[]>([]);
   const nums = useRef<(HTMLSpanElement | null)[]>([]);
   const subs = useRef<(HTMLDivElement | null)[]>([]);
@@ -170,7 +170,7 @@ export default function Instrument() {
     leave: -1, leaveK: 0, fired: false,
     wheel: false, wheelAt: 0, scrub: false, direct: false,
     ptr: null as Ptr | null, dragged: 0,
-    hover: -1, hs: 0, hsT: 0,
+    hover: -1, hs: 0, hsT: 0, jump: null as [number, number] | null,
     nod: new Array(N).fill(0) as number[],
     z: new Array(N).fill(0) as number[],
     cp: new Array(N).fill('?') as string[],
@@ -243,51 +243,72 @@ export default function Instrument() {
       const away = 1.08 * (1 - expoOut(clamp((ol - 250) / 1100))) + out * 1.08;
       const here = clamp(1 - away * 1.6);
 
+      // quelle image part, laquelle arrive, et où en est la couture
+      const pc0 = clamp(p, 0, N - 1);
+      let pa: number, pb: number, pe: number;
+      if (ol < LIFT_END) {
+        pa = -1;
+        pb = st.k0;
+        pe = liftE;
+      } else if (st.jump && st.jump[0] !== st.jump[1]) {
+        pa = st.jump[0];
+        pb = st.jump[1];
+        pe = clamp((p - pa) / (pb - pa));
+      } else {
+        pa = Math.min(N - 2, Math.floor(pc0));
+        pb = pa + 1;
+        pe = pc0 - pa;
+        if (pe < 0.0005) pb = -1;
+      }
+      const fwd = pb > pa;
+      const pes = pe * pe * (3 - 2 * pe);
+      const seam = g.stage.x - 1 + (g.stage.w + 2) * (fwd ? 1 - pes : pes);
+      pe = pes;
+
       for (let k = 0; k < N; k++) {
         const pl = plates.current[k];
         if (!pl) continue;
         const sl = g.slots[k];
         const po = g.poses[k];
-        const s0 = g.s0[k];
         const d = Math.abs(p - k);
-        // la fenêtre est adoucie aux deux bouts : la planche part et arrive sans à-coup
-        const lin = d < 1 ? 1 - d : 0;
-        let w = lin * lin * (3 - 2 * lin) * st.G;
-        if (k === st.k0 && ol < LIFT_END) w *= liftE;
-        // un zoom optique : l'échelle progresse géométriquement, et la position suit l'échelle (homothétie)
-        const s = w > 0 ? Math.pow(s0, Math.pow(1 - w, BLOOM)) : s0;
-        const a = (s - s0) / (1 - s0);
-        // l'ouverture : toutes les planches partent d'une seule pile au centre de la scène, puis se rangent sur la règle
+        // l'ouverture : toutes les vignettes partent d'une seule pile au centre de la scène, puis se rangent sur la règle
         const deal = quartIO(clamp((o - DEAL_AT - k * DEAL_GAP) / DEAL));
         const pileX = g.stage.x + g.stage.w / 2 - sl.w / 2 + (k - (N - 1) / 2) * 1.2;
         const pileY = g.stage.y + g.stage.h / 2 - sl.h / 2;
-        const bx = pileX + (sl.x - pileX) * deal;
-        const by = pileY + (sl.y - pileY) * deal;
-        // au départ, les cases rentrent dans la règle comme elles en sont sorties, de proche en proche à partir de la sélection
-        const back = lv < 0 || a > 0.5 ? 0 : cubicIn(clamp((lv - Math.abs(k - st.leaveK) * 14) / 260));
-        const x = bx + (po.x - bx) * a;
-        const y = by + (po.y - by) * a - (1 - a) * st.nod[k] * 4;
-        // sur la règle, les planches se taisent ; seule celle qui monte reprend toute sa présence
-        const quiet = clamp(Math.max(a * 1.6, st.nod[k], 1 - deal));
-        pl.style.opacity = (0.42 + 0.58 * quiet).toFixed(3);
-        // seules les planches en vol, et les voisines de la sélection, ont leur propre couche graphique
-        const hot = w > 0.001 || Math.abs(k - st.sel) <= 1;
-        pl.style.transform = hot ? `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})` : `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
-        const hide = back;
-        const cp = hide > 0 ? `inset(${(hide * 100).toFixed(1)}% 0 0 0)` : '';
-        if (st.cp[k] !== cp) {
-          pl.style.clipPath = cp;
-          st.cp[k] = cp;
+        const th = thumbs.current[k];
+        if (th) {
+          // sur la règle, les vignettes ne bougent plus : seule leur présence change
+          const back = lv < 0 ? 0 : cubicIn(clamp((lv - Math.abs(k - st.leaveK) * 14) / 260));
+          const act = clamp(1 - d);
+          th.style.transform = `translate3d(${(pileX + (sl.x - pileX) * deal).toFixed(2)}px,${(pileY + (sl.y - pileY) * deal - st.nod[k] * 4).toFixed(2)}px,0)`;
+          th.style.opacity = (0.38 + 0.62 * clamp(Math.max(act * act, st.nod[k], 1 - deal))).toFixed(3);
+          const cpT = back > 0 ? `inset(${(back * 100).toFixed(1)}% 0 0 0)` : '';
+          if (st.cp[k] !== cpT) {
+            th.style.clipPath = cpT;
+            st.cp[k] = cpT;
+          }
         }
-        const z = (w > 0.001 ? 20 + Math.round(w * 18) : 2) + (hot ? 0.5 : 0);
+        // la scène : une seule couture verticale traverse l'écran ; d'un côté l'image qui part, de l'autre celle qui arrive
+        const role = k === pb ? 1 : k === pa ? -1 : 0;
+        const z = role === 0 ? 0 : 1;
         if (st.z[k] !== z) {
-          pl.style.zIndex = String(Math.floor(z));
-          pl.style.willChange = hot ? 'transform' : '';
+          pl.style.visibility = z ? 'visible' : 'hidden';
+          pl.style.willChange = z ? 'clip-path' : '';
           st.z[k] = z;
         }
-        // contre-mouvement à l'intérieur de la planche : l'image se détend pendant que le cadre grandit
-        const inn = inners.current[k];
-        if (inn) inn.style.transform = `scale(${(1 + 0.1 * (1 - w) + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
+        if (role !== 0) {
+          const local = clamp(seam - po.x, 0, po.w);
+          // l'image qui arrive est du côté d'où vient la couture
+          const rightSide = role === 1 ? fwd : !fwd;
+          pl.style.clipPath = rightSide ? `inset(0 0 0 ${local.toFixed(1)}px)` : `inset(0 ${(po.w - local).toFixed(1)}px 0 0)`;
+          const inn = inners.current[k];
+          if (inn) {
+            // contre-mouvement : l'image glisse un peu sous son masque, dans le sens du passage, et se pose
+            const rest = role === 1 ? 1 - pe : pe;
+            const dx = (fwd ? 1 : -1) * (role === 1 ? 1 : -1) * rest * po.w * 0.022;
+            inn.style.transform = `translate3d(${dx.toFixed(2)}px,0,0) scale(${(1 + rest * 0.06 + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
+          }
+        }
 
         const nu = nums.current[k];
         if (nu) {
@@ -420,6 +441,7 @@ export default function Instrument() {
         st.p = st.Ts = st.T;
         st.v = 0;
         st.G = 1;
+        st.jump = null;
         render();
       }
     };
@@ -433,6 +455,9 @@ export default function Instrument() {
       if (st.leave >= 0) return;
       hurry();
       st.T = clamp(k, 0, N - 1);
+      // un saut de plusieurs cases se fait en un seul passage, sans montrer les projets intermédiaires
+      const from = Math.round(st.p);
+      st.jump = Math.abs(st.p - from) < 0.02 && Math.abs(st.T - from) > 1 ? [from, st.T] : null;
       st.rest = st.T;
       st.direct = false;
       st.wheel = false;
@@ -464,6 +489,7 @@ export default function Instrument() {
       if (e.deltaMode === 1) dy *= 32;
       else if (e.deltaMode === 2) dy *= g.H;
       hurry();
+      st.jump = null;
       if (!st.wheel) st.raw = st.rest = clamp(Math.round(st.T), 0, N - 1);
       st.raw = clamp(st.raw + dy / WHEEL_PX, -0.4, N - 1 + 0.4);
       st.T = notch();
@@ -500,13 +526,10 @@ export default function Instrument() {
       const z = zone(x, y);
       if (!z) return;
       hurry();
+      st.jump = null;
       st.ptr = { id: e.pointerId, zone: z, x0: x, y0: y, p0: st.p, on: false, moved: false, lt: performance.now(), sel0: Math.abs(st.p - st.sel) < 0.05 ? st.sel : -1 };
       if (z === 'rule') {
-        st.scrub = true;
-        st.direct = true;
         st.wheel = false;
-        st.T = pFromX(x);
-        live();
         try {
           el.setPointerCapture(e.pointerId);
         } catch {
@@ -521,7 +544,12 @@ export default function Instrument() {
       if (!pt || !g || e.pointerId !== pt.id) return;
       const { x, y } = pos(e);
       if (pt.zone === 'rule') {
-        if (Math.abs(x - pt.x0) > 4) pt.moved = true;
+        if (!pt.moved && Math.abs(x - pt.x0) <= 4) return;
+        // on ne parcourt la règle qu'une fois le doigt en mouvement ; un simple toucher est un saut direct
+        pt.moved = true;
+        st.scrub = true;
+        st.direct = true;
+        st.jump = null;
         st.T = pFromX(x);
         live();
         kick();
@@ -564,9 +592,15 @@ export default function Instrument() {
       }
       if (pt.zone === 'rule') {
         st.scrub = false;
-        const k = clamp(Math.round(st.T), 0, N - 1);
-        st.T = st.rest = k;
-        commit(k);
+        const r0 = el.getBoundingClientRect();
+        const k = clamp(Math.round(pt.moved ? st.T : pFromX(e.clientX - r0.left)), 0, N - 1);
+        if (pt.moved || e.type !== 'pointerup') {
+          st.T = st.rest = clamp(Math.round(st.T), 0, N - 1);
+          commit(st.T);
+        } else if (k !== pt.sel0) {
+          st.ptr = null;
+          select(k);
+        }
         // toucher la case déjà sélectionnée ouvre le projet
         if (!pt.moved && e.type === 'pointerup' && k === pt.sel0) open(k);
       } else if (pt.on) {
@@ -688,9 +722,9 @@ export default function Instrument() {
 
             {/* les planches : chaque projet une seule fois, à la fois case et image */}
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 2 }} aria-hidden>
+              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden', transform: `translate3d(${g.poses[k].x}px,${g.poses[k].y}px,0)` }} aria-hidden>
                 <div ref={(n) => { inners.current[k] = n; }}>
-                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={70} priority={k < 6} draggable={false} />
+                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} />
                   {near.includes(k) && (
                     <Image
                       src={it.src}
@@ -709,6 +743,12 @@ export default function Instrument() {
                     />
                   )}
                 </div>
+              </div>
+            ))}
+
+            {ITEMS.map((it, k) => (
+              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0 }} aria-hidden>
+                <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} />
               </div>
             ))}
 

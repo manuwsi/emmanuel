@@ -184,6 +184,11 @@ export default function Instrument() {
     const el = root.current!;
     const st = S.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // l'ancien lancement de l'accueil n'existe plus ici : on lève son drapeau pour que le reste du site n'attende pas
+    if (document.documentElement.dataset.homeIntro === '1') {
+      delete document.documentElement.dataset.homeIntro;
+      window.dispatchEvent(new Event('dot:launched'));
+    }
 
     // on revient d'une étude : même projet sélectionné, ouverture écourtée
     let seen = false;

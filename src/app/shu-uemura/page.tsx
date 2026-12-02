@@ -1,93 +1,93 @@
 'use client';
 
+import { ReactNode } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import Header from '@/components/Header';
 import { useT } from '@/components/i18n';
-import { Bleed, Chap, Next, Principles, WRAP } from '@/components/case/Kit';
-import { CaseHead, Summary } from '@/components/project/ProjectPage';
-import { Strip } from '@/app/foil/Kit';
-import Compare from '@/components/colosse/Compare';
-import DotIn from '@/components/dot/DotIn';
+import { Bleed, Next } from '@/components/case/Kit';
+import Parcours from './Parcours';
 import '@/styles/globals.css';
 
-/** A phone screen at its real ratio, with a thin rounded edge. */
-function Phone({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+const EASE = [0.22, 1, 0.36, 1] as const;
+const WRAP = 'mx-auto w-full max-w-[1480px] px-2 md:px-3';
+
+/** Un écran de l'appli, à son ratio et jamais plus large que son fichier (390 px). */
+function Phone({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   return (
-    <div className="relative w-full overflow-hidden rounded-[7%/3.3%] shadow-[0_24px_50px_-28px_rgba(0,0,0,.5)]" style={{ aspectRatio: '390/844' }}>
-      <Image src={src} alt={alt} fill unoptimized priority={priority} sizes="(min-width:768px) 28vw, 45vw" className="object-cover" />
+    <div className={`relative w-full max-w-[300px] overflow-hidden rounded-[7%/3.3%] ${className}`} style={{ aspectRatio: '390/844' }}>
+      <Image src={src} alt={alt} fill unoptimized sizes="300px" className="object-cover" />
     </div>
+  );
+}
+
+function Rise({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.9, ease: EASE, delay }} className={className}>
+      {children}
+    </motion.div>
+  );
+}
+
+function Scene({ name, title, children }: { name: string; title: string; children?: ReactNode }) {
+  return (
+    <Rise className="grid grid-cols-1 gap-x-3 md:grid-cols-12">
+      <p className="text-[13px] opacity-55 md:col-span-12">{name}</p>
+      <h2 className="mt-3 text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:col-span-8 md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{title}</h2>
+      {children && <div className="mt-5 max-w-[54ch] space-y-3 text-[15px] leading-[1.6] opacity-70 [text-wrap:pretty] md:col-span-5 md:text-[14px]">{children}</div>}
+    </Rise>
   );
 }
 
 export default function Page() {
   const t = useT();
-
   const S = (f: string) => `/shu-flow-${f}.png`;
-  const flow = [
-    { src: S('01-cover'), group: t('Choisir son mentor', 'Choose a mentor'), name: t('L’accueil AI:tutor', 'The AI:tutor welcome') },
-    { src: S('02-select-haruto'), group: t('Choisir son mentor', 'Choose a mentor'), name: t('Yoko, Ren ou Haruto', 'Yoko, Ren or Haruto') },
-    { src: S('03-chat'), group: t('Échanger', 'Talk'), name: t('Quelques questions pour comprendre ce qu’elle veut', 'A few questions to understand what she wants') },
-    { src: S('04-camera-cta'), group: t('Échanger', 'Talk'), name: t('Le mentor propose d’allumer la caméra', 'The mentor offers to turn on the camera') },
-    { src: S('05-face-scan'), group: t('Analyser le visage', 'Read the face'), name: t('Les proportions du visage', 'The face’s proportions') },
-    { src: S('06-brow-shape'), group: t('Analyser le visage', 'Read the face'), name: t('La forme de sourcil recommandée', 'The recommended brow shape') },
-    { src: S('07-pencil'), group: t('Apprendre le geste', 'Learn the technique'), name: t('Le crayon, avec ses repères', 'The pencil, with its guides') },
-    { src: S('08-flex-styler'), group: t('Apprendre le geste', 'Learn the technique'), name: t('Le flex styler', 'The flex styler') },
-    { src: S('09-recommendations'), group: t('Prolonger en boutique', 'Continue in store'), name: t('Les produits utilisés, et un rendez-vous', 'The products used, and a booking') },
-  ];
 
-  const principles = [
-    { k: t('Un mentor, pas un chatbot', 'A mentor, not a chatbot'), v: t('La cliente choisit son coach parmi Yoko, Ren et Haruto, chacun avec sa propre signature beauté.', 'The client picks her coach among Yoko, Ren and Haruto, each with a distinct beauty signature.') },
-    { k: t('Le savoir-faire de la maison', 'The house’s craft'), v: t('Les mesures du visage propres à Shu Uemura, et à chaque étape le produit de la marque à utiliser.', 'Shu Uemura’s own face measurements, and at each step the brand product to use.') },
-    { k: t('Jusqu’en boutique', 'All the way to the store'), v: t('À la fin, la cliente retrouve les produits utilisés et peut prendre rendez-vous avec un maquilleur.', 'At the end, the client sees the products used and can book a make-up artist.') },
+  const versions = [
+    {
+      k: t('Premier jet', 'First draft'),
+      v: t('Les bases : un compte, une galerie de demandes, un chat neutre.', 'The groundwork: an account, a request gallery, a neutral chat.'),
+      s: [['/shu-draft-login.png', t('Premier jet, connexion', 'First draft, login')], ['/shu-draft-requests.png', t('Premier jet, galerie de demandes', 'First draft, request gallery')], ['/shu-draft-chat.png', t('Premier jet, chat', 'First draft, chat')]],
+    },
+    {
+      k: 'V1',
+      v: t('La marque arrive : le rouge, le choix d’un mentor, l’analyse du visage. Mais l’ensemble reste générique.', 'The brand arrives: the red, choosing a mentor, face analysis. But the whole stays generic.'),
+      s: [['/shu-v1-cover.png', t('V1, accueil', 'V1, welcome')], ['/shu-v1-mentor.png', t('V1, choix du mentor', 'V1, choosing a mentor')], ['/shu-v1-facemesh.png', t('V1, analyse du visage', 'V1, face analysis')]],
+    },
+    {
+      k: t('Version finale', 'Final version'),
+      v: t('Elle s’appuie sur le savoir-faire de la maison : ses propres mesures du visage, des décors en béton dans l’esprit de Tokyo, des tutoriels liés aux produits.', 'It builds on the house’s craft: its own face measurements, concrete settings in a Tokyo spirit, product-linked tutorials.'),
+      s: [[S('01-cover'), t('Version finale, accueil', 'Final version, welcome')], [S('02-select-haruto'), t('Version finale, choix du mentor', 'Final version, choosing a mentor')], [S('05-face-scan'), t('Version finale, analyse du visage', 'Final version, face analysis')]],
+    },
   ];
 
   const film = [
-    { n: 1, fr: 'La cliente choisit son mentor.', en: 'The client picks her mentor.' },
-    { n: 2, fr: 'Le mentor apparaît et engage la conversation.', en: 'The mentor appears and starts the conversation.' },
-    { n: 3, fr: 'Les mesures Shu Uemura se dessinent sur le visage.', en: 'Shu Uemura’s measurements are drawn on the face.' },
-    { n: 4, fr: 'Les trois mentors accompagnent des milliers de clientes.', en: 'The three mentors guide thousands of clients.' },
+    { n: 1, d: t('La cliente choisit son mentor.', 'The client picks her mentor.') },
+    { n: 2, d: t('Le mentor apparaît et engage la conversation.', 'The mentor appears and starts the conversation.') },
+    { n: 3, d: t('Les mesures Shu Uemura se dessinent sur le visage.', 'Shu Uemura’s measurements are drawn on the face.') },
+    { n: 4, d: t('Les trois mentors accompagnent des milliers de clientes.', 'The three mentors guide thousands of clients.') },
   ];
 
   return (
-    <main className="w-full min-h-screen bg-white text-[#0a0a0a] font-sans overflow-x-clip relative flex flex-col [scroll-snap-type:none]">
+    <main className="relative !block min-h-screen w-full !overflow-visible bg-white font-sans text-[#0a0a0a] [scroll-snap-type:none]">
       <Header crumb="Shu Uemura AI:tutor" />
 
-      <div className="px-2 pt-24 md:px-3 md:pt-[24vh]">
-        <CaseHead
-          title="Shu Uemura"
-          kicker="AI:tutor"
-          subtitle={t('2025 — UI design, coach beauté IA, avec OKCC', '2025 — UI design, AI beauty tutor, with OKCC')}
-          lede={t(
-            'Un coach maquillage sur mobile, qui lit le visage de la cliente et lui montre le geste, produit par produit.',
-            'A mobile make-up coach that reads the client’s face and shows her the technique, product by product.'
-          )}
-          intro={
-            <>
-          <p>
-            {t(
-              'Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone.',
-              'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone.'
-            )}
+      {/* ── OUVERTURE ─────────────────────────────────────────────────────────── */}
+      <div className={`${WRAP} pt-28 md:pt-[22vh]`}>
+        <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <p className="text-[13px] text-black/55">{t('2025 · OKCC · Application mobile', '2025 · OKCC · Mobile app')}</p>
+            <h1 className="mt-3 text-[52px] font-medium leading-[0.86] tracking-[-0.055em] md:text-[clamp(84px,8.2vw,152px)]">
+              Shu Uemura <span className="block text-black/[0.32]">AI:tutor</span>
+            </h1>
+          </div>
+          <p className="max-w-[26ch] text-[20px] font-medium leading-[1.14] tracking-[-0.03em] md:col-span-4 md:col-start-9 md:pb-2 md:text-[clamp(22px,1.9vw,32px)]">
+            {t('Un coach maquillage sur mobile, qui lit le visage de la cliente et lui montre le geste, produit par produit.', 'A mobile make-up coach that reads the client’s face and shows her the technique, product by product.')}
           </p>
-          <p>
-            {t(
-              'J’ai conçu tous les écrans, en échange direct avec le client, sur trois itérations. J’ai aussi réalisé un film en IA pour présenter le concept au CEO de Shu Uemura, avant le développement. Le concept a été bien reçu et le projet a été livré.',
-              'I designed every screen, working directly with the client over three iterations. I also made an AI film to present the concept to Shu Uemura’s CEO before development. The concept was well received and the project was delivered.'
-            )}
-          </p>
-            </>
-          }
-          rows={[
-            [t('Année', 'Year'), '2025'],
-            [t('Contexte', 'Context'), 'OKCC'],
-            [t('Rôle', 'Role'), t('UI design, film de présentation IA', 'UI design, AI concept film')],
-            [t('Outils', 'Tools'), 'Figma, Runway, Kling'],
-          ]}
-        />
+        </div>
       </div>
 
-      <div className="mt-16 md:mt-24">
+      <div className="mt-12 md:mt-[9vh]">
         <Bleed
           src="/shu-cover-v7.jpg"
           alt={t('Une main tient un pinceau Shu Uemura et l’iPhone, ouvert sur l’analyse du visage', 'A hand holds a Shu Uemura brush and the iPhone, open on the face analysis')}
@@ -99,137 +99,109 @@ export default function Page() {
         />
       </div>
 
-      <div className={WRAP}>
-        <div className="mt-8">
-          <Summary
-            items={[
-              { k: t('Le problème', 'The problem'), v: t('Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone.', 'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone.') },
-              { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Tous les écrans de l’appli, en trois itérations avec le client, et un film en IA pour présenter le concept au CEO.', 'Every screen of the app, over three iterations with the client, and an AI film to present the concept to the CEO.') },
-              { k: t('Le parti pris', 'The stance'), v: t('Un mentor, pas un chatbot : l’appli mesure le visage avec les repères propres à la maison, puis montre le geste.', 'A mentor, not a chatbot: the app measures the face with the house’s own landmarks, then shows the gesture.') },
-            ]}
-          />
+      <div className={`${WRAP} pb-28 md:pb-[20vh]`}>
+        <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-8 md:mt-[9vh] md:grid-cols-12">
+          {[
+            { k: t('La demande', 'The brief'), v: t('Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone.', 'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone.') },
+            { k: t('Ce que j’ai fait', 'What I did'), v: t('Tous les écrans de l’appli, en trois itérations avec le client. Et un film en IA pour présenter le concept au CEO, avant le développement.', 'Every screen of the app, over three iterations with the client. And an AI film to present the concept to the CEO, before development.') },
+            { k: t('Le parti pris', 'The stance'), v: t('Un mentor, pas un chatbot : l’appli mesure le visage avec les repères de la maison, puis montre le geste.', 'A mentor, not a chatbot: the app measures the face with the house’s landmarks, then shows the technique.') },
+          ].map((x) => (
+            <div key={x.k} className="border-t border-black/15 pt-3 md:col-span-4">
+              <p className="text-[13px] text-black/55">{x.k}</p>
+              <p className="mt-2 max-w-[38ch] text-[17px] font-medium leading-[1.3] tracking-[-0.015em] [text-wrap:pretty] md:text-[18px]">{x.v}</p>
+            </div>
+          ))}
         </div>
+        <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-2 text-[13px] text-black/55">
+          {[
+            [t('Contexte', 'Context'), t('Projet client, chez OKCC', 'Client project, at OKCC')],
+            [t('Rôle', 'Role'), t('UI design, film de présentation en IA', 'UI design, AI concept film')],
+            [t('Outils', 'Tools'), 'Figma, Runway, Kling'],
+            [t('Issue', 'Outcome'), t('Concept bien reçu, projet livré', 'Concept well received, project delivered')],
+          ].map(([k, v]) => (
+            <div key={k} className="flex gap-2">
+              <dt>{k}</dt>
+              <dd className="text-[#0a0a0a]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
 
-        {/* 01 — JOURNEY */}
-        <Chap
-          n={1}
-          title={t('Le parcours', 'The journey')}
-          lede={t('Choisir un mentor, lui parler, se faire lire le visage, apprendre le geste.', 'Choose a mentor, talk to them, have your face read, learn the technique.')}
-        >
-          <p>
-            {t(
-              'Quelques questions dans un chat pour comprendre ce que veut la cliente, puis le mentor lui propose d’allumer la caméra. La suite se passe sur son propre visage.',
-              'A few questions in a chat to understand what the client wants, then the mentor offers to turn on the camera. The rest happens on her own face.'
-            )}
-          </p>
-        </Chap>
-        <div className="fine-bleed">
-          <Strip items={flow} label={t('Le parcours complet', 'The full journey')} />
-        </div>
+      {/* ── LE PARCOURS ───────────────────────────────────────────────────────── */}
+      <Parcours />
 
-        {/* 02 — THE FACE */}
-        <Chap
-          n={2}
-          title={t('Lire le visage', 'Reading the face')}
-          lede={t('Le moment clé : l’appli mesure les proportions du visage, puis recommande la forme de sourcil qui lui va.', 'The key moment: the app measures the face’s proportions, then recommends the brow shape that suits it.')}
-        >
-          <p>
-            {t(
-              'Ensuite, un tutoriel étape par étape, avec des repères dessinés sur le visage et le produit Shu Uemura à utiliser à chaque fois.',
-              'Then a step-by-step tutorial, with guides drawn on the face and the matching Shu Uemura product at each step.'
-            )}
-          </p>
-        </Chap>
-        <div className="bg-[#f1f1ef] px-4 py-8 md:px-[6%] md:py-10">
-          <div className="grid grid-cols-3 gap-3 md:gap-6">
+      {/* ── LE VISAGE ─────────────────────────────────────────────────────────── */}
+      <section className="bg-[#dcdee3] py-28 md:py-[20vh]">
+        <div className={WRAP}>
+          <Scene name={t('Le moment clé', 'The key moment')} title={t('L’appli lit le visage, puis montre le geste.', 'The app reads the face, then shows the technique.')}>
+            <p>{t('Les mesures sont celles de la maison. La forme de sourcil recommandée en découle, et le tutoriel se déroule ensuite sur le visage de la cliente, avec le produit Shu Uemura à utiliser à chaque étape.', 'The measurements are the house’s own. The recommended brow shape follows from them, and the tutorial then plays out on the client’s face, with the Shu Uemura product to use at each step.')}</p>
+          </Scene>
+          <div className="mt-14 grid grid-cols-3 gap-x-3 md:mt-[11vh] md:grid-cols-12">
             {[
-              { f: '05-face-scan', k: 'A', fr: 'Les mesures.', en: 'The measurements.', d: t('Les proportions du visage, relevées par la caméra.', 'The face’s proportions, read by the camera.') },
-              { f: '06-brow-shape', k: 'B', fr: 'La forme.', en: 'The shape.', d: t('Une forme recommandée, et les autres à côté.', 'One recommended shape, the others next to it.') },
-              { f: '07-pencil', k: 'C', fr: 'Le geste.', en: 'The technique.', d: t('Le produit en main, avec ses repères.', 'The product in hand, with its guides.') },
+              { f: '05-face-scan', k: t('Les mesures', 'The measurements'), cls: 'md:col-span-3 md:col-start-2' },
+              { f: '06-brow-shape', k: t('La forme', 'The shape'), cls: 'md:col-span-3 md:mt-[9vh]' },
+              { f: '07-pencil', k: t('Le geste', 'The technique'), cls: 'md:col-span-3 md:mt-[18vh]' },
             ].map((s, i) => (
-              <motion.figure key={s.f} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.8, delay: i * 0.1 }}>
-                <Phone src={S(s.f)} alt={`Shu Uemura — ${t(s.fr, s.en)}`} />
-                <figcaption className="mt-2 hidden md:grid grid-cols-[22px_1fr] gap-x-2">
-                  <span className="text-black/55">{s.k}</span>
-                  <span><span className="font-medium">{t(s.fr, s.en)}</span> <span className="text-black/60">{s.d}</span></span>
-                </figcaption>
-              </motion.figure>
+              <Rise key={s.f} delay={i * 0.08} className={s.cls}>
+                <figure>
+                  <Phone src={S(s.f)} alt={`Shu Uemura AI:tutor — ${s.k}`} className="shadow-[0_40px_70px_-36px_rgba(20,24,34,.55)]" />
+                  <figcaption className="mt-3 text-[13px]">
+                    <span className="mr-2 tabular-nums text-black/45">0{i + 1}</span>
+                    {s.k}
+                  </figcaption>
+                </figure>
+              </Rise>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* 03 — ITERATIONS */}
-        <Chap
-          n={3}
-          title={t('Itérations', 'Iterations')}
-          lede={t('Trois versions, de l’appli générique à l’appli Shu Uemura.', 'Three versions, from a generic app to a Shu Uemura one.')}
-        >
-          <p>
-            <span className="text-[#0a0a0a]">{t('Premier jet.', 'First draft.')}</span> {t('Les bases fonctionnelles : un compte, une galerie de demandes et un chat texte neutre.', 'The functional groundwork: an account, a request gallery and a neutral text chat.')}
-          </p>
-          <p>
-            <span className="text-[#0a0a0a]">V1.</span> {t('L’univers de marque arrive : le rouge Shu Uemura, le choix d’un mentor, l’analyse faciale. Mais ça reste générique.', 'The brand world arrives: Shu Uemura red, choosing a mentor, face analysis. But it stays generic.')}
-          </p>
-          <p>
-            <span className="text-[#0a0a0a]">{t('Version finale.', 'Final version.')}</span> {t('Elle s’appuie sur le savoir-faire de la maison : les mesures du visage propres à Shu Uemura, les décors en béton dans l’esprit de Tokyo, et des tutoriels liés aux produits.', 'It builds on the house’s craft: Shu Uemura’s own face measurements, concrete settings in a Tokyo spirit, and product-linked tutorials.')}
-          </p>
-        </Chap>
-        <div className="grid grid-cols-1 items-end gap-8 md:grid-cols-2 md:gap-3">
-          <figure>
-            <div className="grid grid-cols-3 gap-2">
-              <Phone src="/shu-draft-login.png" alt={t('Premier jet, connexion', 'First draft, login')} />
-              <Phone src="/shu-draft-requests.png" alt={t('Premier jet, galerie de demandes', 'First draft, request gallery')} />
-              <Phone src="/shu-draft-chat.png" alt={t('Premier jet, chat', 'First draft, chat')} />
-            </div>
-            <figcaption className="mt-2 text-black/55">{t('Premier jet', 'First draft')}</figcaption>
-          </figure>
-          <div className="mx-auto w-full max-w-[300px]">
-            <Compare
-              width={390}
-              height={844}
-              pairs={[
-                { name: t('Accueil', 'Welcome'), day: '/shu-v1-cover.png', night: S('01-cover'), alt: t('Accueil', 'Welcome') },
-                { name: t('Mentor', 'Mentor'), day: '/shu-v1-mentor.png', night: S('02-select-haruto'), alt: t('Choix du mentor', 'Choosing a mentor') },
-                { name: t('Visage', 'Face'), day: '/shu-v1-facemesh.png', night: S('05-face-scan'), alt: t('Analyse du visage', 'Face analysis') },
-              ]}
-              labels={{ left: 'V1', right: t('Finale', 'Final'), leftAlt: 'V1', rightAlt: t('version finale', 'final version'), aria: t('Comparer la V1 et la version finale', 'Compare V1 and the final version') }}
-            />
+      {/* ── TROIS VERSIONS ────────────────────────────────────────────────────── */}
+      <section className="py-28 md:py-[20vh]">
+        <div className={WRAP}>
+          <Scene name={t('Trois itérations avec le client', 'Three iterations with the client')} title={t('D’une appli générique à une appli Shu Uemura.', 'From a generic app to a Shu Uemura one.')} />
+          <div className="mt-14 md:mt-[11vh]">
+            {versions.map((v, r) => (
+              <Rise key={v.k} className="grid grid-cols-1 gap-x-3 gap-y-5 border-t border-black/15 py-6 md:grid-cols-12 md:py-8">
+                <div className="md:col-span-4">
+                  <p className={`text-[24px] font-medium leading-[1.08] tracking-[-0.035em] md:text-[clamp(26px,2.4vw,44px)] ${r < 2 ? 'text-black/[0.38]' : ''}`}>{v.k}</p>
+                  <p className="mt-3 max-w-[36ch] text-[15px] leading-[1.55] text-black/70 md:text-[14px]">{v.v}</p>
+                </div>
+                <div className="grid grid-cols-3 gap-x-3 md:col-span-6 md:col-start-6">
+                  {v.s.map(([src, alt]) => (
+                    <Phone key={src} src={src} alt={alt} className={r < 2 ? 'max-w-[190px] border border-black/10' : 'shadow-[0_30px_60px_-34px_rgba(0,0,0,.5)]'} />
+                  ))}
+                </div>
+              </Rise>
+            ))}
           </div>
         </div>
-        <div className="mt-16">
-          <div className="mb-3 text-black/55">{t('Choix de design', 'Design choices')}</div>
-          <Principles items={principles} />
-        </div>
+      </section>
 
-        {/* 04 — FILM */}
-        <Chap
-          n={4}
-          title={t('Le film de présentation', 'The concept film')}
-          lede={t('Avant le développement, un film en IA pour présenter le concept au CEO de Shu Uemura.', 'Before development, an AI film to present the concept to Shu Uemura’s CEO.')}
-        >
-          <p>
-            {t(
-              'Je l’ai écrit et réalisé. Il part du geste d’un maquilleur de la maison et arrive aux mentors virtuels.',
-              'I wrote and made it. It starts from a house make-up artist’s gesture and ends with the virtual mentors.'
-            )}
+      {/* ── LE FILM ───────────────────────────────────────────────────────────── */}
+      <section className="bg-[#0b0c0e] py-28 text-white md:py-[20vh]">
+        <div className={WRAP}>
+          <Scene name={t('Le film de présentation', 'The concept film')} title={t('Avant le développement, un film pour faire exister le concept.', 'Before development, a film to make the concept exist.')}>
+            <p>{t('Je l’ai écrit et réalisé en IA, avec Runway et Kling, pour présenter AI:tutor au CEO de Shu Uemura. Il part du geste d’un maquilleur de la maison et arrive aux mentors virtuels.', 'I wrote and made it with AI, using Runway and Kling, to present AI:tutor to Shu Uemura’s CEO. It starts from a house make-up artist’s gesture and ends with the virtual mentors.')}</p>
+          </Scene>
+          <div className="mt-14 grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 md:mt-[11vh] md:grid-cols-12 md:gap-y-[9vh]">
+            {film.map((f, i) => (
+              <Rise key={f.n} delay={(i % 2) * 0.08} className={['md:col-span-5', 'md:col-span-5 md:col-start-8 md:mt-[9vh]', 'md:col-span-5 md:col-start-2', 'md:col-span-5 md:col-start-8 md:mt-[9vh]'][i]}>
+                <figure className="max-w-[540px]">
+                  <Image src={`/shu-sb-${f.n}.jpg`} alt={f.d} width={540} height={292} sizes="(max-width: 640px) 100vw, 540px" className="block h-auto w-full" />
+                  <figcaption className="mt-3 text-[13px]">
+                    <span className="mr-2 tabular-nums text-white/45">0{f.n}</span>
+                    {f.d}
+                  </figcaption>
+                </figure>
+              </Rise>
+            ))}
+          </div>
+          <p className="mt-16 max-w-[62ch] text-[13px] text-white/45 md:mt-[11vh]">
+            {t('Quatre images tirées du film. Les écrans de cette page sont ceux livrés en 2025, montrés à leur taille d’origine ; la photographie d’ouverture est une mise en scène réalisée pour ce portfolio.', 'Four stills from the film. The screens on this page are those delivered in 2025, shown at their original size; the opening photograph is a staging made for this portfolio.')}
           </p>
-        </Chap>
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-          {film.map((f) => (
-            <figure key={f.n}>
-              <DotIn className="relative overflow-hidden bg-[#0b0c0e]" >
-                <div style={{ aspectRatio: '540/292' }} className="relative">
-                  <Image src={`/shu-sb-${f.n}.jpg`} alt={t(`Film — ${f.fr}`, `Film — ${f.en}`)} fill sizes="(min-width:768px) 25vw, 50vw" className="object-cover" />
-                </div>
-              </DotIn>
-              <figcaption className="pb-2 pt-1.5 text-black/55">
-                <span className="tabular-nums">0{f.n} </span>
-                <span className="text-[#0a0a0a]">{t(f.fr, f.en)}</span>
-              </figcaption>
-            </figure>
-          ))}
         </div>
-      </div>
+      </section>
 
       <Next path="/shu-uemura" />
     </main>

@@ -146,7 +146,7 @@ export default function Page() {
         {[
           { k: t('Le problème', 'The problem'), v: t('À l’étranger, on achète une carte sans savoir ce qu’elle vaudra chez soi, une fois le change, les frais et la douane comptés.', 'Abroad, you buy a card without knowing what it will be worth at home, once exchange, fees and customs are counted.') },
           { k: t('La proposition', 'The proposal'), v: t('Une app de collection qui montre au comptoir une fourchette de valeur et sa marge nette, puis garde l’histoire de chaque carte.', 'A collecting app that shows a value range and its net margin at the counter, then keeps the story of each card.') },
-          { k: t('Le parti pris', 'The stance'), v: t('Une fourchette et son incertitude plutôt qu’un verdict. La collection avant le gain.', 'A range and its uncertainty rather than a verdict. The collection before the gain.') },
+          { k: t('Le parti pris', 'The stance'), v: t('Une fourchette, avec son incertitude. La collection avant le gain.', 'A range, with its uncertainty. The collection before the gain.') },
         ].map((x) => (
           <div key={x.k} className="border-t border-black/[0.14] pt-3 md:col-span-4">
             <div className="text-[13px] text-black/50">{x.k}</div>
@@ -201,7 +201,7 @@ export default function Page() {
           <div className="mt-8 grid grid-cols-12 items-start gap-x-3 md:mt-12">
             <figure className="col-span-8 md:col-span-3 md:col-start-1">
               <Screen src={t('/foil/v3/scan.webp', '/foil/v3/scan-en.webp')} alt={t('Écran Scanner : deux versions de Reshiram ex se ressemblent, une loupe montre le numéro en bas à gauche, qui tranche', 'Scan screen: two versions of Reshiram ex look alike, a loupe shows the number at the bottom left, which settles it')} />
-              <figcaption className="mt-4 max-w-[34ch] text-[13px] leading-[1.4] text-black/50 [text-wrap:pretty]">{t('Deux versions d’une même carte peuvent valoir du simple au triple. Le scan montre où regarder plutôt que de trancher seul.', 'Two versions of the same card can differ threefold in value. The scan shows where to look rather than deciding alone.')}</figcaption>
+              <figcaption className="mt-4 max-w-[34ch] text-[13px] leading-[1.4] text-black/50 [text-wrap:pretty]">{t('Deux versions d’une même carte peuvent valoir du simple au triple. Le scan montre où regarder et laisse la décision.', 'Two versions of the same card can differ threefold in value. The scan shows where to look and leaves the decision.')}</figcaption>
             </figure>
             <figure className="col-span-8 col-start-5 mt-14 md:col-span-3 md:col-start-5 md:mt-[16vh]">
               <Screen src={t('/foil/v3/etat.webp', '/foil/v3/etat-en.webp')} alt={t('Écran État : coins et bords nets, une rayure fine en surface, état constaté B+, fourchette de 262 à 331 €', 'Condition screen: clean corners and edges, one fine surface scratch, grade observed B+, range €262 to €331')} delay={0.12} />

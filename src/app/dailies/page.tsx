@@ -97,7 +97,7 @@ export default function Page() {
           <Shot n="01-projet" priority className="mt-12 md:mt-[9vh]" alt={t('Dailies, la page d’un projet : un film de trente secondes en huit plans, son budget de rendus et l’état de chaque plan', 'Dailies, a project page: a thirty-second film in eight shots, its render budget and the status of each shot')} />
 
           <p className="mt-10 max-w-[44ch] text-[20px] font-medium leading-[1.22] tracking-[-0.02em] [text-wrap:pretty] md:ml-[calc(50%+6px)] md:mt-[9vh] md:text-[clamp(20px,1.7vw,28px)]">
-            {t('Trente secondes de film demandent des centaines de générations, réparties entre plusieurs outils : on perd la bonne version, son origine et ce qu’elle a coûté. Dailies garde tout ça plan par plan, ne montre au client qu’une seule version, et affiche le coût avant de générer, jamais après.', 'Thirty seconds of film take hundreds of generations spread across tools: the right version, its origin and its cost get lost. Dailies keeps all of it shot by shot, shows the client a single version, and displays the cost before generating, never after.')}
+            {t('Trente secondes de film demandent des centaines de générations, réparties entre plusieurs outils : on perd la bonne version, son origine et ce qu’elle a coûté. Dailies garde tout ça plan par plan, ne montre au client qu’une seule version, et affiche le coût avant de générer.', 'Thirty seconds of film take hundreds of generations spread across tools: the right version, its origin and its cost get lost. Dailies keeps all of it shot by shot, shows the client a single version, and displays the cost before generating.')}
           </p>
           <dl className="dl-mut mt-10 flex flex-wrap gap-x-10 gap-y-2 text-[13px]">
             {[

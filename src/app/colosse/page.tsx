@@ -85,10 +85,10 @@ export default function Colosse() {
 
   const principles = [
     {
-      k: t('Une coupe, pas des cases', 'A section, not boxes'),
+      k: t('Tout sur une coupe', 'Everything on one section'),
       v: t(
-        'Chaque information est à sa place réelle : l’immeuble au-dessus, le métro à côté, le vide devant. Le lien se voit au lieu de se déduire.',
-        'Each piece of information sits where it really is: the building above, the metro next to it, the void ahead. You see the link instead of working it out.'
+        'Chaque information est à sa place réelle : l’immeuble au-dessus, le métro à côté, le vide devant. Le lien se voit d’un coup d’œil.',
+        'Each piece of information sits where it really is: the building above, the metro next to it, the void ahead. You see the link at a glance.'
       ),
     },
     {
@@ -119,7 +119,7 @@ export default function Colosse() {
     {
       k: t('La coupe du terrain', 'The ground section'),
       no: t('Écarté : le tableau de bord à cases, le standard des cabines actuelles.', 'Rejected: the dashboard of boxes, today’s standard in cabs.'),
-      why: t('La coupe fait voir les liens au lieu de les faire déduire : percevoir, puis comprendre (Endsley, 1995).', 'The section shows the links instead of making the driver infer them: perceive, then understand (Endsley, 1995).'),
+      why: t('La coupe fait voir les liens : percevoir, puis comprendre (Endsley, 1995).', 'The section shows the links: perceive, then understand (Endsley, 1995).'),
       cost: t('Le risque : chercher une valeur dans le dessin. Les chiffres clés restent donc dans un bandeau, lisibles sans le dessin.', 'The risk: hunting for a value in the drawing. So the key figures stay in a strip, readable without the drawing.'),
     },
     {

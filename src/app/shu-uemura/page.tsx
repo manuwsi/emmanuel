@@ -88,7 +88,7 @@ export default function Page() {
             {t('Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone. J’ai dessiné tous les écrans de l’appli, en trois itérations avec le client, puis réalisé un film en IA pour présenter le concept au CEO avant le développement.', 'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone. I designed every screen of the app, over three iterations with the client, then made an AI film to present the concept to the CEO before development.')}
           </p>
           <p className="max-w-[34ch] text-[15px] leading-[1.55] text-black/70 md:col-span-4 md:col-start-9 md:text-[14px]">
-            {t('Un mentor, pas un chatbot : l’appli mesure le visage avec les repères de la maison, puis montre le geste.', 'A mentor, not a chatbot: the app measures the face with the house’s landmarks, then shows the technique.')}
+            {t('L’appli se comporte comme un mentor : elle mesure le visage avec les repères de la maison, puis montre le geste.', 'The app behaves like a mentor: it measures the face with the house’s landmarks, then shows the technique.')}
           </p>
         </div>
         <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-2 text-[13px] text-black/55">

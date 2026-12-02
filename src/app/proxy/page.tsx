@@ -915,12 +915,12 @@ function Case() {
                       <p className={`${HM} mb-5 md:mb-[3vh]`}>{t('Éviter que ça recommence.', 'Keep it from happening again.')}</p>
                       <div className="md:hidden">
                         <Region id="erreur" rect={R.errNextPhone} k="C" min={0} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')}>
-                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
+                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, sans leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, without their content.')}
                         </Region>
                       </div>
                       <div className="hidden md:block">
                         <Region id="erreur" rect={R.errNext} k="C" min={0.8} max={BIG} label={t('Détail : pour que ça ne se reproduise pas', 'Detail: so it does not happen again')}>
-                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, pas leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, not what is in them.')}
+                        {t('Trois façons d’éviter que ça recommence. Celle que Proxy recommande ne lui montre que les créneaux occupés, sans leur contenu.', 'Three ways to prevent it happening again. The one Proxy recommends only shows it the busy slots, without their content.')}
                         </Region>
                       </div>
                     </li>

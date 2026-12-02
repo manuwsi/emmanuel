@@ -590,7 +590,7 @@ function Case() {
 
         {/* 04 — THE OBJECT: a cuff rather than a watch, and what its geometry does and does not prove */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-          <p className={`${HX} max-w-[22ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Une manchette plutôt qu’une montre : en course, l’avant-bras reste dans l’axe, pouce vers le haut.', 'A cuff rather than a watch: when running, the forearm stays in line, thumb up.')}</p>
+          <p className={`${HX} max-w-[22ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Une manchette : en course, l’avant-bras reste dans l’axe, pouce vers le haut.', 'A cuff: when running, the forearm stays in line, thumb up.')}</p>
           <Note label={t('→ L’objet', '→ The object')} more={t('Le dessin', 'The design')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Une montre ronde se lit le bras ramené devant soi. La manchette est ouverte, en titane microbillé : son verre de 52 × 22 mm s’enroule sur le poignet et se décale vers le pouce, pour que sa courbe fasse face à l’œil sans tourner le poignet.', 'A round watch is read with the arm brought in front of you. The cuff is open, in bead-blasted titanium: its 52 × 22 mm glass wraps over the wrist and shifts towards the thumb, so that its curve faces the eye without turning the wrist.')}</p>
             <p>{t('J’ai exploré trois directions de forme avant de garder celle-ci, la plus singulière et la plus cohérente avec la lecture en trois temps. 9,4 cm³ de titane, une ouverture de 30 mm.', 'I explored three form directions before keeping this one, the most singular and the most consistent with the three-beat read. 9.4 cm³ of titanium, a 30 mm opening.')}</p>
@@ -612,7 +612,7 @@ function Case() {
             <div className={`${FT} mt-6 grid grid-cols-1 gap-x-3 md:grid-cols-8`}>
               {[
                 [t('Au repos', 'At rest'), '31°', t('La courbe du verre est vue presque de face : la teinte est là avant tout geste.', 'The curve of the glass is seen almost square-on: the tint is there before any movement.')],
-                [t('Pour lire le chiffre', 'To read the figure'), '≈ 48°', t('Il faut tourner le poignet d’environ 48°, autant qu’avec un cadran rond. Le gain porte sur la teinte, pas sur le chiffre.', 'The wrist has to turn about 48°, as much as with a round dial. The gain is on the tint, not on the figure.')],
+                [t('Pour lire le chiffre', 'To read the figure'), '≈ 48°', t('Il faut tourner le poignet d’environ 48°, autant qu’avec un cadran rond. Le gain ne concerne que la teinte.', 'The wrist has to turn about 48°, as much as with a round dial. The gain only concerns the tint.')],
               ].map(([k, v, x]) => (
                 <div key={k} className={`border-t ${LINE} py-3 md:col-span-4 md:pr-6`}>
                   <span className="text-black/60">{k}</span>
@@ -710,7 +710,7 @@ function Case() {
             </div>
           </Phase>
 
-          <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. Le mot répète toujours ce que dit la couleur.', '“Slow down”, “Speed up”: an instruction rather than a statement. The word always repeats what the colour says.')}</p>}>
+          <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : le mot donne une consigne. Le mot répète toujours ce que dit la couleur.', '“Slow down”, “Speed up”: the word gives an instruction. The word always repeats what the colour says.')}</p>}>
             <div className={styles.watchRow}>
               {['05-vite', '06-lent'].map((f) => (
                 <Watch key={f} f={f} name={W[f]} t={t} size="m" />
@@ -749,7 +749,7 @@ function Case() {
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-x-[2vw] gap-y-10 sm:grid-cols-2 lg:max-w-[640px]">
-                <PhoneNote name={t('Résumé', 'Summary')} decision={t('Le verdict d’abord, en une ligne. Le détail ensuite, pour qui le veut, et une seule phrase à retenir plutôt qu’un tableau de moyennes.', 'The verdict first, in one line. The detail after, for those who want it, and one sentence to remember rather than a table of averages.')}><PhoneSummary t={t} /></PhoneNote>
+                <PhoneNote name={t('Résumé', 'Summary')} decision={t('Le verdict d’abord, en une ligne. Le détail ensuite, pour qui le veut, et une seule phrase à retenir.', 'The verdict first, in one line. The detail after, for those who want it, and one sentence to remember.')}><PhoneSummary t={t} /></PhoneNote>
                 <PhoneNote name={t('Progression', 'Progress')} decision={t('Deux façons de monter d’un cran sont proposées, et le coureur choisit.', 'Two ways to step up are offered, and the runner chooses.')}><PhoneProgress t={t} /></PhoneNote>
               </div>
             </div>

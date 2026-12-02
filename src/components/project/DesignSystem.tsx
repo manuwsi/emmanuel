@@ -106,7 +106,7 @@ export function ProxySystem({ hung = false }: { hung?: boolean } = {}) {
         <div className="md:col-span-6 p-5 md:p-8" style={{ borderColor: P.line }}>
           <div className="flex justify-between text-[11px]" style={{ ...GM, color: P.grey }}><span>Newsreader 400</span><span>40 / 1.08</span></div>
           <p className="mt-6 text-[24px] md:text-[30px] leading-[1.08]" style={NR}>{t('Réserver Paris → Lyon, jeudi 7\u00a0h\u00a056.', 'Book Paris → Lyon, Thursday\u00a07:56.')}</p>
-          <p className="mt-4 text-[12px]" style={{ color: P.grey }}>{t('Pour ce que Proxy va faire, ou te demande. Une phrase, jamais un titre de rubrique.', 'For what Proxy is about to do, or asks you. A sentence, never a section heading.')}</p>
+          <p className="mt-4 text-[12px]" style={{ color: P.grey }}>{t('Pour ce que Proxy va faire, ou te demande. Toujours une phrase.', 'For what Proxy is about to do, or asks you. Always a sentence.')}</p>
         </div>
         <div className="md:col-span-3 p-5 md:p-8" style={{ borderColor: P.line }}>
           <div className="flex justify-between text-[11px]" style={{ ...GM, color: P.grey }}><span>General Sans</span><span>14 / 1.45</span></div>

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { nextProject, projects } from '../projects';
+import { liveProjects, nextProject } from '../projects';
 import { useT } from '../i18n';
 import { MarkFor } from '../ProjectMark';
 import DotIn from './DotIn';
@@ -15,7 +15,8 @@ const FT = 'text-[14px] leading-[1.6] md:text-[13px]';
 export default function NextProject({ path, whole = false }: { path: string; whole?: boolean }) {
   const t = useT();
   const np = nextProject(path);
-  const index = projects.findIndex((p) => p.link === np.link);
+  // same count as the home page: the nine projects of the selection, archived ones left out
+  const index = liveProjects.findIndex((p) => p.link === np.link);
   const title = t(np.title.fr, np.title.en);
   const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -26,7 +27,7 @@ export default function NextProject({ path, whole = false }: { path: string; who
           <p className="flex justify-between text-black/55">
             <span>{t('Projet suivant', 'Next project')}</span>
             <span className="tabular-nums">
-              {pad(index + 1)} / {pad(projects.length)}
+              {pad(index + 1)} / {liveProjects.length}
             </span>
           </p>
           <Link href={np.link} className="mt-3 flex items-center gap-2.5 font-medium">

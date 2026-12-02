@@ -141,8 +141,10 @@ export const projects: Project[] = [
   },
 ];
 
+/** The selection shown on the home page, in its order: what "01 / 9" counts. Archived pages stay online but are not numbered. */
+export const liveProjects: Project[] = projects.filter((p) => !p.archived);
+
 export function nextProject(pathname: string): Project {
-  const live = projects.filter((p) => !p.archived);
-  const i = live.findIndex((p) => p.link === pathname);
-  return live[(i + 1) % live.length];
+  const i = liveProjects.findIndex((p) => p.link === pathname);
+  return liveProjects[(i + 1) % liveProjects.length];
 }

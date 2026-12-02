@@ -41,7 +41,7 @@ export default function Frise({ items }: { items: Item[] }) {
     <section ref={ref} data-top-dark className="relative bg-[#0c0c0b] text-white" style={{ height: `${N * 55 + 100}vh` }} aria-label={t('Le parcours de la tablette, en six écrans', 'The tablet journey, in six screens')}>
       <div ref={view} className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         <div className="flex items-baseline justify-between px-2 md:px-3">
-          <p className="text-[13px] text-white/55">II · {t('Le parcours', 'The journey')}</p>
+          <p className="text-[13px] text-white/55">{t('Le parcours', 'The journey')}</p>
           <p className="text-[13px] tabular-nums text-white/55" aria-live="polite">
             {String(k + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
           </p>

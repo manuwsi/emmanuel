@@ -24,16 +24,16 @@ function Phone({ src, alt, className = '' }: { src: string; alt: string; classNa
 
 function Rise({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.9, ease: EASE, delay }} className={className}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 0.9, ease: EASE, delay }} className={className}>
       {children}
     </motion.div>
   );
 }
 
-function Scene({ name, title, children }: { name: string; title: string; children?: ReactNode }) {
+function Scene({ name, title, children }: { name?: string; title: string; children?: ReactNode }) {
   return (
     <Rise className="grid grid-cols-1 gap-x-3 md:grid-cols-12">
-      <p className="text-[13px] opacity-55 md:col-span-12">{name}</p>
+      {name && <p className="text-[13px] opacity-55 md:col-span-12">{name}</p>}
       <h2 className="mt-3 text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:col-span-8 md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{title}</h2>
       {children && <div className="mt-5 max-w-[54ch] space-y-3 text-[15px] leading-[1.6] opacity-70 [text-wrap:pretty] md:col-span-5 md:text-[14px]">{children}</div>}
     </Rise>
@@ -83,17 +83,13 @@ export default function Page() {
       </div>
 
       <div className={`${WRAP} pb-28 md:pb-[20vh]`}>
-        <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-8 md:mt-[9vh] md:grid-cols-12">
-          {[
-            { k: t('La demande', 'The brief'), v: t('Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone.', 'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone.') },
-            { k: t('Ce que j’ai fait', 'What I did'), v: t('Tous les écrans de l’appli, en trois itérations avec le client. Et un film en IA pour présenter le concept au CEO, avant le développement.', 'Every screen of the app, over three iterations with the client. And an AI film to present the concept to the CEO, before development.') },
-            { k: t('Le parti pris', 'The stance'), v: t('Un mentor, pas un chatbot : l’appli mesure le visage avec les repères de la maison, puis montre le geste.', 'A mentor, not a chatbot: the app measures the face with the house’s landmarks, then shows the technique.') },
-          ].map((x) => (
-            <div key={x.k} className="border-t border-black/15 pt-3 md:col-span-4">
-              <p className="text-[13px] text-black/55">{x.k}</p>
-              <p className="mt-2 max-w-[38ch] text-[17px] font-medium leading-[1.3] tracking-[-0.015em] [text-wrap:pretty] md:text-[18px]">{x.v}</p>
-            </div>
-          ))}
+        <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-6 md:mt-[9vh] md:grid-cols-12">
+          <p className="max-w-[46ch] text-[20px] font-medium leading-[1.22] tracking-[-0.02em] [text-wrap:pretty] md:col-span-7 md:text-[clamp(20px,1.7vw,28px)]">
+            {t('Shu Uemura voulait aider ses clientes à choisir et à appliquer leurs produits, avec un coach personnel sur leur téléphone. J’ai dessiné tous les écrans de l’appli, en trois itérations avec le client, puis réalisé un film en IA pour présenter le concept au CEO avant le développement.', 'Shu Uemura wanted to help its clients choose and apply their products, with a personal coach on their phone. I designed every screen of the app, over three iterations with the client, then made an AI film to present the concept to the CEO before development.')}
+          </p>
+          <p className="max-w-[34ch] text-[15px] leading-[1.55] text-black/70 md:col-span-4 md:col-start-9 md:text-[14px]">
+            {t('Un mentor, pas un chatbot : l’appli mesure le visage avec les repères de la maison, puis montre le geste.', 'A mentor, not a chatbot: the app measures the face with the house’s landmarks, then shows the technique.')}
+          </p>
         </div>
         <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-2 text-[13px] text-black/55">
           {[
@@ -116,7 +112,7 @@ export default function Page() {
       {/* ── LE VISAGE ─────────────────────────────────────────────────────────── */}
       <section className="bg-[#dcdee3] py-28 md:py-[20vh]">
         <div className={WRAP}>
-          <Scene name={t('Le moment clé', 'The key moment')} title={t('L’appli lit le visage, puis montre le geste.', 'The app reads the face, then shows the technique.')}>
+          <Scene title={t('L’appli lit le visage, puis montre le geste.', 'The app reads the face, then shows the technique.')}>
             <p>{t('Les mesures sont celles de la maison. La forme de sourcil recommandée en découle, et le tutoriel se déroule ensuite sur le visage de la cliente, avec le produit Shu Uemura à utiliser à chaque étape.', 'The measurements are the house’s own. The recommended brow shape follows from them, and the tutorial then plays out on the client’s face, with the Shu Uemura product to use at each step.')}</p>
           </Scene>
           <div className="mt-14 grid grid-cols-3 gap-x-3 md:mt-[11vh] md:grid-cols-12">
@@ -129,7 +125,6 @@ export default function Page() {
                 <figure>
                   <Phone src={S(s.f)} alt={`Shu Uemura AI:tutor — ${s.k}`} className="shadow-[0_40px_70px_-36px_rgba(20,24,34,.55)]" />
                   <figcaption className="mt-3 text-[13px]">
-                    <span className="mr-2 tabular-nums text-black/45">0{i + 1}</span>
                     {s.k}
                   </figcaption>
                 </figure>
@@ -152,7 +147,7 @@ export default function Page() {
       {/* ── LE FILM ───────────────────────────────────────────────────────────── */}
       <section className="bg-[#0b0c0e] py-28 text-white md:py-[20vh]">
         <div className={WRAP}>
-          <Scene name={t('Le film de présentation', 'The concept film')} title={t('Avant le développement, un film pour faire exister le concept.', 'Before development, a film to make the concept exist.')}>
+          <Scene title={t('Avant le développement, un film pour faire exister le concept.', 'Before development, a film to make the concept exist.')}>
             <p>{t('Je l’ai écrit et réalisé en IA, avec Runway et Kling, pour présenter AI:tutor au CEO de Shu Uemura. Il part du geste d’un maquilleur de la maison et arrive aux mentors virtuels.', 'I wrote and made it with AI, using Runway and Kling, to present AI:tutor to Shu Uemura’s CEO. It starts from a house make-up artist’s gesture and ends with the virtual mentors.')}</p>
           </Scene>
           <div className="mt-14 grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 md:mt-[11vh] md:grid-cols-12 md:gap-y-[9vh]">

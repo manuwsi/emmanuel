@@ -467,8 +467,8 @@ function Case() {
               'The same thing, closer: the presence, and the sentence that says what it is doing. Never one without the other.'
             )}
           >
-          <Note label={t('01 → Le produit', '01 → The product')} lede={t('Une interface calme, presque administrative : elle manipule de l’argent et des messages.', 'A calm, almost administrative interface: it handles money and messages.')} />
-          <p className={`${H} mt-8 max-w-[22ch] md:mt-10`}>{t('Pas de mascotte : un personnage sympathique pousse à faire confiance trop vite.', 'No mascot: a friendly character makes you trust too fast.')}</p>
+          <Note label={t('→ Le produit', '→ The product')} lede={t('Une interface calme, presque administrative : elle manipule de l’argent et des messages.', 'A calm, almost administrative interface: it handles money and messages.')} />
+          <p className={`${H} mt-8 max-w-[22ch] md:mt-10`}>{t('Un personnage sympathique pousse à faire confiance trop vite : Proxy n’a pas de mascotte.', 'A friendly character makes you trust too fast: Proxy has no mascot.')}</p>
           <p className={`${FT} mt-4 max-w-[440px] text-black/70`}>{t('La présence de Proxy est une grille de points à trois états, toujours accompagnée d’une phrase.', 'Proxy’s presence is a three-state grid of dots, always paired with a sentence.')}</p>
         </ProductStage>
       </div>
@@ -480,7 +480,7 @@ function Case() {
             <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
             <div className="text-black/70 md:col-span-5 md:pr-6">
               <p className="max-w-[600px]">
-                {t('Le case suit Léa, designer indépendante, pendant trois semaines avec son agent. 10 écrans et un prototype codé. Les écrans de cette page ne sont pas des captures : c’est l’interface elle-même. ', 'The case follows Léa, a freelance designer, through three weeks with her agent. 10 screens and a coded prototype. The screens on this page are not captures: they are the interface itself. ')}
+                {t('Le case suit Léa, designer indépendante, pendant trois semaines avec son agent. 10 écrans et un prototype codé. Les écrans de cette page sont l’interface elle-même, rendue dans le navigateur. ', 'The case follows Léa, a freelance designer, through three weeks with her agent. 10 screens and a coded prototype. The screens on this page are the interface itself, rendered in the browser. ')}
                 <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
                   {t('Ouvrir le prototype', 'Open the prototype')}
                 </a>
@@ -505,7 +505,7 @@ function Case() {
           {/* 02 — THE PROBLEM: the label in the margin, the sentence on the axis the summary has just set, the figure across the window */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
             <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</p>
-            <Note label={t('02 → Le problème', '02 → The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <Note label={t('→ Le problème', '→ The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
               <p>{t('ChatGPT agent demande la permission avant les actions qui ont des conséquences ; Claude dans Chrome fonctionne par autorisations, site par site. L’OWASP classe l’injection de prompt au premier rang des risques des applications LLM.', 'ChatGPT agent asks for permission before actions with consequences; Claude in Chrome works with site-by-site permissions. OWASP ranks prompt injection as the top risk for LLM applications.')}</p>
               <p>{t('Or le bon réglage dépend de la tâche : Léa veut ses factures classées sans qu’on lui demande, mais relire chaque courriel à un nouveau client.', 'Yet the right setting depends on the task: Léa wants her invoices filed without being asked, but to read every email to a new client.')}</p>
             </Note>
@@ -519,7 +519,7 @@ function Case() {
           <div className="-mx-2 pt-24 md:-mx-3 md:pt-[20vh]">
             <Autonomy
               margin={
-                <Note label={t('03 → Le modèle', '03 → The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
+                <Note label={t('→ Le modèle', '→ The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
             <p>{t('Avant les écrans, j’ai posé ce modèle, et appuyé ses règles sur la recherche publiée. Chaque écran du case en est un état.', 'Before the screens, I laid out this model, and grounded its rules in published research. Every screen in the case is one of its states.')}</p>
             </Note>
               }
@@ -552,7 +552,7 @@ function Case() {
 
           {/* 04 — THE WEEK */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[16vh] md:pt-[22vh]">
-            <Note label={t('04 → Une semaine', '04 → A week')} className="md:col-span-3 md:pt-[9px]" />
+            <Note label={t('→ Une semaine', '→ A week')} className="md:col-span-3 md:pt-[9px]" />
             <p className={`${H} max-w-[24ch] md:col-span-7 md:col-start-5`}>{t('Trois semaines avec Léa, racontées par le journal de Proxy.', 'Three weeks with Léa, told by Proxy’s log.')}</p>
           </section>
 
@@ -989,7 +989,7 @@ function Case() {
           {/* 05 — THE SYSTEM. First as a picture: six rules, each shown on the real interface, from very close.
               Then the specimen sheet, for whoever wants to check */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-            <Note label={t('05 → Le design system', '05 → The design system')} lede={t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')} className="md:col-span-3 md:col-start-10 md:row-start-1" />
+            <Note label={t('→ Le design system', '→ The design system')} lede={t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')} className="md:col-span-3 md:col-start-10 md:row-start-1" />
             <div className="md:col-span-9 md:col-start-1 md:row-start-1">
             <SystemCloseUp />
             <Why label={t('La planche du système : couleurs, typographie, composants', 'The system sheet: colours, type, components')} className={`${FT} mt-8 md:mt-10`} inner="px-px pb-px pt-10 md:pt-[10vh]">
@@ -1017,7 +1017,7 @@ function Case() {
             <div className="md:col-span-8 md:col-start-5 md:row-start-1">
               <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec des utilisateurs, avant d’ouvrir d’autres domaines.', 'Three bets to check with users, before opening other domains.')}</p>
             </div>
-            <Note label={t('06 → Ce que je teste d’abord', '06 → What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
+            <Note label={t('→ Ce que je teste d’abord', '→ What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
               <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>
               <p>{t('Ces principes ne dépendent d’aucun modèle : ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model: they could equip any agent.')}</p>
             </Note>

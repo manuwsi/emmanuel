@@ -300,7 +300,7 @@ function Grounding({ t }: { t: T }) {
       src: 'Healey & Enns, 2012',
       href: 'https://www.csc2.ncsu.edu/faculty/healey/download/tvcg.12a.pdf',
       finding: t('Ce qui se repère en moins de 200 à 250 ms, avant même un mouvement des yeux, est dit pré-attentif. La teinte en fait partie.', 'What is spotted in under 200 to 250 ms, before the eyes even move, is called preattentive. Hue is one such feature.'),
-      rule: t('L’état passe par la teinte de tout le verre, visible du coin de l’œil. Le mot la répète toujours : la couleur ne porte jamais l’information seule.', 'The state travels through the tint of the whole glass, visible from the corner of the eye. The word always repeats it: colour never carries the information alone.'),
+      rule: t('L’état passe par la teinte de tout le verre, visible du coin de l’œil. Le mot répète toujours ce que dit la couleur.', 'The state travels through the tint of the whole glass, visible from the corner of the eye. The word always repeats what the colour says.'),
     },
     {
       src: 'Kwon, Yi & Zhu, 2013',
@@ -510,9 +510,9 @@ function Case() {
       <div className="px-2 md:px-3">
         {/* 01 — THE PRODUCT: the glass, large, in its three states */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-20 md:grid-cols-12 md:pt-[16vh]">
-          <Note label={t('01 → Le produit', '01 → The product')} lede={t('Une manchette ouverte en titane, et un seul écran : un verre long, tourné vers l’œil.', 'An open titanium cuff, and a single screen: a long glass, turned towards the eye.')} className="md:col-span-3 md:pt-[9px]" />
+          <Note label={t('→ Le produit', '→ The product')} lede={t('Une manchette ouverte en titane, et un seul écran : un verre long, tourné vers l’œil.', 'An open titanium cuff, and a single screen: a long glass, turned towards the eye.')} className="md:col-span-3 md:pt-[9px]" />
           <div className="md:col-span-8 md:col-start-5">
-            <p className={`${HX} max-w-[20ch]`}>{t('Pas de cadran : le verre a la forme d’une piste de 400 mètres.', 'No dial: the glass has the shape of a 400-metre track.')}</p>
+            <p className={`${HX} max-w-[20ch]`}>{t('Le verre a la forme d’une piste de 400 mètres, sans cadran.', 'The glass has the shape of a 400-metre track, with no dial.')}</p>
             <p className={`${FT} mt-5 max-w-[460px] text-black/70`}>{t('La progression fait le tour du verre comme on fait le tour de la piste : chaque point qui s’allume, c’est la distance déjà courue, depuis la même ligne d’arrivée et dans le même sens. Sur une piste, on sait où on en est d’un regard ; le verre reprend ce repère. L’allure se lit dans la courbe côté pouce, la première visible quand le bras est dans l’axe.', 'Progress runs round the glass the way you run round the track: each dot that lights up is distance already run, from the same finish line and in the same direction. On a track you know where you are at a glance; the glass borrows that landmark. The pace reads in the thumb-side bend, the first part in view when the arm is in line.')}</p>
           </div>
           <div className="md:col-span-12 md:mt-[8vh]">
@@ -553,7 +553,7 @@ function Case() {
         {/* 02 — THE PROBLEM */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
           <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('En fractionné, on se pose trois questions en courant. Les montres répondent à toutes en même temps.', 'In intervals, you ask three questions while running. Watches answer all of them at once.')}</p>
-          <Note label={t('02 → Le problème', '02 → The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('→ Le problème', '→ The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('J’ai comparé les écrans de séance de Garmin, de l’Apple Watch, de Runna et de Strava : chacun aligne plusieurs champs de même poids, et la séance se règle sur la montre, écran par écran.', 'I compared the session screens of Garmin, the Apple Watch, Runna and Strava: each lines up several fields of equal weight, and the session is set on the watch, screen by screen.')}</p>
             <p>{t('Un premier échange avec un coureur qui pratique le fractionné a confirmé l’essentiel : en courant, il ne regarde que la distance restante et l’allure. Le reste attend la fin.', 'A first conversation with a runner who does intervals confirmed the essentials: while running, he only looks at the distance left and the pace. The rest waits for the end.')}</p>
           </Note>
@@ -574,7 +574,7 @@ function Case() {
 
         {/* 03 — THE PRINCIPLE: what the eye does in one second, and the research the rules stand on */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-          <Note label={t('03 → Le principe', '03 → The principle')} lede={t('Trois couches qui se lisent toujours dans le même ordre.', 'Three layers that are always read in the same order.')} more={t('La méthode', 'The method')} className="md:col-span-3 md:pt-[9px]">
+          <Note label={t('→ Le principe', '→ The principle')} lede={t('Trois couches qui se lisent toujours dans le même ordre.', 'Three layers that are always read in the same order.')} more={t('La méthode', 'The method')} className="md:col-span-3 md:pt-[9px]">
             <p>{t('Avant les écrans, j’ai fixé l’ordre de lecture et une durée cible pour chaque couche, puis appuyé chaque règle sur la recherche publiée. Chaque écran de la séance est un état de ce principe.', 'Before the screens, I set the reading order and a target duration for each layer, then grounded each rule in published research. Every screen of the session is one state of this principle.')}</p>
           </Note>
           <div className="md:col-span-8 md:col-start-5">
@@ -591,7 +591,7 @@ function Case() {
         {/* 04 — THE OBJECT: a cuff rather than a watch, and what its geometry does and does not prove */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
           <p className={`${HX} max-w-[22ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Une manchette plutôt qu’une montre : en course, l’avant-bras reste dans l’axe, pouce vers le haut.', 'A cuff rather than a watch: when running, the forearm stays in line, thumb up.')}</p>
-          <Note label={t('04 → L’objet', '04 → The object')} more={t('Le dessin', 'The design')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('→ L’objet', '→ The object')} more={t('Le dessin', 'The design')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Une montre ronde se lit le bras ramené devant soi. La manchette est ouverte, en titane microbillé : son verre de 52 × 22 mm s’enroule sur le poignet et se décale vers le pouce, pour que sa courbe fasse face à l’œil sans tourner le poignet.', 'A round watch is read with the arm brought in front of you. The cuff is open, in bead-blasted titanium: its 52 × 22 mm glass wraps over the wrist and shifts towards the thumb, so that its curve faces the eye without turning the wrist.')}</p>
             <p>{t('J’ai exploré trois directions de forme avant de garder celle-ci, la plus singulière et la plus cohérente avec la lecture en trois temps. 9,4 cm³ de titane, une ouverture de 30 mm.', 'I explored three form directions before keeping this one, the most singular and the most consistent with the three-beat read. 9.4 cm³ of titanium, a 30 mm opening.')}</p>
           </Note>
@@ -621,7 +621,7 @@ function Case() {
                 </div>
               ))}
             </div>
-            <p className={`${FT} mt-3 max-w-[60ch] text-black/55`}>{t('Calculé sur une posture de course supposée (œil 53 cm au-dessus du poignet, 19 cm en arrière, 15 cm vers l’intérieur), pas mesuré. Le premier essai papier sert à vérifier ces deux chiffres.', 'Computed on an assumed running posture (eye 53 cm above the wrist, 19 cm behind, 15 cm inwards), not measured. The first paper trial is there to check these two figures.')}</p>
+            <p className={`${FT} mt-3 max-w-[60ch] text-black/55`}>{t('Calculé sur une posture de course supposée (œil 53 cm au-dessus du poignet, 19 cm en arrière, 15 cm vers l’intérieur). Le premier essai papier servira à mesurer ces deux chiffres.', 'Computed on an assumed running posture (eye 53 cm above the wrist, 19 cm behind, 15 cm inwards). The first paper trial will measure these two figures.')}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:col-span-12 md:mt-[12vh] md:grid-cols-12">
@@ -671,7 +671,7 @@ function Case() {
       <div className="px-2 md:px-3">
         {/* 05 — THE SESSION: told as one run, prepared, started, held, pushed too far, eased, judged */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[14vh] md:pt-[22vh]">
-          <Note label={t('05 → La séance', '05 → The session')} className="md:col-span-3 md:pt-[9px]" />
+          <Note label={t('→ La séance', '→ The session')} className="md:col-span-3 md:pt-[9px]" />
           <div className="md:col-span-7 md:col-start-5">
             <p className={`${H} max-w-[24ch]`}>{t('Huit fois 400 mètres, une minute de récupération. Racontée écran par écran.', 'Eight times 400 metres, one minute of recovery. Told screen by screen.')}</p>
             <p className={`${FT} mt-4 max-w-[460px] text-black/70`}>{t('Le téléphone prépare et relit. La manchette ne garde que ce qui se lit en courant : seize écrans et une option, dans l’ordre où on les rencontre. La page prend la teinte du verre à chaque moment, et l’espace que l’effort laisse.', 'The phone prepares and reviews. The cuff only keeps what can be read while running: sixteen screens and one option, in the order you meet them. The page takes the tint of the glass at each moment, and the room the effort leaves.')}</p>
@@ -710,7 +710,7 @@ function Case() {
             </div>
           </Phase>
 
-          <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. La couleur n’est jamais seule à porter l’information, le mot la répète toujours.', '“Slow down”, “Speed up”: an instruction rather than a statement. Colour never carries the information alone, the word always repeats it.')}</p>}>
+          <Phase flip tone="fast" air="tight" lap={5} lapLabel={t('Cinquième répétition sur huit', 'Fifth repetition of eight')} word={t('Trop vite', 'Too fast')} figure="3:48" unit="/km" title={t('Trop vite : le verre rosit, le mot dit quoi faire.', 'Too fast: the glass turns rose, the word says what to do.')} text={<p>{t('« Ralentis », « Accélère » : une consigne plutôt qu’un constat. Le mot répète toujours ce que dit la couleur.', '“Slow down”, “Speed up”: an instruction rather than a statement. The word always repeats what the colour says.')}</p>}>
             <div className={styles.watchRow}>
               {['05-vite', '06-lent'].map((f) => (
                 <Watch key={f} f={f} name={W[f]} t={t} size="m" />
@@ -750,7 +750,7 @@ function Case() {
               </div>
               <div className="grid grid-cols-1 gap-x-[2vw] gap-y-10 sm:grid-cols-2 lg:max-w-[640px]">
                 <PhoneNote name={t('Résumé', 'Summary')} decision={t('Le verdict d’abord, en une ligne. Le détail ensuite, pour qui le veut, et une seule phrase à retenir plutôt qu’un tableau de moyennes.', 'The verdict first, in one line. The detail after, for those who want it, and one sentence to remember rather than a table of averages.')}><PhoneSummary t={t} /></PhoneNote>
-                <PhoneNote name={t('Progression', 'Progress')} decision={t('La suite est proposée, jamais imposée : deux façons de monter d’un cran, au choix du coureur.', 'The next step is offered, never imposed: two ways to step up, the runner’s choice.')}><PhoneProgress t={t} /></PhoneNote>
+                <PhoneNote name={t('Progression', 'Progress')} decision={t('Deux façons de monter d’un cran sont proposées, et le coureur choisit.', 'Two ways to step up are offered, and the runner chooses.')}><PhoneProgress t={t} /></PhoneNote>
               </div>
             </div>
           </Phase>
@@ -763,7 +763,7 @@ function Case() {
 
         {/* 06 — THE SYSTEM */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-          <Note label={t('06 → Le système', '06 → The system')} lede={t('Six teintes, une piste, une trame, une seule famille de caractères.', 'Six tints, one track, one pattern, a single typeface family.')} className="md:col-span-3 md:pt-[9px]" />
+          <Note label={t('→ Le système', '→ The system')} lede={t('Six teintes, une piste, une trame, une seule famille de caractères.', 'Six tints, one track, one pattern, a single typeface family.')} className="md:col-span-3 md:pt-[9px]" />
           <div className="md:col-span-8 md:col-start-5">
             <p className={`${HX} max-w-[22ch]`}>{t('Un écran, cinq parties, une information par partie.', 'One screen, five parts, one piece of information per part.')}</p>
           </div>
@@ -812,7 +812,7 @@ function Case() {
           <div className="md:col-span-8 md:col-start-5 md:row-start-1">
             <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à valider avant de fabriquer quoi que ce soit.', 'Three bets to settle before making anything.')}</p>
           </div>
-          <Note label={t('07 → Ce que je teste d’abord', '07 → What I test first')} lede={t('La séance type, le fractionné sur piste, et trois états : effort, hors cible, récupération.', 'One type of session, intervals on a track, and three states: effort, off target, recovery.')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]" />
+          <Note label={t('→ Le premier essai', '→ The first trial')} lede={t('La séance type, le fractionné sur piste, et trois états : effort, hors cible, récupération.', 'One type of session, intervals on a track, and three states: effort, off target, recovery.')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]" />
 
           {/* the first version: the app, on the watches that already exist; the cuff is the bet that follows */}
           <div className="md:col-span-8 md:col-start-5 md:mt-[2vh]">

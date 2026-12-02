@@ -117,13 +117,13 @@ export default function Colosse() {
 
   const decisions = [
     {
-      k: t('Une coupe, pas un tableau de jauges', 'A section, not a dashboard of gauges'),
+      k: t('La coupe du terrain', 'The ground section'),
       no: t('Écarté : le tableau de bord à cases, le standard des cabines actuelles.', 'Rejected: the dashboard of boxes, today’s standard in cabs.'),
       why: t('La coupe fait voir les liens au lieu de les faire déduire : percevoir, puis comprendre (Endsley, 1995).', 'The section shows the links instead of making the driver infer them: perceive, then understand (Endsley, 1995).'),
       cost: t('Le risque : chercher une valeur dans le dessin. Les chiffres clés restent donc dans un bandeau, lisibles sans le dessin.', 'The risk: hunting for a value in the drawing. So the key figures stay in a strip, readable without the drawing.'),
     },
     {
-      k: t('Trois options, pas de recommandation', 'Three options, no recommendation'),
+      k: t('Trois options à comparer', 'Three options to compare'),
       no: t('Écarté : un bouton « appliquer la recommandation ».', 'Rejected: an “apply the recommendation” button.'),
       why: t('La décision engage une école en surface : l’écran montre l’effet de chaque option, une personne signe.', 'The decision affects a school above: the screen shows the effect of each option, a person signs.'),
       cost: t('Le coût : une décision plus lente à 2 h du matin. Les options sont donc triées par effet, et l’action tient en deux gestes.', 'The cost: a slower decision at 2 am. So the options are ranked by effect, and acting takes two touches.'),
@@ -132,7 +132,7 @@ export default function Colosse() {
       k: t('Gris par défaut, rouge pour décider', 'Grey by default, red to decide'),
       no: t('Écarté : un code couleur permanent par état.', 'Rejected: a permanent colour code per state.'),
       why: t('Les normes d’interface industrielle réservent la couleur à l’anormal (ISA-101) et limitent le flot d’alarmes (EEMUA 191).', 'Industrial interface standards keep colour for the abnormal (ISA-101) and limit alarm floods (EEMUA 191).'),
-      cost: t('Le risque : un état « à surveiller » qu’on ne voit pas. L’ambre lui est réservé, et ne sert jamais à décorer.', 'The risk: a “watch” state nobody sees. Amber is kept for it, and never used as decoration.'),
+      cost: t('Le risque : un état « à surveiller » qu’on ne voit pas. L’ambre lui est réservé.', 'The risk: a “watch” state nobody sees. Amber is kept for it.'),
     },
   ];
   const bets = [
@@ -142,7 +142,7 @@ export default function Colosse() {
       w: t('Un pilote qui cherche la valeur dans le dessin au lieu de la lire. Les cases resteraient alors pour les chiffres, et seuls les liens seraient dessinés.', 'A driver who hunts for the value in the drawing instead of reading it. The boxes would then stay for the figures and only the links would be drawn.'),
     },
     {
-      h: t('L’ingénieur de quart veut trois options, pas une recommandation.', 'The shift engineer wants three options, not a recommendation.'),
+      h: t('L’ingénieur de quart veut comparer trois options, puis décider.', 'The shift engineer wants to compare three options, then decide.'),
       o: t('Si, à 2 h du matin, il choisit vraiment entre les trois, ou s’il demande laquelle prendre.', 'Whether, at 2 am, he really chooses between the three, or asks which one to take.'),
       w: t('Une demande de recommandation. Les options seraient alors classées sans en choisir une, avec la raison, le pilier restant : un humain signe.', 'A request for a recommendation. The options would then be ranked without one being chosen, with the reason, the pillar unchanged: a person signs.'),
     },
@@ -179,7 +179,7 @@ export default function Colosse() {
         {[
           { k: t('Le problème', 'The problem'), v: t('Le pilote surveille la pression, le terrain et les bâtiments dans des cases séparées, et fait les liens de tête, souvent la nuit.', 'The driver watches pressure, ground and buildings in separate boxes, and makes the links in his head, often at night.') },
           { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Un poste de pilotage qui dessine le sous-sol comme un plan : chaque information à sa place réelle, de jour comme en cabine, et un prototype codé.', 'A cockpit that draws the ground like an engineering drawing: every piece of information in its real place, by day and in the cab, and a coded prototype.') },
-          { k: t('Le parti pris', 'The stance'), v: t('L’écran ne décide jamais : il montre l’effet de chaque option en surface, et un humain choisit.', 'The screen never decides: it shows the effect of each option at the surface, and a human chooses.') },
+          { k: t('Le parti pris', 'The stance'), v: t('L’écran montre l’effet de chaque option en surface, et un humain choisit.', 'The screen shows the effect of each option at the surface, and a human chooses.') },
         ].map((x) => (
           <div key={x.k} className="border-t border-black/15 pt-3 md:col-span-4">
             <div className="text-[13px] text-black/50">{x.k}</div>
@@ -224,7 +224,7 @@ export default function Colosse() {
 
         {/* the idea: a living drawing */}
         <Scene className="pt-24 md:pt-[22vh]" name={t('Un plan vivant', 'A living drawing')} depth="−8 m" title={t('Les ingénieurs lisent déjà des coupes. L’écran parle leur langue.', 'Engineers already read sections. The screen speaks their language.')}>
-          <p>{t('Pas d’écran de science-fiction : à 2 h du matin, une décision peut faire tasser une école. Donc ni effets ni néons, du noir et blanc, et le rouge réservé à ce qui demande une décision.', 'No sci-fi screen: at 2 am, a decision can make a school settle. So no effects, no neon: black and white, with red kept for what calls for a decision.')}</p>
+          <p>{t('À 2 h du matin, une décision peut faire tasser une école. Donc ni effets ni néons : du noir et blanc, et le rouge réservé à ce qui demande une décision.', 'At 2 am, a decision can make a school settle. So no effects, no neon: black and white, with red kept for what calls for a decision.')}</p>
           <div className="pt-2"><Legend /></div>
         </Scene>
         <div className="mt-8 grid grid-cols-1 gap-x-3 gap-y-6 md:mt-[5vh] md:grid-cols-3">
@@ -265,7 +265,7 @@ export default function Colosse() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[13px] text-black/45">{t('Des règles de conception, pas des résultats mesurés.', 'Design rules, not measured results.')}</p>
+          <p className="mt-3 text-[13px] text-black/45">{t('Ce sont des règles de conception : rien n’a été mesuré.', 'These are design rules: nothing has been measured.')}</p>
         </section>
 
         {/* the critical moment, and the decisions it took */}

@@ -33,10 +33,10 @@ function Fold({ children }: { children: ReactNode }) {
   );
 }
 
-function Scene({ name, title, children, className = '' }: { name: string; title: string; children?: ReactNode; className?: string }) {
+function Scene({ name, title, children, className = '' }: { name?: string; title: string; children?: ReactNode; className?: string }) {
   return (
-    <motion.header initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={`grid grid-cols-1 gap-x-3 md:grid-cols-12 ${className}`}>
-      <p className="dl-mut text-[13px] md:col-span-12">{name}</p>
+    <motion.header initial={false} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={`grid grid-cols-1 gap-x-3 md:grid-cols-12 ${className}`}>
+      {name && <p className="dl-mut text-[13px] md:col-span-12">{name}</p>}
       <h2 className="mt-3 text-[32px] font-medium leading-[1.04] tracking-[-0.04em] [text-wrap:balance] md:col-span-9 md:text-[clamp(40px,3.7vw,72px)] md:leading-[1.02]">{title}</h2>
       {children && (
         <div className="dl-mut mt-5 max-w-[60ch] text-[15px] leading-[1.6] [text-wrap:pretty] md:col-span-6 md:text-[14px]">
@@ -49,7 +49,7 @@ function Scene({ name, title, children, className = '' }: { name: string; title:
 
 function Beat({ title, children, className = '' }: { title: string; children?: ReactNode; className?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={className}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={className}>
       <h3 className="max-w-[20ch] text-[24px] font-medium leading-[1.08] tracking-[-0.035em] [text-wrap:balance] md:text-[clamp(26px,2.4vw,44px)]">{title}</h3>
       {children && <div className="dl-mut mt-4 max-w-[50ch] text-[15px] leading-[1.6] [text-wrap:pretty] md:text-[14px]">{children}</div>}
     </motion.div>
@@ -59,7 +59,7 @@ function Beat({ title, children, className = '' }: { title: string; children?: R
 /** Un écran de l'outil, entier, à sa définition : jamais agrandi, jamais recadré. */
 function Shot({ n, alt, className = '', priority = false }: { n: string; alt: string; className?: string; priority?: boolean }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className}>
       <Image src={`/dailies/v2/${n}.webp`} alt={alt} width={2880} height={1800} sizes="(max-width: 768px) 100vw, (max-width: 1480px) 98vw, 1456px" quality={90} priority={priority} className="dl-rule block h-auto w-full border" />
     </motion.div>
   );
@@ -68,7 +68,7 @@ function Shot({ n, alt, className = '', priority = false }: { n: string; alt: st
 /** Un panneau de l'outil, isolé, à sa taille réelle (rendu à 3x) : c'est là que se lit le détail. */
 function Crop({ n, w, h, alt, className = '', shadow = false }: { n: string; w: number; h: number; alt: string; className?: string; shadow?: boolean }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className} style={{ maxWidth: w / 3 }}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className} style={{ maxWidth: w / 3 }}>
       <Image src={`/dailies/v2/${n}.webp`} alt={alt} width={w} height={h} sizes={`(max-width: 768px) 100vw, ${Math.round(w / 3)}px`} quality={90} className={`block h-auto w-full ${shadow ? 'shadow-[0_30px_80px_rgba(0,0,0,0.10)]' : ''}`} />
     </motion.div>
   );
@@ -96,18 +96,9 @@ export default function Page() {
 
           <Shot n="01-projet" priority className="mt-12 md:mt-[9vh]" alt={t('Dailies, la page d’un projet : un film de trente secondes en huit plans, son budget de rendus et l’état de chaque plan', 'Dailies, a project page: a thirty-second film in eight shots, its render budget and the status of each shot')} />
 
-          <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-8 md:mt-[9vh] md:grid-cols-12">
-            {[
-              { k: t('Le problème', 'The problem'), v: t('Trente secondes de film demandent des centaines de générations, réparties entre plusieurs outils. On perd la bonne version, son origine et ce qu’elle a coûté.', 'Thirty seconds of film take hundreds of generations spread across tools. The right version, its origin and its cost get lost.') },
-              { k: t('La proposition', 'The proposal'), v: t('Un outil pour les studios : chaque plan garde ses versions, leur prompt et leur prix, et le client ne valide qu’une seule version.', 'A tool for studios: every shot keeps its versions, their prompt and their price, and the client approves a single version.') },
-              { k: t('Le parti pris', 'The stance'), v: t('Le coût s’affiche avant de générer, jamais après.', 'The cost shows before generating, never after.') },
-            ].map((x) => (
-              <div key={x.k} className="dl-rule border-t pt-3 md:col-span-4">
-                <p className="dl-mut text-[13px]">{x.k}</p>
-                <p className="mt-2 max-w-[38ch] text-[17px] font-medium leading-[1.3] tracking-[-0.015em] [text-wrap:pretty] md:text-[18px]">{x.v}</p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-10 max-w-[44ch] text-[20px] font-medium leading-[1.22] tracking-[-0.02em] [text-wrap:pretty] md:ml-[calc(50%+6px)] md:mt-[9vh] md:text-[clamp(20px,1.7vw,28px)]">
+            {t('Trente secondes de film demandent des centaines de générations, réparties entre plusieurs outils : on perd la bonne version, son origine et ce qu’elle a coûté. Dailies garde tout ça plan par plan, ne montre au client qu’une seule version, et affiche le coût avant de générer, jamais après.', 'Thirty seconds of film take hundreds of generations spread across tools: the right version, its origin and its cost get lost. Dailies keeps all of it shot by shot, shows the client a single version, and displays the cost before generating, never after.')}
+          </p>
           <dl className="dl-mut mt-10 flex flex-wrap gap-x-10 gap-y-2 text-[13px]">
             {[
               [t('Contexte', 'Context'), t('Projet personnel', 'Personal project')],
@@ -124,9 +115,9 @@ export default function Page() {
 
         {/* le film : huit plans, deux cent quatorze crédits */}
         <div className={`${WRAP} mt-28 md:mt-[24vh]`}>
-          <Scene name={t('Le film', 'The film')} title={t('Trente secondes à l’écran, deux cent quatorze crédits de rendus.', 'Thirty seconds on screen, two hundred and fourteen render credits.')}>
+          <Scene title={t('Trente secondes à l’écran, deux cent quatorze crédits de rendus.', 'Thirty seconds on screen, two hundred and fourteen render credits.')}>
             <p>{t('Le point de départ vient de la production de vidéo en IA en agence : les générations s’accumulent dans plusieurs outils, puis dans un Drive ou une conversation. Au moment de livrer, personne ne sait plus quel prompt a donné le plan retenu, ni combien le film a vraiment coûté.', 'The starting point comes from producing AI video in an agency: generations pile up in several tools, then in a Drive or a chat thread. At delivery, nobody knows which prompt produced the chosen shot, or what the film really cost.')}</p>
-            <p>{t('Dailies part du plan, pas du fichier. La largeur d’un plan est sa durée dans le film ; la colonne dessous, ce qu’il a déjà coûté.', 'Dailies starts from the shot, not the file. A shot’s width is its length in the film; the column below it is what it has cost so far.')}</p>
+            <p>{t('Dailies part du plan. La largeur d’un plan est sa durée dans le film ; la colonne dessous, ce qu’il a déjà coûté.', 'Dailies starts from the shot. A shot’s width is its length in the film; the column below it is what it has cost so far.')}</p>
           </Scene>
           <div className="mt-12 md:mt-[9vh]">
             <Montage />
@@ -136,8 +127,8 @@ export default function Page() {
 
         {/* le plan : chaque image garde son origine */}
         <div className={`${WRAP} mt-28 md:mt-[24vh]`}>
-          <Scene name={t('Le plan', 'The shot')} title={t('Chaque image garde son origine.', 'Every image keeps its origin.')}>
-            <p>{t('Sur la page d’un plan, l’artiste retrouve les variantes gardées et tout ce qu’il faut pour refaire la bonne : le prompt, le modèle, l’image de départ, la graine, le coût. Les variantes écartées sont masquées, pas supprimées.', 'On a shot page, the artist finds the kept variants and everything needed to redo the right one: prompt, model, source image, seed, cost. Rejected variants are hidden, not deleted.')}</p>
+          <Scene title={t('Chaque image garde son origine.', 'Every image keeps its origin.')}>
+            <p>{t('Sur la page d’un plan, l’artiste retrouve les variantes gardées et tout ce qu’il faut pour refaire la bonne : le prompt, le modèle, l’image de départ, la graine, le coût. Les variantes écartées restent là, masquées.', 'On a shot page, the artist finds the kept variants and everything needed to redo the right one: prompt, model, source image, seed, cost. Rejected variants stay there, hidden.')}</p>
           </Scene>
           <Shot n="02-plan" className="mt-12 md:mt-[9vh]" alt={t('La page d’un plan : la version choisie, ses variantes, et à droite son prompt, son modèle, son image de départ et son coût', 'A shot page: the chosen version, its variants, and on the right its prompt, model, source image and cost')} />
         </div>
@@ -195,15 +186,15 @@ export default function Page() {
       {/* ── LE CLIENT ─────────────────────────────────────────────────────────── */}
       <section className="dl-light pb-28 pt-28 md:pb-[20vh] md:pt-[22vh]">
         <div className={WRAP}>
-          <Scene name={t('Le client', 'The client')} title={t('De l’autre côté, il n’y a qu’une version.', 'On the other side, there is only one version.')}>
-            <p>{t('Le client ne voit que la version envoyée. Les anciennes restent consultables, jamais validables : un vieux lien ouvert sur un téléphone renvoie vers la bonne.', 'The client only sees the version sent. Older ones stay viewable, never approvable: an old link opened on a phone points to the right one.')}</p>
+          <Scene title={t('De l’autre côté, il n’y a qu’une version.', 'On the other side, there is only one version.')}>
+            <p>{t('Le client ne voit que la version envoyée. Les anciennes restent consultables, mais on ne peut plus les valider : un vieux lien ouvert sur un téléphone renvoie vers la bonne.', 'The client only sees the version sent. Older ones stay viewable but can no longer be approved: an old link opened on a phone points to the right one.')}</p>
             <p>{t('L’interface change de ton : claire, calme, avec le titre du film avant celui de l’outil. Les composants et les couleurs d’état restent les mêmes.', 'The interface changes tone: light, calm, with the film’s title before the tool’s. Components and status colours stay the same.')}</p>
           </Scene>
           <Shot n="04-revue" className="mt-12 md:mt-[9vh]" alt={t('La revue côté client : le film, ce qui a changé depuis la version précédente, et les retours rattachés à un plan et à une seconde', 'The client review: the film, what changed since the previous version, and comments tied to a shot and a second')} />
         </div>
 
         <div className={`${WRAP} mt-28 md:mt-[22vh]`}>
-          <Beat title={t('Un retour, un plan, une seconde.', 'One comment, one shot, one second.')}>
+          <Beat title={t('Chaque retour est attaché à un plan et à une seconde.', 'Every comment is tied to a shot and a second.')}>
             <p>{t('Chaque retour est écrit à un moment du film. Il arrive au studio sur le bon plan, avec ce que coûterait la correction.', 'Each comment is written at a moment in the film. It reaches the studio on the right shot, with what the fix would cost.')}</p>
           </Beat>
           <div className="mt-14 md:mt-[9vh]">
@@ -214,13 +205,13 @@ export default function Page() {
         <div className={`${WRAP} mt-28 md:mt-[22vh]`}>
           <div className="grid grid-cols-1 gap-x-3 gap-y-14 md:grid-cols-12">
             <div className="md:col-span-6">
-              <Beat title={t('Une version, un bouton.', 'One version, one button.')}>
+              <Beat title={t('Le client valide une version, avec un seul bouton.', 'The client approves one version, with a single button.')}>
                 <p>{t('Le client voit exactement ce qu’il valide, et quand il recevra les fichiers.', 'The client sees exactly what they approve, and when the files will arrive.')}</p>
               </Beat>
               <Crop n="c-panneau" w={1608} h={1290} shadow className="mt-10 md:mt-[7vh]" alt={t('Le panneau de validation : la version 4, sa durée, les retours traités, les formats, la date de livraison et un seul bouton', 'The approval panel: version 4, its length, the comments handled, the formats, the delivery date and a single button')} />
             </div>
             <figure className="md:col-span-3 md:col-start-9 md:mt-[18vh]">
-              <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className="max-w-[300px]">
+              <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className="max-w-[300px]">
                 <Image src="/dailies/09-mobile.webp" alt={t('Sur téléphone, un ancien lien prévient qu’une version plus récente est arrivée', 'On a phone, an old link warns that a newer version has arrived')} width={780} height={1688} sizes="300px" quality={90} className="dl-rule block h-auto w-full border" />
               </motion.div>
               <figcaption className="dl-mut mt-3 max-w-[30ch] text-[13px]">{t('Un ancien lien, rouvert sur un téléphone, renvoie vers la bonne version.', 'An old link, reopened on a phone, points to the right version.')}</figcaption>
@@ -229,7 +220,7 @@ export default function Page() {
         </div>
 
         <div className={`${WRAP} mt-24 md:mt-[18vh]`}>
-          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }}>
+          <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }}>
             <Image src="/dailies/v2/c-valide.webp" alt={t('La version 4 est validée : le studio est prévenu, les fichiers arrivent le 26 novembre', 'Version 4 is approved: the studio is notified, the files arrive on 26 November')} width={3120} height={1668} sizes="(max-width: 1480px) 98vw, 1456px" quality={90} className="block h-auto w-full" />
           </motion.div>
         </div>
@@ -255,7 +246,7 @@ export default function Page() {
 
         {/* ce qui tient, ce qui reste à prouver */}
         <div className={`${WRAP} mt-28 md:mt-[24vh]`}>
-          <div className="grid grid-cols-1 gap-x-3 gap-y-12 md:grid-cols-12">
+          <div className="max-w-[64ch] space-y-6 text-[15px] leading-[1.6] [text-wrap:pretty] md:ml-[calc(25%+3px)] md:text-[14px]">
             {[
               {
                 k: t('Ce qui existe déjà', 'What already exists'),
@@ -269,15 +260,13 @@ export default function Page() {
               },
               {
                 k: t('Ce qui reste à prouver', 'What remains to be proven'),
-                v: t('Tout. Le concept n’a été montré à aucun studio. Les cinq problèmes de départ sont des hypothèses tirées de mon expérience, pas des résultats d’étude.', 'Everything. The concept has not been shown to any studio. The five starting problems are assumptions drawn from my experience, not research findings.'),
+                v: t('Le concept n’a été montré à aucun studio. Les cinq problèmes de départ sont des hypothèses tirées de mon expérience ; aucune étude ne les appuie.', 'The concept has not been shown to any studio. The five starting problems are assumptions drawn from my experience; no study backs them.'),
                 n: t('Prochaine étape : faire essayer la revue et la validation à des studios.', 'Next step: have studios try the review and approval.'),
               },
             ].map((x) => (
-              <div key={x.k} className="dl-rule border-t pt-3 md:col-span-4">
-                <p className="dl-mut text-[13px]">{x.k}</p>
-                <p className="mt-3 max-w-[44ch] text-[15px] leading-[1.55] [text-wrap:pretty] md:text-[14px]">{x.v}</p>
-                <p className="dl-dim mt-3 max-w-[44ch] text-[13px]">{x.n}</p>
-              </div>
+              <p key={x.k}>
+                <span className="font-medium">{x.k}.</span> {x.v} <span className="dl-mut">{x.n}</span>
+              </p>
             ))}
           </div>
           <p className="mt-16 text-[13px]">

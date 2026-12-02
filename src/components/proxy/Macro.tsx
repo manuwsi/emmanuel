@@ -88,7 +88,7 @@ export function SystemCloseUp() {
       from: [180, 76, 200, 200],
       label: t('Les deux premières lettres de la phrase « Proxy compare deux offres »', 'The first two letters of the sentence “Proxy compare deux offres”'),
       name: 'Newsreader',
-      rule: t('La voix de Proxy : une phrase, jamais un titre de rubrique.', 'Proxy’s voice: a sentence, never a section heading.'),
+      rule: t('La voix de Proxy tient en une phrase, là où l’on attendrait un titre de rubrique.', 'Proxy’s voice is a sentence, where you would expect a section heading.'),
     },
     {
       k: 'C',

@@ -20,7 +20,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /** Une scène : un nom discret, une phrase, le raisonnement replié dessous (même grammaire que Colosse). */
 function Scene({ name, title, children, className = '' }: { name: string; title: string; children?: ReactNode; className?: string }) {
   return (
-    <motion.header initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={`grid grid-cols-1 gap-x-3 md:grid-cols-12 ${className}`}>
+    <motion.header initial={false} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={`grid grid-cols-1 gap-x-3 md:grid-cols-12 ${className}`}>
       <p className="text-[13px] text-black/50 md:col-span-12">{name}</p>
       <h2 className="mt-3 text-[32px] font-medium leading-[1.04] tracking-[-0.04em] [text-wrap:balance] md:col-span-9 md:text-[clamp(40px,3.7vw,72px)] md:leading-[1.02]">{title}</h2>
       {children && (
@@ -35,7 +35,7 @@ function Scene({ name, title, children, className = '' }: { name: string; title:
 /** Un temps plus court à l'intérieur d'une scène : une phrase moyenne, le détail replié. */
 function Beat({ title, children, className = '' }: { title: string; children?: ReactNode; className?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={className}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} viewport={{ once: true, margin: '-80px' }} className={className}>
       <h3 className="max-w-[22ch] text-[24px] font-medium leading-[1.08] tracking-[-0.035em] [text-wrap:balance] md:text-[clamp(26px,2.4vw,44px)]">{title}</h3>
       {children && (
         <div className="mt-4 max-w-[52ch] text-[15px] leading-[1.6] text-black/70 [text-wrap:pretty] md:text-[14px]">
@@ -49,7 +49,7 @@ function Beat({ title, children, className = '' }: { title: string; children?: R
 /** Un écran de l'app, net, sans téléphone autour : l'interface ne se confond pas avec son support. */
 function Screen({ src, alt, w = 1170, h = 2532, className = '', delay = 0 }: { src: string; alt: string; w?: number; h?: number; className?: string; delay?: number }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1, delay, ease: EASE }} className={className}>
+    <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 1, delay, ease: EASE }} className={className}>
       <Image unoptimized src={src} alt={alt} width={w} height={h} className="block h-auto w-full rounded-[11.5%/5.3%] shadow-[0_50px_90px_-50px_rgba(0,0,0,0.6)] ring-1 ring-black/10" />
     </motion.div>
   );

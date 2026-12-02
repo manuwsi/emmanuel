@@ -11,6 +11,8 @@ export type Project = {
   hover?: string;
   /** featured: the four flagship case studies · more: client work and other concepts · explorations: visual work */
   group: 'featured' | 'more' | 'explorations';
+  /** Archived: the page stays online at its address, but leaves the home and the "Next project" chain. */
+  archived?: boolean;
 };
 
 const same = (s: string) => ({ fr: s, en: s });
@@ -65,6 +67,7 @@ export const projects: Project[] = [
     size: [1667, 1250],
     hover: '/soutrame-case/cover-hover.jpg',
     link: '/soutrame-ecommerce',
+    archived: true,
     group: 'featured',
   },
   {
@@ -107,6 +110,7 @@ export const projects: Project[] = [
     image: '/serena-cover-v7.jpg',
     size: [1667, 1250],
     link: '/serena',
+    archived: true,
     group: 'more',
   },
   {
@@ -123,6 +127,7 @@ export const projects: Project[] = [
     image: '/paf-cover-v2.jpg',
     size: [1667, 1250],
     link: '/post-archive-faction',
+    archived: true,
     group: 'explorations',
   },
   {
@@ -131,11 +136,13 @@ export const projects: Project[] = [
     image: '/f1-cover.webp',
     size: [1800, 1008],
     link: '/ai-research',
+    archived: true,
     group: 'explorations',
   },
 ];
 
 export function nextProject(pathname: string): Project {
-  const i = projects.findIndex((p) => p.link === pathname);
-  return projects[(i + 1) % projects.length];
+  const live = projects.filter((p) => !p.archived);
+  const i = live.findIndex((p) => p.link === pathname);
+  return live[(i + 1) % live.length];
 }

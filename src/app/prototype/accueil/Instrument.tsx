@@ -24,21 +24,17 @@ const VISUALS: [string, string, number, number][] = [
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586],
   ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800],
   ['/foil', '/foil/v3/inspection.jpg', 1920, 2400],
-  ['/soutrame-ecommerce', '/soutrame-case/cover-v2.jpg', 1667, 1250],
   ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800],
   ['/hennessy', '/hennessy.webp', 3000, 1688],
   ['/dailies', '/dailies/cover.jpg', 1667, 1250],
   ['/pause', '/pause/opening-poster.jpg', 2560, 1440],
-  ['/serena', '/serena-cover-v7.jpg', 2400, 1800],
   ['/higan', '/higan/silhouette.jpg', 1797, 2248],
-  ['/post-archive-faction', '/paf-cover-v2.jpg', 1667, 1250],
-  ['/ai-research', '/f1-cover.webp', 1800, 1008],
 ];
-// la règle se lit en trois groupes : 4 études, 6 autres projets, 3 explorations
-const GROUP_START = [0, 4, 10];
+// la règle se lit en trois groupes : 4 études, 4 autres projets, 1 exploration
+const GROUP_START = [0, 4, 8];
 const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
   const p = projects.find((x) => x.link === link)!;
-  return { link, src, w, h, title: p.title, sub: p.subtitle, group: (i >= 10 ? 2 : i >= 4 ? 1 : 0) as 0 | 1 | 2 };
+  return { link, src, w, h, title: p.title, sub: p.subtitle, group: (i >= 8 ? 2 : i >= 4 ? 1 : 0) as 0 | 1 | 2 };
 });
 const N = ITEMS.length;
 

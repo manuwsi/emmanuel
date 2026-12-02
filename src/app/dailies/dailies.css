@@ -24,6 +24,6 @@
 
 /* l'identité : le crayon gras qui cercle la prise, et la ligne d'incrustation des rushes */
 .dl-dark, .dl-light { --gras: #f1d040; }
-@font-face { font-family: 'DL Mono'; font-weight: 400; font-display: swap; src: url('/dailies/proto2/fonts/geist-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DL Mono'; font-weight: 400; font-display: swap; src: url('/dailies/prototype/fonts/geist-mono-latin-400-normal.woff2') format('woff2'); }
 .dl-mono { font-family: 'DL Mono', ui-monospace, Menlo, monospace; font-size: 10px; line-height: 1.2; letter-spacing: 0.02em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) { .dl-mono { font-size: 11px; } }

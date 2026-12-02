@@ -6,17 +6,17 @@ import { useT } from '@/components/i18n';
 
 /**
  * Le film en huit plans, tel que le studio le voit : la largeur d'un plan est sa durée, la colonne dessous est ce qu'il a coûté.
- * Données du prototype (film, client et studio fictifs) : 30 s, 214 crédits.
+ * Données du prototype (film et studio fictifs) : 30 s, 214 crédits.
  */
 export const SHOTS = [
-  { n: '01', fr: 'Le pastel', en: 'The woad', v: 2, s: 'ok', d: 4, cr: 18, img: 'pl01' },
-  { n: '02', fr: 'Les feuilles', en: 'The leaves', v: 3, s: 'rev', d: 3.5, cr: 41, img: 'pl02' },
-  { n: '03', fr: 'La cuve', en: 'The vat', v: 1, s: 'ok', d: 3, cr: 9, img: 'pl03' },
-  { n: '04', fr: 'La vapeur', en: 'The steam', v: 2, s: 'fb', d: 4.5, cr: 26, img: 'pl04' },
-  { n: '05', fr: 'Le bain', en: 'The bath', v: 4, s: 'rev', d: 4, cr: 38, img: 'pl05' },
-  { n: '06', fr: 'L’oxydation', en: 'The oxidation', v: 5, s: 'gen', d: 4.5, cr: 52, img: 'pl06' },
-  { n: '07', fr: 'Le séchage', en: 'The drying', v: 2, s: 'rev', d: 3.5, cr: 22, img: 'pl07' },
-  { n: '08', fr: 'La pièce', en: 'The piece', v: 1, s: 'ok', d: 3, cr: 8, img: 'pl08' },
+  { n: '01', fr: 'La planète', en: 'The planet', v: 2, s: 'ok', d: 4, cr: 18, img: 'planet' },
+  { n: '02', fr: 'La côte', en: 'The shore', v: 3, s: 'rev', d: 3.5, cr: 41, img: 'shore-1' },
+  { n: '03', fr: 'Le fleuve rouge', en: 'The red river', v: 1, s: 'ok', d: 3, cr: 9, img: 'shore-river' },
+  { n: '04', fr: 'La brume', en: 'The mist', v: 2, s: 'fb', d: 4.5, cr: 26, img: 'shore-light' },
+  { n: '05', fr: 'La fleur', en: 'The flower', v: 4, s: 'rev', d: 4, cr: 38, img: 'flower-red' },
+  { n: '06', fr: 'La métamorphose', en: 'The metamorphosis', v: 5, s: 'gen', d: 4.5, cr: 52, img: 'metamorphosis' },
+  { n: '07', fr: 'La créature', en: 'The creature', v: 2, s: 'rev', d: 3.5, cr: 22, img: 'creature' },
+  { n: '08', fr: 'Le flacon', en: 'The bottle', v: 1, s: 'ok', d: 3, cr: 8, img: 'packshot' },
 ] as const;
 
 const fmt = (n: number, fr: boolean) => (fr ? String(n).replace('.', ',') : String(n));
@@ -46,7 +46,7 @@ export default function Montage() {
           >
             <span className="block h-[2px]" style={{ background: 'var(--st)' }} />
             <span className={`relative mt-[3px] block h-[84px] overflow-hidden transition-opacity duration-300 md:h-[clamp(120px,13vw,210px)] ${i === sel ? 'opacity-100' : 'opacity-40'}`}>
-              <Image src={`/dailies/film/${s.img}.jpg`} alt="" fill sizes="(max-width: 768px) 14vw, 13vw" className="object-cover" />
+              <Image src={`/dailies/prototype/img/${s.img}.jpg`} alt="" fill sizes="(max-width: 768px) 14vw, 13vw" className="object-cover" />
             </span>
             <span className={`mt-2 block text-[11px] tabular-nums transition-colors duration-300 md:text-[13px] ${i === sel ? '' : 'dl-dim'}`}>{s.n}</span>
             {/* ce que le plan a coûté */}

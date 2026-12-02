@@ -707,6 +707,18 @@ export default function Instrument() {
           </div>
         </div>
 
+        {/* avant que la règle soit posée, les liens existent déjà dans la page (moteurs de recherche, lecteurs d'écran) */}
+        {!g && (
+          <nav aria-label={t('Projets', 'Projects')} className="sr-only">
+            <ul>
+              {ITEMS.map((it) => (
+                <li key={it.link}>
+                  <a href={it.link}>{t(it.title.fr, it.title.en)} — {t(it.sub.fr, it.sub.en)}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         {g && (
           <>
             {/* la scène : on la fait glisser, ou on touche l'image pour ouvrir */}

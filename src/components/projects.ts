@@ -23,15 +23,6 @@ const same = (s: string) => ({ fr: s, en: s });
  */
 export const projects: Project[] = [
   {
-    title: same('Colosse'),
-    subtitle: { fr: '2026 — Cockpit de tunnelier', en: '2026 — Tunnel boring machine cockpit' },
-    image: '/colosse/cover-v3.jpg',
-    size: [1667, 1250],
-    hover: '/colosse/cover.jpg',
-    link: '/colosse',
-    group: 'featured',
-  },
-  {
     title: same('Proxy'),
     subtitle: { fr: '2026 — Agent IA personnel', en: '2026 — Personal AI agent' },
     image: '/proxy/cover-photo-v3.jpg',
@@ -48,6 +39,24 @@ export const projects: Project[] = [
     hover: '/erg/cover-hover.jpg',
     link: '/erg',
     group: 'featured',
+  },
+  {
+    title: same('Colosse'),
+    subtitle: { fr: '2026 — Cockpit de tunnelier', en: '2026 — Tunnel boring machine cockpit' },
+    image: '/colosse/cover-v3.jpg',
+    size: [1667, 1250],
+    hover: '/colosse/cover.jpg',
+    link: '/colosse',
+    group: 'featured',
+  },
+  {
+    title: same('Foil'),
+    subtitle: { fr: '2026 — Collection de cartes, iOS', en: '2026 — Card collection, iOS' },
+    image: '/foil/cover-v2.jpg',
+    size: [1667, 1250],
+    hover: '/foil/cover-hover-v2.jpg',
+    link: '/foil',
+    group: 'more',
   },
   {
     title: same('Soutrame'),
@@ -81,15 +90,6 @@ export const projects: Project[] = [
     size: [1667, 1250],
     hover: '/dailies/cover-hover.jpg',
     link: '/dailies',
-    group: 'more',
-  },
-  {
-    title: same('Foil'),
-    subtitle: { fr: '2026 — Collection de cartes, iOS', en: '2026 — Card collection, iOS' },
-    image: '/foil/cover-v2.jpg',
-    size: [1667, 1250],
-    hover: '/foil/cover-hover-v2.jpg',
-    link: '/foil',
     group: 'more',
   },
   {

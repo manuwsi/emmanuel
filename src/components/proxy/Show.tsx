@@ -62,7 +62,7 @@ export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, classN
           {k && <Key k={k} className="mt-[3px] shrink-0" />}
           <span>
             {children}
-            {over && <span className="whitespace-nowrap text-black/40"> {t('Glisser →', 'Swipe →')}</span>}
+            {over && <span className="whitespace-nowrap text-black/40"> {t('Glisser', 'Swipe')}</span>}
           </span>
         </figcaption>
       )}

@@ -216,7 +216,8 @@ export function Row({
  * With `n` the label reads "01 → Title"; `lede` is the one sentence to remember, in medium weight.
  */
 export function Chapter({ title, n, lede, children }: { title: string; n?: number; lede?: string; children?: ReactNode }) {
-  const label = n ? `${String(n).padStart(2, '0')} → ${title}` : title;
+  void n; // the number is no longer shown
+  const label = title;
   return (
     <>
       <div className="fine-gap" aria-hidden />

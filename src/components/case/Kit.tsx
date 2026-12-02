@@ -53,7 +53,8 @@ export function Meta({ rows, children }: { rows: [string, string][]; children: R
 }
 
 export function Chap({ n, title, lede, children }: { n: number; title: string; lede?: string; children?: ReactNode }) {
-  const label = `${String(n).padStart(2, '0')} → ${title}`;
+  void n; // the number is no longer shown
+  const label = title;
   return (
     <>
       <div className="fine-gap" aria-hidden />

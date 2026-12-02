@@ -453,7 +453,7 @@ function Case() {
               'The same thing, closer: the presence, and the sentence that says what it is doing. Never one without the other.'
             )}
           >
-          <Note label={t('→ Le produit', '→ The product')} lede={t('Une interface calme, presque administrative : elle manipule de l’argent et des messages.', 'A calm, almost administrative interface: it handles money and messages.')} />
+          <Note label={t('Le produit', 'The product')} lede={t('Une interface calme, presque administrative, parce qu’elle manipule de l’argent et des messages.', 'A calm, almost administrative interface, because it handles money and messages.')} />
           <p className={`${H} mt-8 max-w-[22ch] md:mt-10`}>{t('Un personnage sympathique pousse à faire confiance trop vite : Proxy n’a pas de mascotte.', 'A friendly character makes you trust too fast: Proxy has no mascot.')}</p>
           <p className={`${FT} mt-4 max-w-[440px] text-black/70`}>{t('La présence de Proxy est une grille de points à trois états, toujours accompagnée d’une phrase.', 'Proxy’s presence is a three-state grid of dots, always paired with a sentence.')}</p>
         </ProductStage>
@@ -486,7 +486,7 @@ function Case() {
           {/* 02 — THE PROBLEM: the label in the margin, the sentence on the axis the summary has just set, the figure across the window */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
             <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</p>
-            <Note label={t('→ Le problème', '→ The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <Note label={t('Le problème', 'The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
               <p>{t('ChatGPT agent demande la permission avant les actions qui ont des conséquences ; Claude dans Chrome fonctionne par autorisations, site par site. L’OWASP classe l’injection de prompt au premier rang des risques des applications LLM.', 'ChatGPT agent asks for permission before actions with consequences; Claude in Chrome works with site-by-site permissions. OWASP ranks prompt injection as the top risk for LLM applications.')}</p>
               <p>{t('Or le bon réglage dépend de la tâche : Léa veut ses factures classées sans qu’on lui demande, mais relire chaque courriel à un nouveau client.', 'Yet the right setting depends on the task: Léa wants her invoices filed without being asked, but to read every email to a new client.')}</p>
             </Note>
@@ -500,7 +500,7 @@ function Case() {
           <div className="-mx-2 pt-24 md:-mx-3 md:pt-[20vh]">
             <Autonomy
               margin={
-                <Note label={t('→ Le modèle', '→ The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
+                <Note label={t('Le modèle', 'The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
             <p>{t('Avant les écrans, j’ai posé ce modèle, et appuyé ses règles sur la recherche publiée. Chaque écran du case en est un état.', 'Before the screens, I laid out this model, and grounded its rules in published research. Every screen in the case is one of its states.')}</p>
             </Note>
               }
@@ -533,7 +533,7 @@ function Case() {
 
           {/* 04 — THE WEEK */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[16vh] md:pt-[22vh]">
-            <Note label={t('→ Une semaine', '→ A week')} className="md:col-span-3 md:pt-[9px]" />
+            <Note label={t('Une semaine', 'A week')} className="md:col-span-3 md:pt-[9px]" />
             <p className={`${H} max-w-[24ch] md:col-span-7 md:col-start-5`}>{t('Trois semaines avec Léa, racontées par le journal de Proxy.', 'Three weeks with Léa, told by Proxy’s log.')}</p>
           </section>
 
@@ -561,7 +561,7 @@ function Case() {
               }
               plan="right"
               title={t('Léa connecte ses comptes. Proxy commence par tout proposer.', 'Léa connects her accounts. Proxy starts by proposing everything.')}
-              lede={t('Voir et agir sont deux autorisations séparées : Proxy peut lire les montants de la carte pro sans pouvoir payer.', 'Seeing and acting are two separate permissions: Proxy can read the work card’s amounts without being able to pay.')}
+              lede={t('Voir et agir sont deux autorisations séparées. Proxy peut lire les montants de la carte pro sans pouvoir payer.', 'Seeing and acting are two separate permissions. Proxy can read the work card’s amounts without being able to pay.')}
               body={<p>{t('Léa fixe ses limites, 60 € par achat et 300 € par semaine.', 'Léa sets her limits, €60 per purchase and €300 a week.')}</p>}
               more={<p>{t('Retirer un accès arrête aussitôt ce qui était en cours. Elle laisse son agenda perso déconnecté : ça comptera mercredi, à 14:31.', 'Removing an access stops whatever was under way at once. She leaves her personal calendar disconnected: it will matter on Wednesday, at 14:31.')}</p>}
             >
@@ -625,7 +625,7 @@ function Case() {
               }
               plan="right"
               title={t('Les factures sont classées sans que Léa ait rien demandé.', 'The invoices get filed without Léa asking.')}
-              lede={t('Les fichiers sont passés en « Agir seul » au bout d’une semaine : rien ne sort, tout se range autrement en un clic.', 'Files moved to “Act alone” after a week: nothing leaves, everything can be put back in one click.')}
+              lede={t('Les fichiers sont passés en « Agir seul » au bout d’une semaine, parce que rien ne sort et que tout se range autrement en un clic.', 'Files moved to “Act alone” after a week, because nothing leaves and everything can be put back in one click.')}
               more={<p>{t('« Agir, puis prévenir » garde une notification et un délai pour annuler. Cette marche intermédiaire permet de lâcher prise progressivement.', '“Act, then tell” keeps a notification and a window to undo. That middle step lets you let go gradually.')}</p>}
             >
               <div className={G8}>
@@ -640,7 +640,7 @@ function Case() {
               m={M.m1012}
               state={stateLabel.wait}
               title={t('Léa écrit « envoie le devis à Nadia ». Elle connaît deux Nadia.', 'Léa writes “send the quote to Nadia”. She knows two Nadias.')}
-              lede={t('Un devis envoyé à la mauvaise personne ne se rattrape pas. Ma règle : irréversible et incertain, il demande, en montrant son hypothèse.', 'A quote sent to the wrong person can’t be taken back. My rule: irreversible and unsure, it asks, showing its best guess.')}
+              lede={t('Un devis envoyé à la mauvaise personne ne se rattrape pas. Quand une action est irréversible et qu’il doute, il demande, en montrant son hypothèse.', 'A quote sent to the wrong person can’t be taken back. When an action is irreversible and it is unsure, it asks, showing its best guess.')}
               plan="left"
               wide={
                 <Planche
@@ -970,7 +970,7 @@ function Case() {
           {/* 05 — THE SYSTEM. First as a picture: six rules, each shown on the real interface, from very close.
               Then the specimen sheet, for whoever wants to check */}
           <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-            <Note label={t('→ Le design system', '→ The design system')} lede={t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')} className="md:col-span-3 md:col-start-10 md:row-start-1" />
+            <Note label={t('Le design system', 'The design system')} lede={t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')} className="md:col-span-3 md:col-start-10 md:row-start-1" />
             <div className="md:col-span-9 md:col-start-1 md:row-start-1">
             <SystemCloseUp />
             <Why label={t('La planche du système : couleurs, typographie, composants', 'The system sheet: colours, type, components')} className={`${FT} mt-8 md:mt-10`} inner="px-px pb-px pt-10 md:pt-[10vh]">
@@ -998,7 +998,7 @@ function Case() {
             <div className="md:col-span-8 md:col-start-5 md:row-start-1">
               <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec des utilisateurs, avant d’ouvrir d’autres domaines.', 'Three bets to check with users, before opening other domains.')}</p>
             </div>
-            <Note label={t('→ Ce que je teste d’abord', '→ What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
+            <Note label={t('Ce que je teste d’abord', 'What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
               <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>
               <p>{t('Ces principes ne dépendent d’aucun modèle : ils pourraient équiper n’importe quel agent.', 'These principles depend on no particular model: they could equip any agent.')}</p>
             </Note>
@@ -1044,7 +1044,7 @@ function Case() {
                 <span className="lg:col-span-5 lg:col-start-4 md:max-w-[64ch]">
                 {t('Cinq sessions sur le prototype, avec des personnes qui délèguent déjà, autour de trois moments : le premier jour, la demande de 10 h 40, l’erreur. Puis trois semaines d’usage réel, suivies par trois indicateurs : validations sans modification, annulations, domaines montés d’un niveau. ', 'Five sessions on the prototype, with people who already delegate, around three moments: day one, the 10:40 request, the mistake. Then three weeks of real use, followed by three indicators: unchanged approvals, undos, domains moved up a level. ')}
                 <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
-                  {t('Ouvrir le prototype cliquable', 'Open the clickable prototype')} →
+                  {t('Ouvrir le prototype cliquable', 'Open the clickable prototype')}
                 </a>
                 </span>
               </p>

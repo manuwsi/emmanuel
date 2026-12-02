@@ -93,7 +93,7 @@ export function Chrome({ chapters }: { chapters: { id: string; label: string }[]
   return (
     <>
       <div className={`${TXT} fixed left-0 top-0 z-40 px-2 py-1.5 text-white mix-blend-difference md:px-3`}>
-        <Link href="/" className="hover:underline">Emmanuel Ijjou</Link> → Foil
+        <Link href="/" className="hover:underline">Emmanuel Ijjou</Link> / Foil
       </div>
       <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className={`${TXT} fixed right-0 top-0 z-40 px-2 py-1.5 text-white mix-blend-difference hover:underline md:px-3`} aria-label={t('Switch to English', 'Passer en français')}>
         {lang === 'fr' ? 'EN' : 'FR'}
@@ -191,7 +191,7 @@ export function Strip({ items, label }: { items: { src: string; name: string; gr
       <div data-pad className={`${TXT} flex items-start justify-between gap-4 px-2 pt-1.5 md:px-3`}>
         <AnimatePresence mode="wait">
           <motion.span key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-            {items[at].group ? `${items[at].group} → ` : ''}{items[at].name}
+            {items[at].group ? `${items[at].group} / ` : ''}{items[at].name}
           </motion.span>
         </AnimatePresence>
       </div>

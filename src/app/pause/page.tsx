@@ -192,7 +192,7 @@ function Case() {
         {/* 01 — THE PROBLEM */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Le PC a les jeux. La console a le salon.', 'The PC has the games. The console has the living room.')}</p>
-          <Note label={t('→ Le problème', '→ The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('Le problème', 'The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Steam fait le travail, mais son mode Big Picture reste un catalogue : des rangées de jaquettes, beaucoup d’informations, peu de plaisir. Ce que la PS5 réussit tient en peu de choses : un jeu à la fois en plein écran, une navigation sans réflexion, des sons doux.', 'Steam does the job, but its Big Picture mode is still a catalogue: rows of covers, a lot of information, little pleasure. What the PS5 gets right comes down to a few things: one game at a time, full screen, navigation that needs no thought, soft sounds.')}</p>
             <p>{t('En lisant mes propres fichiers Steam, j’ai vu autre chose : la moitié de ma bibliothèque dort, et Steam la présente exactement comme le reste.', 'Reading my own Steam files, I saw something else: half my library is asleep, and Steam shows it exactly like the rest.')}</p>
           </Note>
@@ -206,7 +206,7 @@ function Case() {
         {/* 02 — THE STANCE */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[20ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Le système m’appartient. Les jeux sont le contenu.', 'The system is mine. The games are the content.')}</p>
-          <Note label={t('→ Le parti pris', '→ The stance')} more={t('Les pistes écartées', 'The routes dropped')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('Le parti pris', 'The stance')} more={t('Les pistes écartées', 'The routes dropped')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Première piste écartée : une interface qui prend les couleurs de chaque jeu. Agréable, mais le produit devient un reflet : sur une capture, on ne verrait qu’Elden Ring.', 'First route dropped: an interface that takes on each game’s colours. Pleasant, but the product becomes a reflection: on a screenshot you would only see Elden Ring.')}</p>
             <p>{t('Puis trois directions comparées : un blanc clinique, trop « site web » pour un écran vu à trois mètres ; un verre dépoli sur la jaquette, trop proche de la PS5 ; une trame de points. J’ai gardé la trame : c’est ma signature graphique, et elle peut porter une information.', 'Then three directions compared: a clinical white, too “website” for a screen seen from three metres; frosted glass over the cover, too close to the PS5; a dot field. I kept the dots: they are my graphic signature, and they can carry information.')}</p>
           </Note>
@@ -227,7 +227,7 @@ function Case() {
         {/* 03 — THE DOT FIELD */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[18ch] md:col-span-7 md:col-start-5 md:row-start-1`}>{t('La taille d’un point, c’est la lumière de l’image.', 'The size of a dot is the light of the picture.')}</p>
-          <Note label={t('→ La trame', '→ The dot field')} more={t('Comment elle est calculée', 'How it is computed')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('La trame', 'The dot field')} more={t('Comment elle est calculée', 'How it is computed')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Chaque image est lue sur une grille de 138 × 78 cases, une tous les 14 pixels en 1080p. Plus la zone est claire, plus le point est gros : sur fond noir, un visage sort de l’ombre ; sur fond clair, l’écran se remplit.', 'Each picture is read on a 138 × 78 grid, one cell every 14 pixels at 1080p. The brighter the area, the bigger the dot: on black, a face comes out of the dark; on a light background, the screen fills up.')}</p>
             <p>{t('Les images du cache de Steam sont en basse définition. La trame en tire parti : à 14 pixels par point, la résolution d’origine ne se voit plus. Le cadrage est réglé jeu par jeu pour que le sujet tombe à droite, loin du texte.', 'The pictures in Steam’s cache are low definition. The dot field makes use of it: at 14 pixels per dot, the source resolution no longer shows. Framing is set game by game so the subject lands on the right, away from the text.')}</p>
           </Note>
@@ -250,7 +250,7 @@ function Case() {
         {/* 04 — THE FADING LIBRARY */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[17ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Un jeu délaissé perd ses points.', 'A neglected game loses its dots.')}</p>
-          <Note label={t('→ L’estompage', '→ The fading')} more={t('La règle', 'The rule')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('L’estompage', 'The fading')} more={t('La règle', 'The rule')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('La densité de la trame dépend de la dernière session. Pendant une semaine, le jeu est entier. Ensuite il s’estompe : moins de points, plus petits, plus gris. Au bout d’un an, il n’en reste qu’une trace. Un jeu jamais lancé n’est qu’une poignée de points.', 'The density of the dot field depends on the last session. For a week, the game is whole. Then it fades: fewer dots, smaller, greyer. After a year, only a trace is left. A game never launched is just a handful of dots.')}</p>
             <p>{t('La courbe est logarithmique : les premiers mois comptent plus que les suivants. Entre sept et huit mois d’absence, la différence ne dit plus rien.', 'The curve is logarithmic: the first months count more than the next ones. Between seven and eight months away, the difference no longer means anything.')}</p>
           </Note>
@@ -279,7 +279,7 @@ function Case() {
         {/* 05 — THE WAKE-UP */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[19ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Plus un jeu a été oublié, plus il met de temps à revenir.', 'The longer a game was forgotten, the longer it takes to come back.')}</p>
-          <Note label={t('→ Le réveil', '→ The wake-up')} more={t('Les deux vitesses', 'The two speeds')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('Le réveil', 'The wake-up')} more={t('Les deux vitesses', 'The two speeds')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Quand on fait défiler les jeux, chacun apparaît tel qu’il est, dense ou clairsemé. Si on s’arrête, les points manquants repoussent depuis la vignette choisie, comme une onde. Un jeu de la semaine est déjà entier ; un jeu laissé de côté depuis sept mois met une seconde et demie à revenir.', 'When you scroll through the games, each one appears as it is, dense or sparse. If you stop, the missing dots grow back from the chosen tile, like a wave. A game from this week is already whole; a game left aside for seven months takes a second and a half to come back.')}</p>
             <p>{t('Quand on fait défiler vite, un fondu de 0,3 seconde remplace la vague, pour que la manette ne soit jamais ralentie.', 'When you scroll fast, a 0.3-second fade replaces the wave, so the controller is never slowed down.')}</p>
           </Note>
@@ -308,7 +308,7 @@ function Case() {
         {/* 06 — GUARDRAILS */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[18ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Montrer l’oubli, sans culpabiliser.', 'Show neglect, without guilt.')}</p>
-          <Note label={t('→ Les garde-fous', '→ Guardrails')} lede={t('Une bibliothèque qui s’efface peut vite ressembler à un reproche. Quatre règles l’en empêchent.', 'A library that fades can quickly feel like a reproach. Four rules keep it from becoming one.')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
+          <Note label={t('Les garde-fous', 'Guardrails')} lede={t('Une bibliothèque qui s’efface peut vite ressembler à un reproche. Quatre règles l’en empêchent.', 'A library that fades can quickly feel like a reproach. Four rules keep it from becoming one.')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
           <ol className={`${FT} grid grid-cols-1 gap-x-3 gap-y-8 md:col-span-8 md:col-start-5 md:grid-cols-2 md:pt-[4vh]`}>
             {guards.map(([k, v], i) => (
               <li key={k} className="border-t border-[#dcdfe2] pt-3">
@@ -327,7 +327,7 @@ function Case() {
         {/* 07 — CONSOLE COMFORT */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[19ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Tout se fait sans réfléchir, à trois mètres de l’écran.', 'Everything works without thinking, from three metres away.')}</p>
-          <Note label={t('→ Le confort console', '→ Console comfort')} more={t('Les règles d’interface', 'The interface rules')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+          <Note label={t('Le confort console', 'Console comfort')} more={t('Les règles d’interface', 'The interface rules')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
             <p>{t('Un titre de 104 pixels en 1080p, un seul élément en focus à la fois, toujours entouré, une action par bouton. Les aides en bas à droite changent selon ce qu’on tient : touches du clavier, ou boutons A et B dès qu’une manette est branchée.', 'A 104-pixel title at 1080p, one focused element at a time, always outlined, one action per button. The hints at the bottom right change with what you hold: keyboard keys, or A and B buttons as soon as a controller is connected.')}</p>
             <p>{t('Chaque déplacement a un son court et doux. Le démarrage, la fiche jeu, la bibliothèque et la recherche suivent les mêmes règles.', 'Each move has a short, soft sound. Start-up, game page, library and search follow the same rules.')}</p>
           </Note>
@@ -352,7 +352,7 @@ function Case() {
         {/* 08 — WHAT I DROPPED */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
           <p className={`${HX} max-w-[18ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Une idée que mes propres données ont enterrée.', 'An idea my own data buried.')}</p>
-          <Note label={t('→ Ce que j’ai écarté', '→ What I dropped')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
+          <Note label={t('Ce que j’ai écarté', 'What I dropped')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
           <div className={`${FT} grid grid-cols-1 gap-x-3 gap-y-6 text-black/70 md:col-span-8 md:col-start-5 md:grid-cols-2`}>
             <p className="max-w-[44ch]">{t('J’avais imaginé remplacer la jaquette par la dernière capture d’écran du joueur : le hub aurait montré où on en était. En lisant mes fichiers, j’ai trouvé une seule capture, datée de janvier 2024. Pour un joueur comme moi, la fonction ne se déclencherait presque jamais. Je l’ai retirée.', 'I had imagined replacing the cover art with the player’s last screenshot: the hub would have shown where you left off. Reading my files, I found a single screenshot, dated January 2024. For a player like me, the feature would almost never trigger. I removed it.')}</p>
             <p className="max-w-[44ch]">{t('J’ai aussi écarté une étagère en 3D, spectaculaire mais lourde à parcourir à la manette.', 'I also dropped a 3D shelf, spectacular but heavy to browse with a controller.')}</p>
@@ -361,8 +361,8 @@ function Case() {
 
         {/* 09 — IN HINDSIGHT */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[20vh]`}>
-          <p className={`${HX} max-w-[18ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Tout repose sur une seule bibliothèque : la mienne.', 'Everything rests on a single library: mine.')}</p>
-          <Note label={t('→ Avec du recul', '→ In hindsight')} lede={t('Ce que je testerais avant toute nouvelle fonction.', 'What I would test before any new feature.')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
+          <p className={`${HX} max-w-[18ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Tout repose sur une seule bibliothèque, la mienne.', 'Everything rests on a single library, mine.')}</p>
+          <Note label={t('Avec du recul', 'In hindsight')} lede={t('Ce que je testerais avant toute nouvelle fonction.', 'What I would test before any new feature.')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]" />
           <div className={`${FT} md:col-span-8 md:col-start-5`}>
             <div className="hidden grid-cols-8 gap-x-3 pb-2 text-black/60 lg:grid">
               <span className="col-span-3">{t('La question', 'The question')}</span>
@@ -379,7 +379,7 @@ function Case() {
             <p className="border-t border-[#dcdfe2] pt-4 text-black/70">
               {t('Ensuite, la vraie application : la même interface dans Tauri, qui lit les mêmes fichiers Steam et lance les jeux par Steam. ', 'Then the real app: the same interface in Tauri, reading the same Steam files and launching games through Steam. ')}
               <a href="/pause/proto/index.html" target="_blank" rel="noreferrer" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
-                {t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')} →
+                {t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')}
               </a>
             </p>
           </div>

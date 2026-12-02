@@ -896,7 +896,7 @@ export default function Instrument() {
                   api.current.open(sel);
                 }}
               >
-                {t('Voir le projet', 'View project')} <span aria-hidden>→</span>
+                {t('Voir le projet', 'View project')}
               </a>
             </div>
           </>

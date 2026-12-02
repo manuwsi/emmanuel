@@ -193,7 +193,7 @@ export default function Colosse() {
           ))}
           <div className="md:col-span-2 md:text-right">
             <dt className="text-black/50">{t('Prototype', 'Prototype')}</dt>
-            <dd><a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype', 'Open the prototype')} →</a></dd>
+            <dd><a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype', 'Open the prototype')}</a></dd>
           </div>
         </dl>
       </section>
@@ -339,7 +339,7 @@ export default function Colosse() {
             <iframe src="/colosse/prototype/index.html" title={t('Prototype Colosse', 'Colosse prototype')} className="h-full w-full" loading="lazy" />
           </div>
           <p className="mt-3 text-[13px]">
-            <a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')} →</a>
+            <a href="/colosse/prototype/index.html" className="underline underline-offset-2">{t('Ouvrir le prototype en plein écran', 'Open the prototype full screen')}</a>
             <span className="text-black/50 md:hidden"> {t('(à essayer sur ordinateur)', '(try it on a computer)')}</span>
           </p>
         </div>

@@ -43,13 +43,14 @@ const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
 const N = ITEMS.length;
 
 /* ── la grammaire du mouvement ─────────────────────────────────────────────── */
-const OMEGA = 6.4; // ressort amorti critique du déplacement (rad/s) : un glissement d'environ 1,1 s, sans rebond
-const WHEEL_PX = 300; // course de molette pour passer d'un projet au suivant
-const PRINT_AT = 260; // les vignettes commencent à s'imprimer
-const PRINT_GAP = 45; // décalage entre deux vignettes
-const RULE_END = 1500; // la règle et ses cases sont en place (ms)
-const LIFT_AT = 1050; // la première sélection part ici, si son image est prête
-const LIFT_END = 1650; // durée de la première sélection (ms)
+const OMEGA = 7; // ressort amorti critique du déplacement (rad/s) : un glissement d'environ 1,1 s, sans rebond
+const WHEEL_PX = 420; // course de molette pour passer d'un projet au suivant
+const DEAL_AT = 450; // la pile attend, puis se déploie
+const DEAL = 1300; // durée du trajet d'une vignette
+const DEAL_GAP = 30; // décalage entre deux vignettes
+const RULE_END = 2300; // la règle et ses cases sont en place (ms)
+const LIFT_AT = 1750; // la première sélection part ici, si son image est prête
+const LIFT_END = 1900; // durée de la première sélection (ms)
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -131,7 +132,7 @@ function compute(W: number, H: number, dpr: number): Geo {
     slots.push({ x, y: ruleY - slotH, w, h: slotH });
     x += w + (GROUP_START.includes(k + 1) ? gapG : gapN);
   });
-  return { W, H, mobile, m, stage, ruleX, ruleW, ruleY, slotH, slots, poses, s0, text, fs, LH: Math.round(fs * 1.24), drag: mobile ? stage.w * 0.72 : Math.min(560, stage.w * 0.5) };
+  return { W, H, mobile, m, stage, ruleX, ruleW, ruleY, slotH, slots, poses, s0, text, fs, LH: Math.round(fs * 1.24), drag: stage.w + 48 };
 }
 
 type Ptr = { id: number; zone: 'rule' | 'stage'; x0: number; y0: number; p0: number; on: boolean; moved: boolean; lt: number; sel0: number };
@@ -243,32 +244,17 @@ export default function Instrument() {
       const lv = st.leave;
       const out = lv < 0 ? 0 : cubicIn(clamp(lv / 300));
       // l'ouverture : la règle se trace, les cases se lèvent sur son passage, puis le système fait lui-même sa première sélection
-      const lineE = quartIO(clamp(o / 950));
-      const liftE = quartIO(clamp(ol / 1500));
+      const lineE = quartIO(clamp((o - DEAL_AT - 250) / 1300));
+      const liftE = quartIO(clamp(ol / 1800));
       const cursorE = quartIO(clamp((o - LIFT_AT + 60) / 420));
-      const ctaE = clamp((ol - 1100) / 420);
+      const ctaE = clamp((ol - 1400) / 420);
       // le bloc du titre entre et sort par son propre masque ; entre deux projets, c'est le tambour qui tourne
-      const away = 1.08 * (1 - expoOut(clamp((ol - 350) / 1100))) + out * 1.08;
+      const away = 1.08 * (1 - expoOut(clamp((ol - 700) / 1100))) + out * 1.08;
       const here = clamp(1 - away * 1.6);
 
-      // quelle image part, laquelle arrive, et où en est la couture
-      const pc0 = clamp(p, 0, N - 1);
-      let pa: number, pb: number, pe: number;
-      if (ol < LIFT_END) {
-        pa = -1;
-        pb = st.k0;
-        pe = liftE;
-      } else if (st.jump && st.jump[0] !== st.jump[1]) {
-        pa = st.jump[0];
-        pb = st.jump[1];
-        pe = clamp((p - pa) / (pb - pa));
-      } else {
-        pa = Math.min(N - 2, Math.floor(pc0));
-        pb = pa + 1;
-        pe = pc0 - pa;
-        if (pe < 0.0005) pb = -1;
-      }
-      pe = pe * pe * (3 - 2 * pe);
+      // la scène est une piste : les images y glissent d'un seul tenant, et la première arrive de la droite à l'ouverture
+      const pitch = g.stage.w + 48;
+      const enter = (1 - liftE) * 1.02;
 
       for (let k = 0; k < N; k++) {
         const pl = plates.current[k];
@@ -280,45 +266,44 @@ export default function Instrument() {
           // sur la règle, les vignettes ne bougent pas : seule leur présence change
           const back = lv < 0 ? 0 : cubicIn(clamp((lv - Math.abs(k - st.leaveK) * 14) / 260));
           const act = clamp(1 - d);
-          th.style.transform = `translate3d(${sl.x.toFixed(2)}px,${(sl.y - st.nod[k] * 4).toFixed(2)}px,0)`;
-          th.style.opacity = (0.38 + 0.62 * clamp(Math.max(act * act, st.nod[k]))).toFixed(3);
+          // l'ouverture prend son temps : une seule pile au centre, qui se déploie le long de la règle d'une même courbe
+          const deal = quartIO(clamp((o - DEAL_AT - k * DEAL_GAP) / DEAL));
+          const pileX = g.stage.x + g.stage.w / 2 - sl.w / 2;
+          const pileY = g.stage.y + g.stage.h / 2 - sl.h / 2;
+          th.style.transform = `translate3d(${(pileX + (sl.x - pileX) * deal).toFixed(2)}px,${(pileY + (sl.y - pileY) * deal - st.nod[k] * 4).toFixed(2)}px,0)`;
+          th.style.opacity = (0.38 + 0.62 * clamp(Math.max(act * act, st.nod[k], 1 - deal))).toFixed(3);
           const cpT = back > 0 ? `inset(${(back * 100).toFixed(1)}% 0 0 0)` : '';
           if (st.cp[k] !== cpT) {
             th.style.clipPath = cpT;
             st.cp[k] = cpT;
           }
         }
-        // la scène : l'image qui part se défait en points, celle qui arrive s'imprime dans les intervalles de la même trame
-        const role = k === pb ? 1 : k === pa ? -1 : 0;
-        const z = role === 0 ? 0 : 1;
-        if (st.z[k] !== z) {
-          pl.style.visibility = z ? 'visible' : 'hidden';
-          st.z[k] = z;
+        const po = g.poses[k];
+        const off = k - p + enter;
+        const on = Math.abs(off) < 1.15;
+        if (st.z[k] !== (on ? 1 : 0)) {
+          pl.style.visibility = on ? 'visible' : 'hidden';
+          pl.style.willChange = on ? 'transform' : '';
+          st.z[k] = on ? 1 : 0;
         }
-        if (role !== 0) {
-          if (st.dots) {
-            const r = 7.5 * (role === 1 ? pe : 1 - pe);
-            if (r >= 7.42) {
-              if (pl.hasAttribute('data-dots')) pl.removeAttribute('data-dots');
-            } else {
-              if (!pl.hasAttribute('data-dots')) pl.setAttribute('data-dots', '');
-              pl.style.setProperty('--dr', `${r.toFixed(2)}px`);
-            }
-          } else {
-            // un fondu enchaîné lent : l'image qui part s'efface d'abord, celle qui arrive se pose ensuite
-            pl.style.opacity = (role === 1 ? smooth(0.25, 1, pe) : 1 - smooth(0, 0.75, pe)).toFixed(3);
-            pl.style.zIndex = role === 1 ? '21' : '20';
-          }
+        if (on) {
+          const x = po.x + off * pitch;
+          pl.style.transform = `translate3d(${x.toFixed(2)}px,${po.y}px,0)`;
+          // l'image ne sort jamais de la scène : elle disparaît à ses bords
+          const cl = Math.max(0, g.stage.x - x);
+          const cr = Math.max(0, x + po.w - (g.stage.x + g.stage.w));
+          pl.style.clipPath = cl > 0 || cr > 0 ? `inset(0 ${cr.toFixed(1)}px 0 ${cl.toFixed(1)}px)` : '';
           const inn = inners.current[k];
           if (inn) {
-            const rest = role === 1 ? 1 - pe : pe;
-            inn.style.transform = `scale(${(1 + rest * 0.035 + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
+            // à l'intérieur, l'image va moins vite que son cadre et se détend en arrivant
+            const far = clamp(Math.abs(off));
+            inn.style.transform = `translate3d(${(-off * po.w * 0.045).toFixed(2)}px,0,0) scale(${(1 + far * 0.1 + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
           }
         }
 
         const nu = nums.current[k];
         if (nu) {
-          const numE = clamp((o - (PRINT_AT + k * PRINT_GAP + 420)) / 360);
+          const numE = clamp((o - (DEAL_AT + k * DEAL_GAP + DEAL - 150)) / 400);
           nu.style.opacity = (numE * (0.36 + 0.64 * clamp(1 - d)) * (1 - out)).toFixed(3);
           nu.style.transform = `translate3d(0,${((1 - numE) * 4).toFixed(1)}px,0)`;
         }
@@ -384,7 +369,8 @@ export default function Instrument() {
       return k < 0 || k > N - 1 ? clamp(k, 0, N - 1) + Math.sign(d) * Math.min(0.16, Math.abs(d) * 0.5) : k; // au bout, elle résiste
     };
     const settleWheel = () => {
-      const T = clamp(Math.round(st.T), 0, N - 1);
+      const dW = st.T - st.rest;
+      const T = clamp(Math.abs(dW) > 0.12 && Math.abs(dW) < 0.5 ? st.rest + Math.sign(dW) : Math.round(st.T), 0, N - 1);
       st.T = st.rest = st.raw = T;
       st.wheel = false;
       commit(T);
@@ -498,8 +484,9 @@ export default function Instrument() {
       st.jump = null;
       if (!st.wheel) st.raw = st.rest = clamp(Math.round(st.T), 0, N - 1);
       st.raw = clamp(st.raw + dy / WHEEL_PX, -0.4, N - 1 + 0.4);
-      st.T = notch();
-      st.direct = false;
+      st.T = st.raw;
+      void notch;
+      st.direct = true;
       st.wheel = true;
       st.wheelAt = performance.now();
       live();
@@ -672,8 +659,8 @@ export default function Instrument() {
     if (!printOnce.current) {
       printOnce.current = true;
       const quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches || S.current.o > 0;
-      setPrinted(quick ? 2 : 1);
-      if (!quick) window.setTimeout(() => setPrinted(2), PRINT_AT + N * PRINT_GAP + 1100);
+      void quick;
+      setPrinted(2);
     }
     api.current.render();
     api.current.kick();
@@ -734,7 +721,7 @@ export default function Instrument() {
 
             {/* les planches : chaque projet une seule fois, à la fois case et image */}
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden', transform: `translate3d(${g.poses[k].x}px,${g.poses[k].y}px,0)` }} data-alt={k % 2 ? '' : undefined} aria-hidden>
+              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden' }} aria-hidden>
                 <div ref={(n) => { inners.current[k] = n; }}>
                   <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} />
                   {near.includes(k) && (
@@ -759,7 +746,7 @@ export default function Instrument() {
             ))}
 
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, transitionDelay: `${PRINT_AT + k * PRINT_GAP}ms` }} aria-hidden>
+              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, }} aria-hidden>
                 <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} />
               </div>
             ))}

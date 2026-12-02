@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import { useT } from '@/components/i18n';
 import { Bleed, Next } from '@/components/case/Kit';
 import Parcours from './Parcours';
+import Versions from './Versions';
 import '@/styles/globals.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -42,24 +43,6 @@ function Scene({ name, title, children }: { name: string; title: string; childre
 export default function Page() {
   const t = useT();
   const S = (f: string) => `/shu-flow-${f}.png`;
-
-  const versions = [
-    {
-      k: t('Premier jet', 'First draft'),
-      v: t('Les bases : un compte, une galerie de demandes, un chat neutre.', 'The groundwork: an account, a request gallery, a neutral chat.'),
-      s: [['/shu-draft-login.png', t('Premier jet, connexion', 'First draft, login')], ['/shu-draft-requests.png', t('Premier jet, galerie de demandes', 'First draft, request gallery')], ['/shu-draft-chat.png', t('Premier jet, chat', 'First draft, chat')]],
-    },
-    {
-      k: 'V1',
-      v: t('La marque arrive : le rouge, le choix d’un mentor, l’analyse du visage. Mais l’ensemble reste générique.', 'The brand arrives: the red, choosing a mentor, face analysis. But the whole stays generic.'),
-      s: [['/shu-v1-cover.png', t('V1, accueil', 'V1, welcome')], ['/shu-v1-mentor.png', t('V1, choix du mentor', 'V1, choosing a mentor')], ['/shu-v1-facemesh.png', t('V1, analyse du visage', 'V1, face analysis')]],
-    },
-    {
-      k: t('Version finale', 'Final version'),
-      v: t('Elle s’appuie sur le savoir-faire de la maison : ses propres mesures du visage, des décors en béton dans l’esprit de Tokyo, des tutoriels liés aux produits.', 'It builds on the house’s craft: its own face measurements, concrete settings in a Tokyo spirit, product-linked tutorials.'),
-      s: [[S('01-cover'), t('Version finale, accueil', 'Final version, welcome')], [S('02-select-haruto'), t('Version finale, choix du mentor', 'Final version, choosing a mentor')], [S('05-face-scan'), t('Version finale, analyse du visage', 'Final version, face analysis')]],
-    },
-  ];
 
   const film = [
     { n: 1, d: t('La cliente choisit son mentor.', 'The client picks her mentor.') },
@@ -161,19 +144,7 @@ export default function Page() {
         <div className={WRAP}>
           <Scene name={t('Trois itérations avec le client', 'Three iterations with the client')} title={t('D’une appli générique à une appli Shu Uemura.', 'From a generic app to a Shu Uemura one.')} />
           <div className="mt-14 md:mt-[11vh]">
-            {versions.map((v, r) => (
-              <Rise key={v.k} className="grid grid-cols-1 gap-x-3 gap-y-5 border-t border-black/15 py-6 md:grid-cols-12 md:py-8">
-                <div className="md:col-span-4">
-                  <p className={`text-[24px] font-medium leading-[1.08] tracking-[-0.035em] md:text-[clamp(26px,2.4vw,44px)] ${r < 2 ? 'text-black/[0.38]' : ''}`}>{v.k}</p>
-                  <p className="mt-3 max-w-[36ch] text-[15px] leading-[1.55] text-black/70 md:text-[14px]">{v.v}</p>
-                </div>
-                <div className="grid grid-cols-3 gap-x-3 md:col-span-6 md:col-start-6">
-                  {v.s.map(([src, alt]) => (
-                    <Phone key={src} src={src} alt={alt} className={r < 2 ? 'max-w-[190px] border border-black/10' : 'shadow-[0_30px_60px_-34px_rgba(0,0,0,.5)]'} />
-                  ))}
-                </div>
-              </Rise>
-            ))}
+            <Versions />
           </div>
         </div>
       </section>

@@ -8,6 +8,7 @@ import { useT } from '@/components/i18n';
 import { Bleed, Next } from '@/components/case/Kit';
 import SecondSkin from '@/components/hennessy/SecondSkin';
 import Frise from './Frise';
+import Quarante from './Quarante';
 import '@/styles/globals.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -180,16 +181,13 @@ export default function Page() {
       <section className="bg-[#0c0c0b] py-28 text-white md:py-[20vh]">
         <div className={WRAP}>
           <p className="text-[13px] text-white/55">V · {t('L’édition', 'The edition')}</p>
-          <div className="mt-6 grid grid-cols-1 items-end gap-x-3 gap-y-12 md:grid-cols-12">
-            <Rise className="md:col-span-6">
-              <p className="text-[46vw] font-medium leading-[0.74] tracking-[-0.07em] tabular-nums md:text-[clamp(280px,31vw,520px)]" aria-label={t('Quarante carafes', 'Forty decanters')}>
-                40
-              </p>
-            </Rise>
-            <Rise className="md:col-span-5 md:col-start-8" delay={0.08}>
-              <p className="max-w-[24ch] text-[24px] font-medium leading-[1.1] tracking-[-0.035em] md:text-[clamp(26px,2.4vw,44px)]">{t('Quarante carafes numérotées. Aucune n’est identique.', 'Forty numbered decanters. No two are the same.')}</p>
+          <h2 className="mt-3 max-w-[22ch] text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{t('Quarante carafes numérotées. Aucune n’est identique.', 'Forty numbered decanters. No two are the same.')}</h2>
+          <div className="mt-14 md:mt-[11vh]">
+            <Quarante />
+          </div>
+          <div className="mt-16 grid grid-cols-1 gap-x-3 md:mt-[11vh] md:grid-cols-12">
+            <Rise className="md:col-span-6 md:col-start-7">
               <Cartel
-                className="mt-10"
                 rows={[
                   [t('Édition', 'Edition'), t('Hennessy X.O Collection par Florian Zumbrunn', 'Hennessy X.O Collection by Florian Zumbrunn')],
                   [t('Lieu', 'Place'), t('Boutique Hennessy, Cognac', 'Hennessy Boutique, Cognac')],

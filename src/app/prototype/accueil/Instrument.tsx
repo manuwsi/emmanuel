@@ -20,9 +20,9 @@ type Item = { link: string; src: string; w: number; h: number; title: { fr: stri
 
 // Une création dominante par projet, prise dans ce qui existe déjà (aucun nouveau visuel).
 const VISUALS: [string, string, number, number][] = [
-  ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920],
+  ['/proxy', '/proxy/world/consigne.jpg', 2100, 1400],
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586],
-  ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800],
+  ['/colosse', '/colosse/roue.jpg', 2400, 1500],
   ['/foil', '/foil/v3/inspection.jpg', 1920, 2400],
   ['/soutrame-ecommerce', '/soutrame-case/cover-v2.jpg', 1667, 1250],
   ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800],
@@ -49,8 +49,8 @@ const DEAL_AT = 450; // la pile attend, puis se déploie
 const DEAL = 1300; // durée du trajet d'une vignette
 const DEAL_GAP = 30; // décalage entre deux vignettes
 const RULE_END = 2300; // la règle et ses cases sont en place (ms)
-const LIFT_AT = 1750; // la première sélection part ici, si son image est prête
-const LIFT_END = 1900; // durée de la première sélection (ms)
+const LIFT_AT = 1500; // la première sélection part ici, si son image est prête
+const LIFT_END = 2000; // durée de la première sélection (ms)
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -108,7 +108,7 @@ function compute(W: number, H: number, dpr: number): Geo {
     ruleY = H - 68;
     slotH = Math.min(22, Math.floor((ruleW - gaps) / sumAR));
     const top = ruleY - slotH - 20 - 104;
-    stage = { x: m, y: 92, w: ruleW, h: Math.max(140, top - 16 - 92) };
+    stage = { x: m, y: 92, w: ruleW, h: Math.max(140, top - 22 - 92) };
     text = { x: m, w: ruleW, top, bottom: null };
     fs = 22;
   }
@@ -207,12 +207,12 @@ export default function Instrument() {
     } catch {
       /* stockage indisponible : on ouvre sur le premier projet */
     }
-    st.o = reduced ? RULE_END : seen ? LIFT_AT - 80 : 0;
+    st.o = reduced || seen ? RULE_END : 0;
     if (seen) {
       st.speed = 1.5;
       el.setAttribute('data-seen', '');
     }
-    st.ol = reduced ? LIFT_END : 0;
+    st.ol = reduced || seen ? LIFT_END : 0;
 
     const measure = () => {
       const g = compute(el.clientWidth, el.clientHeight, window.devicePixelRatio || 1);
@@ -245,7 +245,7 @@ export default function Instrument() {
       const out = lv < 0 ? 0 : cubicIn(clamp(lv / 300));
       // l'ouverture : la règle se trace, les cases se lèvent sur son passage, puis le système fait lui-même sa première sélection
       const lineE = quartIO(clamp((o - DEAL_AT - 250) / 1300));
-      const liftE = quartIO(clamp(ol / 1800));
+      const liftE = quartIO(clamp(ol / 1900));
       const cursorE = quartIO(clamp((o - LIFT_AT + 60) / 420));
       const ctaE = clamp((ol - 1400) / 420);
       // le bloc du titre entre et sort par son propre masque ; entre deux projets, c'est le tambour qui tourne
@@ -270,7 +270,7 @@ export default function Instrument() {
           const deal = quartIO(clamp((o - DEAL_AT - k * DEAL_GAP) / DEAL));
           const pileX = g.stage.x + g.stage.w / 2 - sl.w / 2;
           const pileY = g.stage.y + g.stage.h / 2 - sl.h / 2;
-          th.style.transform = `translate3d(${(pileX + (sl.x - pileX) * deal).toFixed(2)}px,${(pileY + (sl.y - pileY) * deal - st.nod[k] * 4).toFixed(2)}px,0)`;
+          th.style.transform = `translate3d(${(pileX + (sl.x - pileX) * deal).toFixed(2)}px,${(pileY + (sl.y - pileY) * deal - st.nod[k] * 4).toFixed(2)}px,0) scale(${(1 + 2.4 * (1 - deal)).toFixed(4)})`;
           th.style.opacity = (0.38 + 0.62 * clamp(Math.max(act * act, st.nod[k], 1 - deal))).toFixed(3);
           const cpT = back > 0 ? `inset(${(back * 100).toFixed(1)}% 0 0 0)` : '';
           if (st.cp[k] !== cpT) {
@@ -296,8 +296,9 @@ export default function Instrument() {
           const inn = inners.current[k];
           if (inn) {
             // à l'intérieur, l'image va moins vite que son cadre et se détend en arrivant
-            const far = clamp(Math.abs(off));
-            inn.style.transform = `translate3d(${(-off * po.w * 0.045).toFixed(2)}px,0,0) scale(${(1 + far * 0.1 + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
+            const fl = clamp(Math.abs(off));
+            const far = fl * fl * (3 - 2 * fl);
+            inn.style.transform = `translate3d(${(-Math.sign(off) * far * po.w * 0.04).toFixed(2)}px,0,0) scale(${(1 + far * 0.085 + (k === st.sel ? st.hs * 0.012 : 0)).toFixed(4)})`;
           }
         }
 
@@ -500,7 +501,7 @@ export default function Instrument() {
     };
     const zone = (x: number, y: number): Ptr['zone'] | null => {
       const g = geoRef.current!;
-      if (y >= g.ruleY - g.slotH - 18 && y <= g.ruleY + 30 && x >= g.ruleX - 8 && x <= g.ruleX + g.ruleW + 8) return 'rule';
+      if (y >= g.ruleY - g.slotH - (g.mobile ? 30 : 18) && y <= g.ruleY + (g.mobile ? 40 : 30) && x >= g.ruleX - 8 && x <= g.ruleX + g.ruleW + 8) return 'rule';
       if (y >= g.stage.y - 8 && y <= g.stage.y + g.stage.h + 8 && x >= g.stage.x - 8 && x <= g.stage.x + g.stage.w + 8) return 'stage';
       return null;
     };

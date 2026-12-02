@@ -176,16 +176,9 @@ export default function Colosse() {
 
       {/* the thirty-second read */}
       <section className="mx-auto mt-16 grid w-full max-w-[1480px] grid-cols-1 gap-x-3 gap-y-8 px-2 md:mt-[10vh] md:grid-cols-12 md:px-3">
-        {[
-          { k: t('Le problème', 'The problem'), v: t('Le pilote surveille la pression, le terrain et les bâtiments dans des cases séparées, et fait les liens de tête, souvent la nuit.', 'The driver watches pressure, ground and buildings in separate boxes, and makes the links in his head, often at night.') },
-          { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Un poste de pilotage qui dessine le sous-sol comme un plan : chaque information à sa place réelle, de jour comme en cabine, et un prototype codé.', 'A cockpit that draws the ground like an engineering drawing: every piece of information in its real place, by day and in the cab, and a coded prototype.') },
-          { k: t('Le parti pris', 'The stance'), v: t('L’écran montre l’effet de chaque option en surface, et un humain choisit.', 'The screen shows the effect of each option at the surface, and a human chooses.') },
-        ].map((x) => (
-          <div key={x.k} className="border-t border-black/15 pt-3 md:col-span-4">
-            <div className="text-[13px] text-black/50">{x.k}</div>
-            <p className="mt-2 text-[19px] font-medium leading-[1.25] tracking-[-0.02em] md:text-[clamp(18px,1.35vw,24px)]">{x.v}</p>
-          </div>
-        ))}
+        <p className="max-w-[44ch] text-[21px] font-medium leading-[1.24] tracking-[-0.025em] [text-wrap:pretty] md:col-span-8 md:text-[clamp(22px,2vw,34px)]">
+          {t('Le pilote d’un tunnelier surveille la pression, le terrain et les bâtiments dans des cases séparées, et fait les liens de tête, souvent la nuit. Colosse est un poste de pilotage qui dessine le sous-sol comme un plan, avec chaque information à sa place réelle, de jour comme en cabine. L’écran montre l’effet de chaque option en surface, et un humain choisit.', 'A tunnel boring machine driver watches pressure, ground and buildings in separate boxes, and makes the links in his head, often at night. Colosse is a cockpit that draws the ground like an engineering drawing, with every piece of information in its real place, by day and in the cab. The screen shows the effect of each option at the surface, and a human chooses.')}
+        </p>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-[13px] md:col-span-12 md:grid-cols-6">
           {[
             [t('Année', 'Year'), '2026'],

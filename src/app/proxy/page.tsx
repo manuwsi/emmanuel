@@ -93,20 +93,6 @@ function Note({ label, lede, more, children, className = '' }: { label: string; 
   );
 }
 
-/** The 30-second read: three short statements. */
-function Summary({ items }: { items: { k: string; v: string }[] }) {
-  return (
-    <div className="grid grid-cols-1 gap-x-3 gap-y-9 border-t border-[#dcdfe2] pt-3 xl:grid-cols-12">
-      {items.map((x) => (
-        <div key={x.k} className="xl:col-span-4">
-          <span className={`${FT} block text-black/60`}>{x.k}</span>
-          <p className={`${H} mt-3 max-w-[22em] xl:mt-[3vh] xl:pr-[9%]`}>{x.v}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function Grounding({ t }: { t: T }) {
   const rows = [
     {
@@ -492,13 +478,9 @@ function Case() {
             </div>
             <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
             <div className="md:col-span-12 md:pt-[5vh]">
-              <Summary
-                items={[
-                  { k: t('Le problème', 'The problem'), v: t('Un agent IA se surveille au moment où il agit. Ce qu’on l’autorise à faire, avant, et ce qu’il a fait, après, restent peu travaillés.', 'An AI agent is supervised while it acts. What it is allowed to do, before, and what it did, after, get little attention.') },
-                  { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Des règles par domaine, des demandes de validation, un journal avec délai d’annulation, un bilan de la semaine.', 'Rules per domain, approval requests, a log with an undo window, a weekly review.') },
-                  { k: t('Le parti pris', 'The stance'), v: t('La confiance se règle domaine par domaine. Tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'Trust is set domain by domain. Everything starts on “Propose”, then each domain finds its level.') },
-                ]}
-              />
+              <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] md:ml-[calc(33.333%+2px)]">
+              {t('Un agent IA se surveille surtout au moment où il agit. Proxy s’occupe de ce qui vient avant, avec des règles par domaine et des demandes de validation, et de ce qui vient après, avec un journal où l’on peut annuler et un bilan chaque semaine. Tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'An AI agent is mostly supervised while it acts. Proxy deals with what comes before, with rules per domain and approval requests, and with what comes after, with a log you can undo from and a weekly review. Everything starts on “Propose”, then each domain finds its level.')}
+            </p>
             </div>
           </section>
 

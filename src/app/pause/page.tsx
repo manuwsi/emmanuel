@@ -172,16 +172,9 @@ function Case() {
           </div>
           <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
           <div className="grid grid-cols-1 gap-x-3 gap-y-9 border-t border-[#dcdfe2] pt-3 md:col-span-12 md:mt-[5vh] xl:grid-cols-12">
-            {[
-              [t('Le problème', 'The problem'), t('Sur PC, rien n’a le confort d’une console. Et plus de la moitié de mes jeux installés dorment sans qu’aucune interface ne le montre.', 'On PC, nothing has the comfort of a console. And more than half of my installed games sit asleep without any interface showing it.')],
-              [t('Ce que j’ai conçu', 'What I designed'), t('Un accueil de console complet pour Steam, construit sur une vraie bibliothèque, jouable à la manette.', 'A complete console home for Steam, built on a real library, playable with a controller.')],
-              [t('Le parti pris', 'The stance'), t('Un jeu délaissé perd ses points. Quand on s’arrête dessus, il se réveille.', 'A neglected game loses its dots. When you stop on it, it wakes up.')],
-            ].map(([k, v]) => (
-              <div key={k} className="xl:col-span-4">
-                <span className={`${FT} block text-black/60`}>{k}</span>
-                <p className={`${H} mt-3 max-w-[22em] xl:mt-[3vh] xl:pr-[9%]`}>{v}</p>
-              </div>
-            ))}
+            <p className="max-w-[46ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] xl:col-span-6 xl:col-start-7">
+            {t('Sur PC, rien n’a le confort d’une console, et plus de la moitié de mes jeux installés dorment sans qu’aucune interface ne le montre. Pause est un accueil de console complet pour Steam, construit sur ma vraie bibliothèque et jouable à la manette. Un jeu délaissé y perd ses points, et il se réveille quand on s’arrête dessus.', 'On PC, nothing has the comfort of a console, and more than half of my installed games sit asleep without any interface showing it. Pause is a complete console home for Steam, built on my real library and playable with a controller. A neglected game loses its dots there, and wakes up when you stop on it.')}
+          </p>
           </div>
         </section>
 

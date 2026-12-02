@@ -537,16 +537,9 @@ function Case() {
           </div>
           <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
           <div className={`grid grid-cols-1 gap-x-3 gap-y-9 border-t ${LINE} pt-3 md:col-span-12 md:mt-[5vh] xl:grid-cols-12`}>
-            {[
-              { k: t('Le problème', 'The problem'), v: t('En plein effort, un coup d’œil dure une seconde. Les montres de sport, elles, affichent tout à la fois.', 'Mid-effort, a glance lasts a second. Sports watches show everything at once.') },
-              { k: t('Ce que j’ai conçu', 'What I designed'), v: t('Une manchette et une appli : la séance se prépare sur l’iPhone, se lit sur le verre en un coup d’œil, se juge à la fin.', 'A cuff and an app: the session is prepared on the iPhone, read on the glass at a glance, judged at the end.') },
-              { k: t('Le parti pris', 'The stance'), v: t('La teinte, le mot, le chiffre. On sait où on en est avant même de lire.', 'Tint, word, figure. You know where you are before you even read.') },
-            ].map((x) => (
-              <div key={x.k} className="xl:col-span-4">
-                <span className={`${FT} block text-black/60`}>{x.k}</span>
-                <p className={`${H} mt-3 max-w-[22em] xl:mt-[3vh] xl:pr-[9%]`}>{x.v}</p>
-              </div>
-            ))}
+            <p className="max-w-[46ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] xl:col-span-7">
+            {t('En plein effort, un coup d’œil dure une seconde, et les montres de sport affichent tout à la fois. Erg est une manchette et une appli. La séance se prépare sur l’iPhone, se lit sur le verre d’un coup d’œil et se juge à la fin. La teinte arrive d’abord, puis le mot, puis le chiffre, et l’on sait où l’on en est avant même de lire.', 'Mid-effort, a glance lasts a second, and sports watches show everything at once. Erg is a cuff and an app. The session is prepared on the iPhone, read on the glass at a glance and judged at the end. Tint comes first, then the word, then the figure, so you know where you are before you even read.')}
+          </p>
           </div>
         </section>
 

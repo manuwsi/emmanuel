@@ -143,16 +143,9 @@ export default function Page() {
 
       {/* la lecture en trente secondes */}
       <section className="mx-auto mt-16 grid w-full max-w-[1480px] grid-cols-1 gap-x-3 gap-y-8 px-2 md:mt-[14vh] md:grid-cols-12 md:px-3">
-        {[
-          { k: t('Le problème', 'The problem'), v: t('À l’étranger, on achète une carte sans savoir ce qu’elle vaudra chez soi, une fois le change, les frais et la douane comptés.', 'Abroad, you buy a card without knowing what it will be worth at home, once exchange, fees and customs are counted.') },
-          { k: t('La proposition', 'The proposal'), v: t('Une app de collection qui montre au comptoir une fourchette de valeur et sa marge nette, puis garde l’histoire de chaque carte.', 'A collecting app that shows a value range and its net margin at the counter, then keeps the story of each card.') },
-          { k: t('Le parti pris', 'The stance'), v: t('Une fourchette, avec son incertitude. La collection avant le gain.', 'A range, with its uncertainty. The collection before the gain.') },
-        ].map((x) => (
-          <div key={x.k} className="border-t border-black/[0.14] pt-3 md:col-span-4">
-            <div className="text-[13px] text-black/50">{x.k}</div>
-            <p className="mt-2 text-[19px] font-medium leading-[1.25] tracking-[-0.02em] [text-wrap:pretty] md:max-w-[34ch] md:text-[clamp(18px,1.35vw,24px)]">{x.v}</p>
-          </div>
-        ))}
+        <p className="max-w-[46ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] md:col-span-6 md:col-start-4">
+          {t('À l’étranger, on achète une carte sans savoir ce qu’elle vaudra chez soi, une fois le change, les frais et la douane comptés. Foil est une app de collection qui montre au comptoir une fourchette de valeur et sa marge nette, puis garde l’histoire de chaque carte. La collection y passe avant le gain.', 'Abroad, you buy a card without knowing what it will be worth at home, once exchange, fees and customs are counted. Foil is a collecting app that shows a value range and its net margin at the counter, then keeps the story of each card. The collection comes before the gain.')}
+        </p>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-[13px] md:col-span-12 md:grid-cols-6">
           {[
             [t('Année', 'Year'), '2026'],

@@ -46,7 +46,7 @@ export default function Frise({ items }: { items: Item[] }) {
             {String(k + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
           </p>
         </div>
-        <h2 className="mt-3 max-w-[20ch] px-2 text-[28px] font-medium leading-[1.05] tracking-[-0.04em] md:px-3 md:text-[clamp(32px,3vw,56px)]">{t('Six écrans, un seul vrai choix : deux couleurs.', 'Six screens, one real choice: two colours.')}</h2>
+        <h2 className="mt-3 max-w-[26ch] px-2 text-[22px] font-medium leading-[1.16] tracking-[-0.025em] md:px-3 md:text-[clamp(22px,1.9vw,32px)]">{t('Six écrans, un seul vrai choix : deux couleurs.', 'Six screens, one real choice: two colours.')}</h2>
 
         <div ref={track} className="mt-8 flex w-max gap-[5vw] px-2 will-change-transform md:mt-[5vh] md:gap-[4vw] md:px-3">
           {items.map((s, i) => (

@@ -40,7 +40,7 @@ function Room({ name, title, children }: { name: string; title: string; children
   return (
     <Rise className="grid grid-cols-1 gap-x-3 md:grid-cols-12">
       <p className="text-[13px] opacity-55 md:col-span-12">{name}</p>
-      <h2 className="mt-3 text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:col-span-8 md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{title}</h2>
+      <h2 className="mt-3 text-[22px] font-medium leading-[1.16] tracking-[-0.025em] [text-wrap:balance] md:col-span-5 md:text-[clamp(22px,1.9vw,32px)]">{title}</h2>
       {children && <div className="mt-5 max-w-[54ch] space-y-3 text-[15px] leading-[1.6] opacity-70 [text-wrap:pretty] md:col-span-5 md:text-[14px]">{children}</div>}
     </Rise>
   );
@@ -170,7 +170,7 @@ export default function Page() {
       <section className="bg-[#0c0c0b] py-28 text-white md:py-[20vh]">
         <div className={WRAP}>
           <p className="text-[13px] text-white/55">{t('L’édition', 'The edition')}</p>
-          <h2 className="mt-3 max-w-[22ch] text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{t('Quarante carafes numérotées, toutes différentes.', 'Forty numbered decanters, each one different.')}</h2>
+          <h2 className="mt-3 max-w-[26ch] text-[22px] font-medium leading-[1.16] tracking-[-0.025em] [text-wrap:balance] md:text-[clamp(22px,1.9vw,32px)]">{t('Quarante carafes numérotées, toutes différentes.', 'Forty numbered decanters, each one different.')}</h2>
           <div className="mt-14 md:mt-[11vh]">
             <Quarante />
           </div>

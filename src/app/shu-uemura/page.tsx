@@ -34,7 +34,7 @@ function Scene({ name, title, children }: { name?: string; title: string; childr
   return (
     <Rise className="grid grid-cols-1 gap-x-3 md:grid-cols-12">
       {name && <p className="text-[13px] opacity-55 md:col-span-12">{name}</p>}
-      <h2 className="mt-3 text-[30px] font-medium leading-[1.05] tracking-[-0.04em] [text-wrap:balance] md:col-span-8 md:text-[clamp(38px,3.5vw,68px)] md:leading-[1.02]">{title}</h2>
+      <h2 className="mt-3 text-[24px] font-medium leading-[1.12] tracking-[-0.03em] [text-wrap:balance] md:col-span-5 md:text-[clamp(26px,2.3vw,40px)]">{title}</h2>
       {children && <div className="mt-5 max-w-[54ch] space-y-3 text-[15px] leading-[1.6] opacity-70 [text-wrap:pretty] md:col-span-5 md:text-[14px]">{children}</div>}
     </Rise>
   );

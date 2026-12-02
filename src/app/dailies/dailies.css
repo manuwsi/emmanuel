@@ -1,0 +1,23 @@
+/* Dailies — deux tons, comme le produit : sombre et dense côté studio, clair et calme côté client. */
+.dl-dark { --bg: #0b0b0c; --ink: #ececed; --mut: #8b8b91; --dim: #5c5c62; --line: rgba(255, 255, 255, 0.13); --surf: #161618; background: var(--bg); color: var(--ink); }
+.dl-light { --bg: #f1efea; --ink: #141414; --mut: #6f6c66; --dim: #a5a199; --line: rgba(0, 0, 0, 0.14); --surf: #ffffff; background: var(--bg); color: var(--ink); }
+.dl-mut { color: var(--mut); }
+.dl-dim { color: var(--dim); }
+.dl-rule { border-color: var(--line); }
+
+@font-face { font-family: 'DL Newsreader'; font-weight: 400; font-display: swap; src: url('/dailies/prototype/fonts/newsreader-latin-400-normal.woff2') format('woff2'); }
+.dl-serif { font-family: 'DL Newsreader', Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+
+/* les cinq états d'un plan : la même couleur partout */
+.dl-ok { --st: #7fd99a; } .dl-rev { --st: #f2c46b; } .dl-fb { --st: #ff7a66; } .dl-gen { --st: #7aa7ff; }
+.dl-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+
+/* curseurs : une piste fine, une poignée nette */
+.dl-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+.dl-range::-webkit-slider-runnable-track { height: 1px; background: var(--line); }
+.dl-range::-moz-range-track { height: 1px; background: var(--line); }
+.dl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ink); }
+.dl-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--ink); }
+.dl-range:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+.dl-hatch { background-image: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 5px); opacity: 0.55; }

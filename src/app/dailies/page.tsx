@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import { useT } from '@/components/i18n';
 import Montage from './Montage';
+import Planche from './Planche';
 import Devis from './Devis';
 import Diff from './Diff';
 import Retours from './Retours';
@@ -60,7 +61,7 @@ function Beat({ title, children, className = '' }: { title: string; children?: R
 function Shot({ n, alt, className = '', priority = false }: { n: string; alt: string; className?: string; priority?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className}>
-      <Image src={`/dailies/v2/${n}.webp`} alt={alt} width={2880} height={1800} sizes="(max-width: 768px) 100vw, (max-width: 1480px) 98vw, 1456px" quality={90} priority={priority} className="dl-rule block h-auto w-full border" />
+      <Image src={`/dailies/v3/${n}.webp`} alt={alt} width={2880} height={1800} sizes="(max-width: 768px) 100vw, (max-width: 1480px) 98vw, 1456px" quality={90} priority={priority} className="dl-rule block h-auto w-full border" />
     </motion.div>
   );
 }
@@ -69,7 +70,7 @@ function Shot({ n, alt, className = '', priority = false }: { n: string; alt: st
 function Crop({ n, w, h, alt, className = '', shadow = false }: { n: string; w: number; h: number; alt: string; className?: string; shadow?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className={className} style={{ maxWidth: w / 3 }}>
-      <Image src={`/dailies/v2/${n}.webp`} alt={alt} width={w} height={h} sizes={`(max-width: 768px) 100vw, ${Math.round(w / 3)}px`} quality={90} className={`block h-auto w-full ${shadow ? 'shadow-[0_30px_80px_rgba(0,0,0,0.10)]' : ''}`} />
+      <Image src={`/dailies/v3/${n}.webp`} alt={alt} width={w} height={h} sizes={`(max-width: 768px) 100vw, ${Math.round(w / 3)}px`} quality={90} className={`block h-auto w-full ${shadow ? 'shadow-[0_30px_80px_rgba(0,0,0,0.10)]' : ''}`} />
     </motion.div>
   );
 }
@@ -82,7 +83,7 @@ export default function Page() {
       <Header crumb="Dailies" />
 
       {/* ── LE STUDIO ─────────────────────────────────────────────────────────── */}
-      <section data-top-dark className="dl-dark pb-28 md:pb-[20vh]">
+      <section data-top-dark className="dl-dark pb-20 md:pb-[14vh]">
         <div className={`${WRAP} pt-28 md:pt-[22vh]`}>
           <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
@@ -94,7 +95,9 @@ export default function Page() {
             </p>
           </div>
 
-          <Shot n="01-projet" priority className="mt-12 md:mt-[9vh]" alt={t('Dailies, la page d’un projet : un film de trente secondes en huit plans, son budget de rendus et l’état de chaque plan', 'Dailies, a project page: a thirty-second film in eight shots, its render budget and the status of each shot')} />
+          <div className="mt-12 md:mt-[9vh]">
+            <Planche />
+          </div>
 
           <div className="mt-10 grid grid-cols-1 gap-x-3 gap-y-8 md:mt-[9vh] md:grid-cols-12">
             {[
@@ -122,6 +125,10 @@ export default function Page() {
           </dl>
         </div>
 
+        <div className={`${WRAP} mt-20 md:mt-[14vh]`}>
+          <Shot n="01-projet" alt={t('Dailies, la page d’un projet : un film de trente secondes en huit plans, son budget de rendus et l’état de chaque plan', 'Dailies, a project page: a thirty-second film in eight shots, its render budget and the status of each shot')} />
+        </div>
+
         {/* le film : huit plans, deux cent quatorze crédits */}
         <div className={`${WRAP} mt-28 md:mt-[24vh]`}>
           <Scene name={t('Le film', 'The film')} title={t('Trente secondes à l’écran, deux cent quatorze crédits de rendus.', 'Thirty seconds on screen, two hundred and fourteen render credits.')}>
@@ -131,7 +138,7 @@ export default function Page() {
           <div className="mt-12 md:mt-[9vh]">
             <Montage />
           </div>
-          <p className="dl-dim mt-6 text-[13px]">{t('Le studio, le client et le film sont fictifs.', 'The studio, the client and the film are fictional.')}</p>
+          <p className="dl-dim mt-6 text-[13px]">{t('Le studio, le client et le film sont fictifs. Les images du film ont été générées pour ce projet.', 'The studio, the client and the film are fictional. The film’s images were generated for this project.')}</p>
         </div>
 
         {/* le plan : chaque image garde son origine */}
@@ -166,6 +173,32 @@ export default function Page() {
         </div>
       </section>
 
+      {/* ── LE PASSAGE : une image, deux lectures ─────────────────────────────── */}
+      <section className="grid grid-cols-1 md:grid-cols-2" aria-label={t('La même image, côté studio et côté client', 'The same image, studio side and client side')}>
+        <div data-top-dark className="dl-dark px-2 pb-16 pt-4 md:px-3 md:pb-[14vh] md:pl-3 md:pr-[4vw]">
+          <p className="dl-mut text-[13px]">{t('Ce que voit le studio', 'What the studio sees')}</p>
+          <div className="relative mt-4 aspect-video w-full">
+            <Image src="/dailies/film/pl06.jpg" alt={t('Le plan 06 côté studio, avec sa ligne d’identité et la prise cerclée', 'Shot 06 on the studio side, with its identity line and the circled take')} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+            <svg className="pointer-events-none absolute left-[14%] top-[3%] w-[72%]" viewBox="0 0 400 240" aria-hidden>
+              <path d="M52 128 C40 60 150 18 232 22 C330 28 378 84 356 142 C334 204 214 226 132 210 C70 198 44 164 60 110 C70 76 104 52 150 40" fill="none" stroke="var(--gras)" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            <p className="dl-mono absolute inset-x-2 bottom-2 flex justify-between text-white" aria-hidden>
+              <span>PL06 · TK 08/13 · V5</span>
+              <span>KLING · 4 CR · 00:00:22:00</span>
+            </p>
+          </div>
+          <p className="dl-mut mt-4 max-w-[40ch] text-[13px]">{t('Treize prises, cinq versions, cinquante-deux crédits, un retour à traiter.', 'Thirteen takes, five versions, fifty-two credits, one comment to handle.')}</p>
+        </div>
+        <div className="dl-light px-2 pb-16 pt-10 md:px-3 md:pb-[14vh] md:pl-[4vw] md:pt-4">
+          <p className="dl-mut text-[13px]">{t('Ce que reçoit le client', 'What the client receives')}</p>
+          <div className="relative mt-4 aspect-video w-full">
+            <Image src="/dailies/film/pl06.jpg" alt={t('Le même plan côté client, sans aucune marque', 'The same shot on the client side, with no marks')} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+          </div>
+          <p className="dl-serif mt-4 text-[26px] leading-[1.05] md:text-[clamp(26px,2.2vw,40px)]">Douze bains</p>
+          <p className="dl-mut mt-1 text-[13px]">{t('Version 3 · 0:22', 'Version 3 · 0:22')}</p>
+        </div>
+      </section>
+
       {/* ── LE CLIENT ─────────────────────────────────────────────────────────── */}
       <section className="dl-light pb-28 pt-28 md:pb-[20vh] md:pt-[22vh]">
         <div className={WRAP}>
@@ -195,7 +228,7 @@ export default function Page() {
             </div>
             <figure className="md:col-span-3 md:col-start-9 md:mt-[18vh]">
               <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }} className="max-w-[300px]">
-                <Image src="/dailies/09-mobile.webp" alt={t('Sur téléphone, un ancien lien prévient qu’une version plus récente est arrivée', 'On a phone, an old link warns that a newer version has arrived')} width={780} height={1688} sizes="300px" quality={90} className="dl-rule block h-auto w-full border" />
+                <Image src="/dailies/v3/09-mobile.webp" alt={t('Sur téléphone, un ancien lien prévient qu’une version plus récente est arrivée', 'On a phone, an old link warns that a newer version has arrived')} width={780} height={1688} sizes="300px" quality={90} className="dl-rule block h-auto w-full border" />
               </motion.div>
               <figcaption className="dl-mut mt-3 max-w-[30ch] text-[13px]">{t('Un ancien lien, rouvert sur un téléphone, renvoie vers la bonne version.', 'An old link, reopened on a phone, points to the right version.')}</figcaption>
             </figure>
@@ -204,7 +237,7 @@ export default function Page() {
 
         <div className={`${WRAP} mt-24 md:mt-[18vh]`}>
           <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-8% 0px' }} transition={{ duration: 1, ease: EASE }}>
-            <Image src="/dailies/v2/c-valide.webp" alt={t('La version 4 est validée : le studio est prévenu, les fichiers arrivent le 26 novembre', 'Version 4 is approved: the studio is notified, the files arrive on 26 November')} width={3120} height={1668} sizes="(max-width: 1480px) 98vw, 1456px" quality={90} className="block h-auto w-full" />
+            <Image src="/dailies/v3/c-valide.webp" alt={t('La version 4 est validée : le studio est prévenu, les fichiers arrivent le 26 novembre', 'Version 4 is approved: the studio is notified, the files arrive on 26 November')} width={3120} height={1668} sizes="(max-width: 1480px) 98vw, 1456px" quality={90} className="block h-auto w-full" />
           </motion.div>
         </div>
       </section>
@@ -255,7 +288,7 @@ export default function Page() {
             ))}
           </div>
           <p className="mt-16 text-[13px]">
-            <a href="/dailies/prototype/index.html" className="underline underline-offset-4">
+            <a href="/dailies/proto2/index.html" className="underline underline-offset-4">
               {t('Ouvrir le prototype cliquable', 'Open the clickable prototype')}
             </a>
             <span className="dl-mut"> · {t('dix écrans, à voir sur ordinateur', 'ten screens, best on a computer')}</span>

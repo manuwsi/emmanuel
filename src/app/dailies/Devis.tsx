@@ -55,7 +55,7 @@ export default function Devis() {
 
       <div className="md:col-span-7 md:col-start-6" aria-live="polite">
         <div className="flex items-end justify-between">
-          <p className="text-[72px] font-medium leading-[0.85] tracking-[-0.05em] tabular-nums md:text-[clamp(88px,8.4vw,150px)]">
+          <p className="text-[48px] font-medium leading-[0.9] tracking-[-0.045em] tabular-nums md:text-[clamp(52px,4.6vw,84px)]">
             <span className="dl-mut">≈ </span>
             {cost}
             <span className="ml-2 text-[0.28em] tracking-[-0.02em]">{t('crédits', 'credits')}</span>

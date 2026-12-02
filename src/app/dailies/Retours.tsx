@@ -12,9 +12,9 @@ import { SHOTS } from './Montage';
 export default function Retours() {
   const t = useT();
   const items = [
-    { at: 12, tc: '0:12', shot: 3, img: 'shore-light', q: t('Plus de rouge dans la brume, on perd la couleur de la marque.', 'More red in the mist, we are losing the brand colour.'), who: 'Théo', st: t('En cours · v3 en génération', 'In progress · v3 generating'), cls: 'gen', cost: '≈ 11 cr' },
-    { at: 17, tc: '0:17', shot: 4, img: 'flower-red', q: t('La fleur est parfaite. On garde.', 'The flower is perfect. Keep it.'), who: '—', st: t('Rien à faire', 'Nothing to do'), cls: 'ok', cost: '—' },
-    { at: 22, tc: '0:22', shot: 5, img: 'metamorphosis', q: t('La transition est trop rapide, on ne comprend pas que la fleur devient la créature.', 'The transition is too fast, you can’t tell the flower becomes the creature.'), who: 'Théo', st: t('À faire', 'To do'), cls: 'fb', cost: '≈ 14 cr' },
+    { at: 12, tc: '0:12', shot: 3, img: 'pl04', q: t('Plus de bleu dans la vapeur, on perd la couleur de la maison.', 'More blue in the steam, we are losing the house colour.'), who: 'Théo', st: t('En cours · v3 en génération', 'In progress · v3 generating'), cls: 'gen', cost: '≈ 11 cr' },
+    { at: 17, tc: '0:17', shot: 4, img: 'pl05', q: t('Le bain est parfait. On garde.', 'The bath is perfect. Keep it.'), who: '—', st: t('Rien à faire', 'Nothing to do'), cls: 'ok', cost: '—' },
+    { at: 22, tc: '0:22', shot: 5, img: 'pl06', q: t('La transition est trop rapide, on ne comprend pas que le vert devient bleu.', 'The transition is too fast, you can’t tell the green becomes blue.'), who: 'Théo', st: t('À faire', 'To do'), cls: 'fb', cost: '≈ 14 cr' },
   ];
   const [sel, setSel] = useState(2);
   const c = items[sel];
@@ -46,12 +46,12 @@ export default function Retours() {
             {c.tc} · {t('Plan', 'Shot')} {s.n} · {t(s.fr, s.en)}
           </p>
           <p className="dl-serif mt-3 max-w-[24ch] text-[28px] leading-[1.12] md:text-[clamp(30px,2.7vw,48px)]">« {c.q} »</p>
-          <p className="dl-mut mt-4 text-[13px]">Mia, Higan · {t('version 3', 'version 3')}</p>
+          <p className="dl-mut mt-4 text-[13px]">Mia, Maison Vouède · {t('version 3', 'version 3')}</p>
         </div>
         {/* ce que le studio reçoit */}
         <div className="dl-dark p-4 md:col-span-5 md:col-start-8 md:p-5">
           <div className="relative aspect-video w-full overflow-hidden">
-            <Image src={`/dailies/prototype/img/${c.img}.jpg`} alt="" fill sizes="(max-width: 768px) 100vw, 36vw" className="object-cover" />
+            <Image src={`/dailies/film/${c.img}.jpg`} alt="" fill sizes="(max-width: 768px) 100vw, 36vw" className="object-cover" />
           </div>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[13px]">
             <dt className="dl-mut">{t('Assigné à', 'Assigned to')}</dt>

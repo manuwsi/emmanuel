@@ -11,9 +11,9 @@ export default function Diff() {
   return (
     <div>
       <div className="relative aspect-video w-full select-none overflow-hidden bg-[var(--surf)]">
-        <Image src="/dailies/prototype/img/shore-river.jpg" alt={t('Version 4 : un fleuve de lys rouges s’enfonce dans les terres', 'Version 4: a river of red lilies runs inland')} fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover" />
+        <Image src="/dailies/film/pl02-b.jpg" alt={t('Version 4 : les feuilles étalées sur une longue table de bois', 'Version 4: the leaves spread on a long wooden table')} fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>
-          <Image src="/dailies/prototype/img/shore-1.jpg" alt={t('Version 3 : une bande de lys rouges le long du rivage', 'Version 3: a band of red lilies along the shore')} fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover" />
+          <Image src="/dailies/film/pl02.jpg" alt={t('Version 3 : les feuilles entassées dans une auge de pierre', 'Version 3: the leaves heaped in a stone trough')} fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover" />
         </div>
         <span className="pointer-events-none absolute inset-y-0 w-px bg-white" style={{ left: `${x}%` }} aria-hidden />
         <span className="pointer-events-none absolute left-3 top-3 text-[13px] text-white">v3</span>
@@ -35,13 +35,13 @@ export default function Diff() {
           v4 · Runway · 9 {t('crédits', 'credits')}
         </p>
         <p className="max-w-[58ch] md:col-span-8">
-          {t('Vue aérienne d’une côte noire, vagues blanches, ', 'Aerial view of a black coast, white waves, ')}
-          <del className="dl-dim">{t('une bande de lys rouges le long du rivage', 'a band of red lilies along the shore')}</del>{' '}
+          {t('Feuilles de pastel fraîchement coupées, ', 'Freshly cut woad leaves, ')}
+          <del className="dl-dim">{t('entassées dans une auge de pierre', 'heaped in a stone trough')}</del>{' '}
           <ins className="no-underline" style={{ boxShadow: 'inset 0 -0.55em 0 rgba(122,167,255,.32)' }}>
-            {t('un fleuve de lys rouges qui s’enfonce dans les terres', 'a river of red lilies running inland')}
+            {t('étalées sur une longue table de bois', 'spread on a long wooden table')}
           </ins>
-          {t(', lumière froide et rasante', ', cold raking light')}
-          <del className="dl-dim">{t(', brume légère', ', light mist')}</del>.
+          {t(', lumière froide d’une fenêtre haute', ', cold light from a high window')}
+          <del className="dl-dim">{t(', rosée sur les feuilles', ', dew on the leaves')}</del>.
         </p>
       </div>
     </div>

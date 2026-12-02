@@ -463,7 +463,6 @@ function Case() {
         <div className="px-2 md:px-3">
           {/* THE ESSENTIALS — the thirty-second read, across the whole width */}
           <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
-            <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
             <div className="text-black/70 md:col-span-5 md:pr-6">
               <p className="max-w-[600px]">
                 {t('Le case suit Léa, designer indépendante, pendant trois semaines avec son agent. 10 écrans et un prototype codé. Les écrans de cette page sont l’interface elle-même, rendue dans le navigateur. ', 'The case follows Léa, a freelance designer, through three weeks with her agent. 10 screens and a coded prototype. The screens on this page are the interface itself, rendered in the browser. ')}
@@ -477,7 +476,7 @@ function Case() {
               </Why>
             </div>
             <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-            <div className="md:col-span-12 md:pt-[5vh]">
+            <div className="order-first md:col-span-12 md:pb-[4vh]">
               <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] md:ml-[calc(33.333%+2px)]">
               {t('Un agent IA se surveille surtout au moment où il agit. Proxy s’occupe de ce qui vient avant, avec des règles par domaine et des demandes de validation, et de ce qui vient après, avec un journal où l’on peut annuler et un bilan chaque semaine. Tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'An AI agent is mostly supervised while it acts. Proxy deals with what comes before, with rules per domain and approval requests, and with what comes after, with a log you can undo from and a weekly review. Everything starts on “Propose”, then each domain finds its level.')}
             </p>

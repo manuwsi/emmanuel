@@ -160,7 +160,6 @@ function Case() {
 
         {/* IN SHORT — the thirty-second read */}
         <section className={`${GRID} gap-y-8 pt-24 md:pt-[18vh] ${FT}`}>
-          <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
           <div className="text-black/70 md:col-span-5 md:pr-6">
             <p className="max-w-[600px]">
               {t('Je n’ai pas de PlayStation, je joue sur PC. PAUSE donne à ma bibliothèque Steam le confort d’une console : démarrage, accueil, fiche jeu, bibliothèque, recherche et menu rapide, à la manette comme au clavier. Le prototype est jouable plus bas. ', 'I don’t own a PlayStation, I play on PC. PAUSE gives my Steam library the comfort of a console: start-up, home, game page, library, search and quick menu, with a controller or a keyboard. The prototype is playable below. ')}
@@ -171,7 +170,7 @@ function Case() {
             </Why>
           </div>
           <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-          <div className="grid grid-cols-1 gap-x-3 gap-y-9 border-t border-[#dcdfe2] pt-3 md:col-span-12 md:mt-[5vh] xl:grid-cols-12">
+          <div className="order-first grid grid-cols-1 gap-x-3 gap-y-9 md:col-span-12 md:mb-[4vh] xl:grid-cols-12">
             <p className="max-w-[46ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] xl:col-span-6 xl:col-start-7">
             {t('Sur PC, rien n’a le confort d’une console, et plus de la moitié de mes jeux installés dorment sans qu’aucune interface ne le montre. Pause est un accueil de console complet pour Steam, construit sur ma vraie bibliothèque et jouable à la manette. Un jeu délaissé y perd ses points, et il se réveille quand on s’arrête dessus.', 'On PC, nothing has the comfort of a console, and more than half of my installed games sit asleep without any interface showing it. Pause is a complete console home for Steam, built on my real library and playable with a controller. A neglected game loses its dots there, and wakes up when you stop on it.')}
           </p>

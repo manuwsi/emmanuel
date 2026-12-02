@@ -56,15 +56,13 @@ export default function Page() {
       <Header crumb="Shu Uemura AI:tutor" />
 
       {/* ── OUVERTURE ─────────────────────────────────────────────────────────── */}
-      <div className={`${WRAP} pt-28 md:pt-[22vh]`}>
-        <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <p className="text-[13px] text-black/55">{t('2025 · OKCC · Application mobile', '2025 · OKCC · Mobile app')}</p>
-            <h1 className="mt-3 text-[52px] font-medium leading-[0.86] tracking-[-0.055em] md:text-[clamp(84px,8.2vw,152px)]">
-              Shu Uemura <span className="block text-black/[0.32]">AI:tutor</span>
-            </h1>
+      <div className={`${WRAP} pt-28 md:pt-[20vh]`}>
+        <div className="grid grid-cols-1 gap-x-3 gap-y-6 md:grid-cols-12">
+          <div className="text-[14px] leading-[1.6] md:col-span-3 md:text-[13px]">
+            <h1 className="font-medium">Shu Uemura AI:tutor</h1>
+            <p className="text-black/55">{t('Application mobile, 2025', 'Mobile app, 2025')}</p>
           </div>
-          <p className="max-w-[26ch] text-[20px] font-medium leading-[1.14] tracking-[-0.03em] md:col-span-4 md:col-start-9 md:pb-2 md:text-[clamp(22px,1.9vw,32px)]">
+          <p className="max-w-[30ch] text-[24px] font-medium leading-[1.14] tracking-[-0.03em] [text-wrap:balance] md:col-span-7 md:col-start-5 md:text-[clamp(26px,2.3vw,40px)]">
             {t('Un coach maquillage sur mobile, qui lit le visage de la cliente et lui montre le geste, produit par produit.', 'A mobile make-up coach that reads the client’s face and shows her the technique, product by product.')}
           </p>
         </div>

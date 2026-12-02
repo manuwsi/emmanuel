@@ -527,7 +527,6 @@ function Case() {
       <div className="px-2 md:px-3">
         {/* THE ESSENTIALS — the thirty-second read */}
         <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
-          <p className="text-black/60 md:col-span-12">{t('L’essentiel', 'In short')}</p>
           <div className="text-black/70 md:col-span-5 md:pr-6">
             <p className="max-w-[600px]">{t('Le case suit une séance de 8 × 400 m, du téléphone qui la prépare au verdict de la fin. Une manchette dessinée en 3D, 17 écrans pour le verre, 5 pour l’iPhone, et la séance jouable en entier. Rien n’a encore été testé en courant ; un coureur qui pratique le fractionné a donné un premier avis.', 'The case follows an 8 × 400 m session, from the phone that prepares it to the verdict at the end. A cuff designed in 3D, 17 screens for the glass, 5 for the iPhone, and the whole session playable. Nothing has been tested while running yet; a runner who does intervals gave a first opinion.')}</p>
             <Why label={t('Le point de départ, et la nature des images', 'The starting point, and what the pictures are')} className="mt-3">
@@ -536,7 +535,7 @@ function Case() {
             </Why>
           </div>
           <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-          <div className={`grid grid-cols-1 gap-x-3 gap-y-9 border-t ${LINE} pt-3 md:col-span-12 md:mt-[5vh] xl:grid-cols-12`}>
+          <div className={`order-first grid grid-cols-1 gap-x-3 gap-y-9 md:col-span-12 md:mb-[4vh] xl:grid-cols-12`}>
             <p className="max-w-[46ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] xl:col-span-7">
             {t('En plein effort, un coup d’œil dure une seconde, et les montres de sport affichent tout à la fois. Erg est une manchette et une appli. La séance se prépare sur l’iPhone, se lit sur le verre d’un coup d’œil et se juge à la fin. La teinte arrive d’abord, puis le mot, puis le chiffre, et l’on sait où l’on en est avant même de lire.', 'Mid-effort, a glance lasts a second, and sports watches show everything at once. Erg is a cuff and an app. The session is prepared on the iPhone, read on the glass at a glance and judged at the end. Tint comes first, then the word, then the figure, so you know where you are before you even read.')}
           </p>

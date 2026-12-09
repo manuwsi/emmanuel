@@ -26,7 +26,7 @@ const VISUALS: [string, string, number, number][] = [
   ['/foil', '/foil/v3/inspection.jpg', 1920, 2400],
   ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800],
   ['/hennessy', '/hennessy.webp', 3000, 1688],
-  ['/dailies', '/dailies/cover.jpg', 1667, 1250],
+  ['/dailies', '/dailies/cover-v2.jpg', 1920, 1080],
   ['/pause', '/pause/opening-poster.jpg', 2560, 1440],
   ['/higan', '/higan/silhouette.jpg', 1797, 2248],
 ];

@@ -89,8 +89,8 @@ export const projects: Project[] = [
   {
     title: same('Dailies'),
     subtitle: { fr: '2026 — Production vidéo IA', en: '2026 — AI video production' },
-    image: '/dailies/cover.jpg',
-    size: [1667, 1250],
+    image: '/dailies/cover-v2.jpg',
+    size: [1920, 1080],
     hover: '/dailies/cover-hover.jpg',
     link: '/dailies',
     group: 'more',

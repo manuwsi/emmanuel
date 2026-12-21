@@ -121,3 +121,6 @@
   .mx .ch.open{align-items:flex-end;padding:0 8px 40px}
   .mx .ch.open>div{opacity:clamp(0,calc(1 - var(--c,0) * 4.5),1)}   /* on a phone the name dissolves before the body comes down over it */
 }
+
+/* the measured palette: each band and leader reads its position from --pm on phones and --pd from 768px */
+.nuance{--p:var(--pm)}@media (min-width:768px){.nuance{--p:var(--pd)}}

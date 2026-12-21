@@ -196,8 +196,8 @@ function Case() {
           <div className="text-black/70 md:col-span-5 md:pr-6">
             <p className="max-w-[600px]">
               {t(
-                'Le case suit une mission dans le cratère du mont St. Helens, sur le relief relevé le 6 septembre 1980. Un robot dessiné en 3D, trois écrans de mission, une carte navigable et un film de 52 secondes. Les cotes du robot sont lues sur le modèle 3D, les pentes et les distances calculées sur le relevé ; la mission, elle, est un scénario. ',
-                'The case follows one mission in the crater of Mount St. Helens, on the relief surveyed on 6 September 1980. A robot designed in 3D, three mission screens, a navigable map and a 52-second film. The robot’s dimensions are read on the 3D model, slopes and distances computed from the survey; the mission itself is a scenario. '
+                'Le case suit une mission dans le cratère du mont St. Helens, sur le relief relevé le 6 septembre 1980. Un robot dessiné en 3D, quatre écrans de mission, une carte navigable et un film de 52 secondes. Les cotes du robot sont lues sur le modèle 3D, les pentes et les distances calculées sur le relevé ; la mission, elle, est un scénario. ',
+                'The case follows one mission in the crater of Mount St. Helens, on the relief surveyed on 6 September 1980. A robot designed in 3D, four mission screens, a navigable map and a 52-second film. The robot’s dimensions are read on the 3D model, slopes and distances computed from the survey; the mission itself is a scenario. '
               )}
               <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
                 {t('Ouvrir la carte', 'Open the map')}
@@ -288,11 +288,13 @@ function Case() {
         </section>
       </div>
 
-      {/* the crater at dusk, edge to edge: the place the problem is about */}
-      <figure className="relative z-10 mt-24 bg-white md:mt-[18vh]">
-        <Image src="/mue/cover-hover.jpg" alt={t('Le cratère du mont St. Helens au crépuscule, rendu en 3D d’après le relevé de 1980, avec quatre petites lumières rouges autour du dôme', 'The crater of Mount St. Helens at dusk, rendered in 3D from the 1980 survey, with four small red lights around the dome')} width={1667} height={1250} sizes="100vw" quality={88} className="block h-[62svh] w-full object-cover md:h-[86svh]" />
-        <Cap className="px-2 md:px-3">{t('Rendu 3D · le cratère d’après le relevé de 1980, au crépuscule. Les quatre lumières sont les stations du scénario.', '3D render · the crater from the 1980 survey, at dusk. The four lights are the scenario’s stations.')}</Cap>
-      </figure>
+      {/* the crater at dusk: the place the problem is about, at the film's width so the render shows at its own resolution; on phones, a 4:5 crop around the four lights */}
+      <div className="relative z-10 bg-white pt-24 md:pt-[18vh]">
+        <figure className="mx-auto w-full px-2 md:w-[83.333%] md:max-w-[1280px] md:px-0">
+          <Image src="/mue/v/crater-dusk-hd.jpg" alt={t('Le cratère du mont St. Helens au crépuscule, rendu en 3D d’après le relevé de 1980, avec quatre petites lumières rouges autour du dôme', 'The crater of Mount St. Helens at dusk, rendered in 3D from the 1980 survey, with four small red lights around the dome')} width={2880} height={1620} sizes="(max-width: 768px) 225vw, (max-width: 1536px) 84vw, 1280px" quality={92} className="block aspect-[4/5] h-auto w-full object-cover md:aspect-auto" />
+          <Cap>{t('Rendu 3D · le cratère d’après le relevé de 1980, au crépuscule. Les quatre lumières sont les stations du scénario.', '3D render · the crater from the 1980 survey, at dusk. The four lights are the scenario’s stations.')}</Cap>
+        </figure>
+      </div>
 
       <div className="relative z-10 bg-white px-2 md:px-3">
         {/* 03 — THE MODEL: the mission written as a product, and the decisions everything else follows */}
@@ -396,15 +398,15 @@ function Case() {
             </p>
           </div>
           <figure className="md:col-span-12 md:mt-[5vh]">
-            <Image src="/mue/v/screen-prepare.jpg" alt={t('L’écran Préparer : le cratère en points avec la zone fermée en rouge, la marche prévue et ses quatre stations, la carte du corps et le bouton Send MUÉ', 'The Prepare screen: the crater in dots with the closed zone in red, the planned walk and its four stations, the body card and the Send MUÉ button')} width={2400} height={1350} sizes="100vw" quality={90} className="block h-auto w-full" />
+            <Image src="/mue/v/screen-prepare-hd.jpg" alt={t('L’écran Préparer : le cratère en points avec la zone fermée en rouge, la marche prévue et ses quatre stations, la carte du corps et le bouton Send MUÉ', 'The Prepare screen: the crater in dots with the closed zone in red, the planned walk and its four stations, the body card and the Send MUÉ button')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             <Cap>{t('Écran Préparer, à l’observatoire.', 'Prepare screen, at the observatory.')}</Cap>
           </figure>
           <figure className="md:col-span-7 md:mt-[8vh]">
-            <Image src="/mue/v/observatory.jpg" alt={t('L’écran de mission sur un bureau dans une pièce sombre, avec le cratère au crépuscule et les lumières rouges des stations derrière la vitre', 'The mission screen on a desk in a dark room, with the crater at dusk and the red lights of the stations through the window behind it')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 58vw" quality={88} className="block h-auto w-full" />
+            <Image src="/mue/v/observatory-hd.jpg" alt={t('L’écran de mission sur un bureau dans une pièce sombre, avec le cratère au crépuscule et les lumières rouges des stations derrière la vitre', 'The mission screen on a desk in a dark room, with the crater at dusk and the red lights of the stations through the window behind it')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 58vw" quality={88} className="block h-auto w-full" />
             <Cap>{t('Image de concept · à l’observatoire, le cratère derrière la vitre.', 'Concept image · at the observatory, the crater through the window.')}</Cap>
           </figure>
           <figure className="md:col-span-5 md:mt-[8vh] md:self-end">
-            <Image src="/mue/v/case.jpg" alt={t('Une valise de terrain ivoire ouverte, vue de dessus : la tablette dans sa mousse, un stylet et un relais radio rouge', 'An ivory field case opened flat, seen from above: the tablet in its foam, a stylus and a red radio relay')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 42vw" quality={88} className="block h-auto w-full" />
+            <Image src="/mue/v/case-hd.jpg" alt={t('Une valise de terrain ivoire ouverte, vue de dessus : la tablette dans sa mousse, un stylet et un relais radio rouge', 'An ivory field case opened flat, seen from above: the tablet in its foam, a stylus and a red radio relay')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 42vw" quality={88} className="block h-auto w-full" />
             <Cap>{t('Image de concept · sur le terrain, la tablette voyage avec un stylet et un relais radio.', 'Concept image · in the field, the tablet travels with a stylus and a radio relay.')}</Cap>
           </figure>
         </section>
@@ -483,15 +485,53 @@ function Case() {
             </p>
           </div>
           <figure className="md:col-span-12 md:mt-[5vh]">
-            <Image src="/mue/v/screen-watch.jpg" alt={t('L’écran Veiller : les quatre stations autour du dôme, l’anneau de la caméra en rouge avec ses lignes de visée vers les trois autres stations et vers le dôme', 'The Watch screen: the four stations around the dome, the camera ring in red with its sightlines to the three other stations and to the dome')} width={2400} height={1350} sizes="100vw" quality={90} className="block h-auto w-full" />
+            <Image src="/mue/v/screen-watch-v2.jpg" alt={t('L’écran Veiller : les quatre stations autour du dôme, l’anneau de la caméra en rouge avec ses lignes de visée vers les trois autres stations et vers le dôme', 'The Watch screen: the four stations around the dome, the camera ring in red with its sightlines to the three other stations and to the dome')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             <Cap>{t('Écran Veiller.', 'Watch screen.')}</Cap>
           </figure>
-          <div className={`${FT} md:col-span-7 md:col-start-5 md:mt-[8vh]`}>
+        </section>
+
+        {/* RETRIEVE — the way out, planned on the same survey: both orders walk the same distance, so the screen weighs them by what the body wears on the steepest spot */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <div className={`${FT} md:col-span-3 md:pt-[9px]`} data-chapter={t('Récupérer', 'Retrieve')}>
             <p className="text-black/60">
-              {t('Plus tard', 'Later')} · {t('Récupérer', 'Retrieve')}
+              <span className="tabular-nums text-[#0a0a0a]">08:40</span> · {t('Récupérer', 'Retrieve')}
             </p>
-            <p className={`${HM} mt-3 max-w-[24ch]`}>{t('MUÉ revient chercher ses pièces.', 'MUÉ comes back for its pieces.')}</p>
-            <p className="mt-4 max-w-[460px] text-black/70">{t('Il refait la marche et les reprend une à une, dans l’ordre inverse. Cette étape n’est pas encore dessinée : c’est la prochaine.', 'It walks the route again and takes them back one by one, in reverse order. This stage is not designed yet: it is the next one.')}</p>
+          </div>
+          <div className="md:col-span-7 md:col-start-5">
+            <p className={`${HM} max-w-[24ch]`}>{t('La caméra d’abord, tant que le corps est léger.', 'The camera first, while the body is light.')}</p>
+            <p className={`${FT} mt-4 max-w-[460px] text-black/70`}>
+              {t(
+                'Pour reprendre ses pièces, MUÉ refait une boucle de 5 848 m calculée sur le relevé, de même longueur dans un sens comme dans l’autre. Il propose de commencer par la caméra, laissée sur la pente de 36°, puis de reprendre Position, Gas et Seismo sur le chemin du retour.',
+                'To take its pieces back, MUÉ walks a loop of 5,848 m computed on the survey, the same length either way round. It proposes to start with the camera, left on the 36° slope, then to pick up Position, Gas and Seismo on the way out.'
+              )}
+            </p>
+          </div>
+          <figure className="md:col-span-12 md:mt-[5vh]">
+            <Image src="/mue/v/screen-retrieve.jpg" alt={t('L’écran Récupérer : le cratère en relief, la boucle de reprise en pointillé depuis le bord de la zone, les quatre stations dans l’ordre de reprise avec la caméra en premier, et à droite les deux ordres possibles avec ce que le corps porte à 36°', 'The Retrieve screen: the crater in relief, the pick-up loop dotted from the edge of the zone, the four stations in pick-up order with the camera first, and on the right the two possible orders with what the body wears at 36°')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
+            <Cap>{t('Écran Récupérer · 8 h 40, l’ordre de reprise.', 'Retrieve screen · 08:40, the pick-up order.')}</Cap>
+          </figure>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-6 md:col-span-12 md:mt-[10vh] md:grid-cols-12">
+            <figure className="md:col-span-4">
+              <Image src="/mue/v/retrieve-plan-hd.jpg" alt={t('Détail : les deux ordres de reprise, la caméra d’abord avec 0 pièce sur 4 portée à 36°, ou l’ordre de l’aller avec 3 sur 4, puis les boutons Check the route et Send MUÉ', 'Detail: the two pick-up orders, camera first with 0 of 4 pieces worn at 36°, or the order of the way in with 3 of 4, then the Check the route and Send MUÉ buttons')} width={1356} height={684} sizes="(max-width: 768px) 100vw, 33vw" quality={92} className="block h-auto w-full rounded-[17px] md:rounded-[21px]" />
+              <Cap>{t('Détail · « Plan the retrieve ». Même distance, deux charges sur la pente.', 'Detail · “Plan the retrieve”. Same distance, two loads on the slope.')}</Cap>
+            </figure>
+            <div className={`${FT} md:col-span-5 md:col-start-6 md:self-center`}>
+              <p className={`${HM} max-w-[22ch]`}>{t('La décision de 14 h 31 revient au retour.', 'The 14:31 call comes back on the way out.')}</p>
+              <p className="mt-4 max-w-[46ch] text-black/70">
+                {t(
+                  'La capuche est restée sur la pente pour garder la vue : c’est là que le corps doit remonter la chercher. Les deux ordres font la même distance, alors l’écran les départage par ce que MUÉ portera à 36° : rien s’il commence par la caméra, trois pièces s’il suit l’ordre de l’aller. L’ingénieur choisit, puis envoie MUÉ.',
+                  'The hood stayed on the slope to keep the view: that is where the body has to climb back for it. Both orders cover the same distance, so the screen tells them apart by what MUÉ will wear at 36°: nothing if it starts with the camera, three pieces if it follows the order of the way in. The engineer chooses, then sends MUÉ.'
+                )}
+              </p>
+              <Why label={t('Pourquoi la caméra d’abord', 'Why the camera first')} className="mt-3 max-w-[46ch] text-black/70">
+                <p>
+                  {t(
+                    'Sur la pente la plus raide de la boucle, le corps arrive nu, au plus léger de toute la marche. Ce que ce poids en moins change pour l’accroche des griffes reste à mesurer, comme le geste qui réarrime une pièce au corps.',
+                    'On the steepest slope of the loop, the body arrives bare, at its lightest of the whole walk. What the lighter load changes for the claws’ grip is still to be measured, like the move that docks a piece back onto the body.'
+                  )}
+                </p>
+              </Why>
+            </div>
           </div>
         </section>
 
@@ -525,15 +565,15 @@ function Case() {
       {/* the body in profile, as editorial plates: black to read the silhouette */}
       <div className="relative z-10 mt-24 grid grid-cols-1 gap-3 bg-white px-2 md:mt-[16vh] md:grid-cols-12 md:px-3">
         <figure className="md:col-span-12">
-          <Image src="/mue/v/profile-position.jpg" alt={t('MUÉ en noir, de profil, accroupi à côté de la bosse rouge Position, debout sur ses quatre échasses', 'MUÉ in black, in profile, crouched beside the red Position hump, which stands on its own four stilts')} width={2000} height={1333} sizes="100vw" quality={90} className="block h-auto w-full" />
+          <Image src="/mue/v/profile-position-hd.jpg" alt={t('MUÉ en noir, de profil, accroupi à côté de la bosse rouge Position, debout sur ses quatre échasses', 'MUÉ in black, in profile, crouched beside the red Position hump, which stands on its own four stilts')} width={2400} height={1600} sizes="100vw" quality={90} className="block h-auto w-full" />
           <Cap>{t('Position, posée. La bosse rouge tient sur ses quatre échasses, à côté du corps qui l’a déposée.', 'Position, set down. The red hump stands on its four stilts, beside the body that set it down.')}</Cap>
         </figure>
         <figure className="md:col-span-6 md:mt-[6vh]">
-          <Image src="/mue/v/profile-head.jpg" alt={t('La capuche de profil : quatre tubes matelassés noirs sur la tête, deux antennes, la bride du cou', 'The hood in profile: four quilted black tubes over the head, two antennas, the neck flange')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
+          <Image src="/mue/v/profile-head-hd.jpg" alt={t('La capuche de profil : quatre tubes matelassés noirs sur la tête, deux antennes, la bride du cou', 'The hood in profile: four quilted black tubes over the head, two antennas, the neck flange')} width={2400} height={1600} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
           <Cap>{t('La capuche, portée sur la tête jusqu’à la dernière dépose.', 'The hood, worn over the head until the last drop.')}</Cap>
         </figure>
         <figure className="md:col-span-6 md:mt-[6vh]">
-          <Image src="/mue/v/profile-claws.jpg" alt={t('Une patte avant de profil, levée, ses griffes d’acier courbes sorties au-delà de la semelle', 'A front foot in profile, lifted, with its curved steel claws out past the sole')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
+          <Image src="/mue/v/profile-claws-hd.jpg" alt={t('Une patte avant de profil, levée, ses griffes d’acier courbes sorties au-delà de la semelle', 'A front foot in profile, lifted, with its curved steel claws out past the sole')} width={2400} height={1600} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
           <Cap>{t('Une patte avant, griffes sorties, comme sur la roche.', 'A front foot, claws out, as on rock.')}</Cap>
         </figure>
         <Cap className="md:col-span-12">{t('Planches éditoriales en rendu 3D. Le corps y est passé au noir pour lire sa silhouette ; sur le terrain, sa coque tissée est ivoire.', 'Editorial plates, rendered in 3D. The body is turned black to read its silhouette; in the field, its woven shell is ivory.')}</Cap>
@@ -570,6 +610,7 @@ function Case() {
           <Note label={t('Le design system', 'The design system')} lede={t('Une famille de caractères, deux fonds, un rouge, et le relief en points.', 'One typeface family, two grounds, one red, and the relief in dots.')} more={t('Les règles', 'The rules')} className="md:col-span-3 md:pt-[9px]">
             <p>{t('Le fond sombre sert l’écran de mission, le fond clair la page de lancement, la carte et les planches. Le rouge se ravive sur le sombre pour garder le même poids.', 'The dark ground serves the mission screen, the light ground the launch page, the map and the plates. The red brightens on dark to keep the same weight.')}</p>
             <p>{t('Le rouge marque ce qui engage la mission : la zone fermée, la marche, ce qui attend une décision, le bouton qui envoie MUÉ. Sur le corps, il ne marque qu’une pièce.', 'Red marks what commits the mission: the closed zone, the walk, what is waiting for a call, the button that sends MUÉ. On the body, it marks a single piece.')}</p>
+            <p>{t('Sur les quatre écrans de mission, il couvre en moyenne 0,5 % de la surface.', 'On the four mission screens, it covers 0.5% of the surface on average.')}</p>
           </Note>
           <div className="md:col-span-8 md:col-start-5">
             <p className={`${HX} max-w-[20ch]`}>{t('Le relevé en points revient sur chaque surface.', 'The survey in dots comes back on every surface.')}</p>
@@ -580,6 +621,7 @@ function Case() {
               t={t}
               panel={<Image src="/mue/v/call-options.jpg" alt={t('Une carte de l’écran de mission : la décision, le profil de visée jusqu’au dôme, les deux options et leurs boutons', 'A card from the mission screen: the call, the sightline profile to the dome, the two options and their buttons')} width={905} height={800} sizes="(max-width: 1024px) 90vw, 36vw" quality={92} className="block h-auto w-full rounded-[14px]" />}
             />
+            <Cap>{t('Nuancier mesuré : chaque pixel compte pour la teinte la plus proche. Les bandes les plus fines sont élargies pour rester visibles.', 'Measured palette: every pixel counts for the nearest tone. The thinnest bands are widened to stay visible.')}</Cap>
           </div>
         </section>
       </div>
@@ -597,16 +639,16 @@ function Case() {
         </section>
       </div>
       <figure className="relative z-10 mt-12 bg-white md:mt-[8vh]">
-        <Image src="/mue/v/plate-exuvia.jpg" alt={t('Planche : une exuvie de cigale accrochée à une tige, couleur ambre, et l’adulte qui s’envole en six poses, dessinés comme une radiographie', 'Plate: a cicada’s shell holding on to a stem in amber, and the adult flying off in six exposures, drawn as a radiograph')} width={2000} height={1333} sizes="100vw" quality={90} className="block h-auto w-full" />
+        <Image src="/mue/v/plate-exuvia-hd.jpg" alt={t('Planche : une exuvie de cigale accrochée à une tige, couleur ambre, et l’adulte qui s’envole en six poses, dessinés comme une radiographie', 'Plate: a cicada’s shell holding on to a stem in amber, and the adult flying off in six exposures, drawn as a radiograph')} width={3000} height={2000} sizes="100vw" quality={90} className="block h-auto w-full" />
         <Cap className="px-2 md:px-3">{t('Planche · l’exuvie. Illustration en rendu 3D, dessinée comme une radiographie.', 'Plate · the exuvia. A 3D-rendered illustration, drawn like a radiograph.')}</Cap>
       </figure>
       <div className="relative z-10 mt-3 grid grid-cols-1 gap-3 bg-white px-2 md:grid-cols-2 md:px-3">
         <figure>
-          <Image src="/mue/v/plate-moult.jpg" alt={t('Planche : neuf moments d’une même marche vers le dôme, en chronophotographie, le corps laissant une pièce à chaque arrêt, avec le profil de la marche en dessous', 'Plate: nine moments of one walk to the dome as a chronophotograph, the body leaving a piece at each stop, with the walk’s profile below')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
+          <Image src="/mue/v/plate-moult-hd.jpg" alt={t('Planche : neuf moments d’une même marche vers le dôme, en chronophotographie, le corps laissant une pièce à chaque arrêt, avec le profil de la marche en dessous', 'Plate: nine moments of one walk to the dome as a chronophotograph, the body leaving a piece at each stop, with the walk’s profile below')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
           <Cap>{t('Planche · la mue, neuf moments d’une même marche.', 'Plate · the moult, nine moments of one walk.')}</Cap>
         </figure>
         <figure>
-          <Image src="/mue/v/plate-parts.jpg" alt={t('Planche : le corps et ses quatre instruments côte à côte en radiographie, la pièce Position en rouge', 'Plate: the body and its four instruments side by side as X-rays, the Position piece in red')} width={2000} height={1333} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
+          <Image src="/mue/v/plate-parts-hd.jpg" alt={t('Planche : le corps et ses quatre instruments côte à côte en radiographie, la pièce Position en rouge', 'Plate: the body and its four instruments side by side as X-rays, the Position piece in red')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 50vw" quality={90} className="block h-auto w-full" />
           <Cap>{t('Planche · cinq pièces, le corps et ses quatre instruments.', 'Plate · five parts, the body and its four instruments.')}</Cap>
         </figure>
       </div>
@@ -615,7 +657,7 @@ function Case() {
         {/* 09 — STEPPING BACK: nothing here has met an observatory. What would be checked first, and what would prove it wrong */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
           <div className="md:col-span-8 md:col-start-5 md:row-start-1">
-            <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec un observatoire, avant de dessiner le retour.', 'Three bets to check with an observatory, before designing the way back.')}</p>
+            <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec un observatoire, avant de construire quoi que ce soit.', 'Three bets to check with an observatory, before building anything.')}</p>
           </div>
           <Note label={t('Ce que je teste d’abord', 'What I test first')} lede={t('La station posée par un corps, la décision à distance, et la marche.', 'A station set down by a body, the call from afar, and the walk.')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]" />
           <div className="text-[14px] leading-[1.6] md:col-span-8 md:col-start-5 md:mt-[2vh] md:text-[clamp(13px,0.78vw,17px)]">
@@ -659,8 +701,8 @@ function Case() {
               <span className={`${HM} block text-[#0a0a0a] max-lg:mb-2 lg:col-span-3`}>{t('Par quoi je commencerais.', 'Where I would start.')}</span>
               <span className="lg:col-span-5 lg:col-start-4 md:max-w-[64ch]">
                 {t(
-                  'Montrer les trois écrans à des gens dont le métier est de poser des stations sur un volcan, et rejouer avec eux la décision de 14 h 31. En parallèle, une maquette à l’échelle 1:5 pour le seul geste de dépose : s’accroupir, lâcher, s’écarter.',
-                  'Show the three screens to people whose job is setting stations on a volcano, and replay the 14:31 call with them. In parallel, a 1:5 model for the drop move alone: crouch, let go, step away.'
+                  'Montrer les quatre écrans à des gens dont le métier est de poser des stations sur un volcan, et rejouer avec eux la décision de 14 h 31. En parallèle, une maquette à l’échelle 1:5 pour le seul geste de dépose : s’accroupir, lâcher, s’écarter.',
+                  'Show the four screens to people whose job is setting stations on a volcano, and replay the 14:31 call with them. In parallel, a 1:5 model for the drop move alone: crouch, let go, step away.'
                 )}
               </span>
             </p>

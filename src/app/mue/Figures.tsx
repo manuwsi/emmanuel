@@ -68,7 +68,7 @@ export function Phases({ t }: { t: T }) {
       where: t('Plus tard', 'Later'),
       worn: 4,
       ground: 0,
-      x: t('MUÉ refait la marche et reprend ses pièces. Cette étape n’est pas encore dessinée.', 'MUÉ walks the route again and takes its pieces back. This stage is not designed yet.'),
+      x: t('MUÉ revient chercher ses pièces. Il propose un ordre de reprise, la caméra d’abord, et l’ingénieur tranche.', 'MUÉ comes back for its pieces. It proposes a pick-up order, the camera first, and the engineer decides.'),
     },
   ];
   return (
@@ -131,38 +131,109 @@ export function Decisions({ t }: { t: T }) {
   );
 }
 
-const LIGHT = [
-  ['#FFFFFF', t2('Page', 'Page')],
-  ['#F1F1F3', t2('Puce', 'Chip')],
-  ['#B1B1B3', t2('Gris clair', 'Light grey')],
-  ['#7B7B7F', t2('Gris', 'Grey')],
-  ['#373739', t2('Texte', 'Text')],
-  ['#111113', t2('Encre', 'Ink')],
-  ['#C22B1F', t2('Rouge', 'Red')],
-] as const;
-const DARK = [
-  ['#0B0B0D', t2('Fond', 'Ground')],
-  ['#1A1A1E', t2('Carte', 'Card')],
-  ['#64646A', t2('Gris foncé', 'Dark grey')],
-  ['#9A9AA0', t2('Gris', 'Grey')],
-  ['#F1F1F3', t2('Encre', 'Ink')],
-  ['#E2402D', t2('Rouge', 'Red')],
-] as const;
+/**
+ * Each tone with the share of the surface it covers, measured pixel by pixel (every pixel counts for the nearest tone):
+ * the light ground on the launch page with its images, films and 3D hidden, the dark ground on the four mission screens.
+ */
+type Tone = readonly [hex: string, name: { fr: string; en: string }, share: number];
+const LIGHT: readonly Tone[] = [
+  ['#FFFFFF', t2('Page', 'Page'), 89.36],
+  ['#F1F1F3', t2('Puce', 'Chip'), 9.08],
+  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.66],
+  ['#7B7B7F', t2('Gris', 'Grey'), 0.34],
+  ['#373739', t2('Texte', 'Text'), 0.18],
+  ['#111113', t2('Encre', 'Ink'), 0.36],
+  ['#C22B1F', t2('Rouge', 'Red'), 0.01],
+];
+const DARK: readonly Tone[] = [
+  ['#0B0B0D', t2('Fond', 'Ground'), 29.01],
+  ['#1A1A1E', t2('Carte', 'Card'), 52.63],
+  ['#64646A', t2('Gris foncé', 'Dark grey'), 9.22],
+  ['#9A9AA0', t2('Gris', 'Grey'), 3.82],
+  ['#F1F1F3', t2('Encre', 'Ink'), 4.86],
+  ['#E2402D', t2('Rouge', 'Red'), 0.47],
+];
 function t2(fr: string, en: string) {
   return { fr, en };
 }
 
-function Swatches({ list, dark, t }: { list: readonly (readonly [string, { fr: string; en: string }])[]; dark?: boolean; t: T }) {
+/** Widths along the strip, in %: the measured shares, with the thinnest bands widened to `min` so they stay visible. */
+function lay(list: readonly Tone[], min: number) {
+  const w = list.map((x) => Math.max(x[2], min));
+  const sum = w.reduce((a, b) => a + b, 0);
+  let at = 0;
+  return w.map((v) => {
+    const width = (v / sum) * 100;
+    const band = { width, mid: at + width / 2 };
+    at += width;
+    return band;
+  });
+}
+
+function share(v: number, t: T) {
+  if (v < 0.1) return t('< 0,1\u00a0%', '< 0.1%');
+  const s = v.toFixed(1);
+  return t(`${s.replace('.', ',')}\u00a0%`, `${s}%`);
+}
+
+const ROW = 22;
+const GAP = 14;
+
+/**
+ * The palette as the screens use it: one strip, each tone as wide as the surface it covers. The two widest carry their
+ * name inside; the others hang theirs off a leader line, from left to right, so no line ever crosses a label.
+ */
+function Strip({ list, dark, source, t }: { list: readonly Tone[]; dark?: boolean; source: string; t: T }) {
+  const phone = lay(list, 2.2);
+  const wide = lay(list, 0.8);
+  const at = (i: number, k: 'width' | 'mid') => ({ '--pm': `${phone[i][k]}%`, '--pd': `${wide[i][k]}%` }) as React.CSSProperties;
+  const hung = list.map((x, i) => ({ x, i })).filter(({ x }) => x[2] < 20);
+  const ink = dark ? 'text-white/90' : 'text-[#111113]';
+  const mute = dark ? 'text-white/50' : 'text-black/50';
+  const rule = dark ? 'rgba(255,255,255,.3)' : 'rgba(11,11,12,.3)';
+  const seam = dark ? 'rgba(255,255,255,.09)' : 'rgba(11,11,12,.09)';
+  const red = dark ? 'text-[#E2402D]' : 'text-[#C22B1F]';
   return (
-    <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-7">
-      {list.map(([hex, n]) => (
-        <div key={hex}>
-          <i className="block aspect-square w-full rounded-full" style={{ background: hex, boxShadow: `inset 0 0 0 1px ${dark ? 'rgba(255,255,255,.12)' : 'rgba(11,11,12,.1)'}` }} />
-          <p className={`mt-2 text-[12px] leading-[1.35] ${dark ? 'text-white/85' : 'text-[#0a0a0a]'}`}>{t(n.fr, n.en)}</p>
-          <p className={`text-[11px] tabular-nums ${dark ? 'text-white/45' : 'text-black/50'}`}>{hex}</p>
-        </div>
-      ))}
-    </div>
+    <figure>
+      <figcaption className={`text-[12px] leading-[1.4] ${mute}`}>{source}</figcaption>
+      <div className="mt-3 flex h-[96px] md:h-[118px]" aria-hidden style={{ boxShadow: `0 0 0 1px ${dark ? 'rgba(255,255,255,.14)' : 'rgba(11,11,12,.12)'}` }}>
+        {list.map(([hex, n, p], i) => (
+          <div key={hex} className="nuance relative h-full flex-none" style={{ ...at(i, 'width'), width: 'var(--p)', background: hex, boxShadow: i && p >= 5 ? `inset 1px 0 0 ${seam}` : undefined }}>
+            {p >= 20 && (
+              <div className="absolute inset-0 flex flex-col justify-between p-3 md:p-[14px]">
+                <p className={`text-[12.5px] font-medium leading-[1.3] ${ink}`}>
+                  {t(n.fr, n.en)}
+                  <span className={`block text-[11px] font-normal tabular-nums ${mute}`}>{hex}</span>
+                </p>
+                <p className={`text-[26px] font-medium leading-none tracking-[-0.04em] tabular-nums md:text-[clamp(26px,2.2vw,38px)] ${ink}`}>{share(p, t)}</p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="relative" style={{ height: GAP + hung.length * ROW }} aria-hidden>
+        {hung.map(({ x: [hex, n, p], i }, r) => {
+          const y = GAP + r * ROW + ROW / 2;
+          const isRed = n.en === 'Red';
+          return (
+            <div key={hex}>
+              <i className="nuance absolute top-0 block w-px" style={{ ...at(i, 'mid'), left: 'var(--p)', height: y, background: rule }} />
+              <i className="nuance absolute block h-px w-[10px]" style={{ ...at(i, 'mid'), left: 'calc(var(--p) - 10px)', top: y, background: rule }} />
+              <span className="nuance absolute -translate-y-1/2 whitespace-nowrap text-[12px] leading-none" style={{ ...at(i, 'mid'), right: 'calc(100% - var(--p) + 15px)', top: y }}>
+                <span className={isRed ? red : ink}>{t(n.fr, n.en)}</span>
+                <span className={`ml-2 tabular-nums ${mute}`}>{hex}</span>
+                <span className={`ml-2 tabular-nums ${isRed ? red : ink}`}>{share(p, t)}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <ul className="sr-only">
+        {list.map(([hex, n, p]) => (
+          <li key={hex}>{`${t(n.fr, n.en)} ${hex} : ${share(p, t)}`}</li>
+        ))}
+      </ul>
+    </figure>
   );
 }
 
@@ -184,8 +255,8 @@ export function System({ t, panel }: { t: T; panel: React.ReactNode }) {
         <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.5] text-[#373739]" style={{ fontFamily: 'var(--sans)' }}>
           {t('Archivo, une seule famille : le nom en 800, élargi ; l’interface entre 400 et 600.', 'Archivo, a single family: the name in 800, widened; the interface between 400 and 600.')}
         </p>
-        <div className="mt-8">
-          <Swatches list={LIGHT} t={t} />
+        <div className="mt-9">
+          <Strip list={LIGHT} t={t} source={t('Part de chaque teinte, mesurée sur la page de lancement sans ses images', 'Share of each tone, measured on the launch page without its images')} />
         </div>
         <div className="mt-9 flex flex-wrap items-center gap-3" style={{ fontFamily: 'var(--sans)' }} aria-hidden>
           <span className="glass inline-flex h-[56px] items-center rounded-full px-[6px]">
@@ -216,7 +287,7 @@ export function System({ t, panel }: { t: T; panel: React.ReactNode }) {
       <div className="relative overflow-hidden rounded-[28px] bg-[#0b0b0d] p-5 md:p-8 lg:col-span-5">
         <p className="text-[12.5px] text-white/50">{t('Le fond sombre · l’écran de mission', 'The dark ground · the mission screen')}</p>
         <div className="mt-6">
-          <Swatches list={DARK} dark t={t} />
+          <Strip list={DARK} dark t={t} source={t('Part de chaque teinte, mesurée sur les quatre écrans de mission', 'Share of each tone, measured on the four mission screens')} />
         </div>
         <div className="mt-8 lg:mt-12">{panel}</div>
       </div>

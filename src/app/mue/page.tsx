@@ -345,7 +345,7 @@ function Case() {
             <div className="grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-12">
               <p className={`${H} max-w-[22ch] md:col-span-6`}>{t('La même mission, sur une carte où l’on se déplace.', 'The same mission, on a map you can move around.')}</p>
               <p className={`${FT} max-w-[440px] text-black/70 md:col-span-4 md:col-start-9 md:self-end`}>
-                {t('Maintenir le clic pour se déplacer, la molette pour zoomer. Près du sol, le relevé pâle devient un terrain texturé. Un clic sur une station la montre ; un clic sur MUÉ montre les pièces qui lui manquent. ', 'Hold and drag to move, scroll to zoom. Close to the ground, the pale survey turns into textured terrain. Click a station to see it; click MUÉ to see the pieces it is missing. ')}
+                {t('Maintenir le clic pour se déplacer, ⌘ ou Ctrl + molette pour zoomer. Près du sol, le relevé pâle devient un terrain texturé. Un clic sur une station la montre ; un clic sur MUÉ montre les pièces qui lui manquent. ', 'Hold and drag to move, ⌘ or Ctrl + scroll to zoom. Close to the ground, the pale survey turns into textured terrain. Click a station to see it; click MUÉ to see the pieces it is missing. ')}
                 <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
                   {t('Ouvrir en plein écran', 'Open full screen')} ↗
                 </a>
@@ -354,9 +354,9 @@ function Case() {
           </div>
         </section>
       </div>
-      <div className="relative z-10 mt-8 bg-white md:mt-[5vh]">
+      <div className="relative mt-8 bg-white md:mt-[5vh]">
         <MapFrame />
-        <Cap className="px-2 md:px-3">{t('Carte 3D en direct · le relief de 1980 à l’échelle verticale réelle. L’interface de la mission est en anglais, comme tous ses écrans.', 'Live 3D map · the 1980 relief at true vertical scale. The mission interface is in English, like all its screens.')}</Cap>
+        <Cap className="px-2 md:px-3">{t('Carte 3D en direct · le relief de 1980 à l’échelle verticale réelle. La molette fait défiler la page ; pour zoomer, ⌘ ou Ctrl + molette, ou les boutons de la carte. L’interface de la mission est en anglais, comme tous ses écrans.', 'Live 3D map · the 1980 relief at true vertical scale. The wheel scrolls the page; to zoom, ⌘ or Ctrl + scroll, or the map’s own buttons. The mission interface is in English, like all its screens.')}</Cap>
       </div>
 
       <div className="relative z-10 bg-white px-2 md:px-3">
@@ -368,9 +368,9 @@ function Case() {
           </div>
         </section>
       </div>
-      <figure className="relative z-10 mt-10 bg-white md:mt-[7vh]">
+      <figure className="relative z-10 mx-auto mt-10 w-full bg-white px-2 md:mt-[7vh] md:w-[83.333%] md:max-w-[1280px] md:px-0">
         <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
-        <Cap className="px-2 md:px-3">
+        <Cap>
           {t(
             'Film · 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.',
             'Film · 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.'

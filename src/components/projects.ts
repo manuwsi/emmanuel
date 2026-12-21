@@ -27,8 +27,8 @@ export const projects: Project[] = [
   {
     title: same('MUÉ'),
     subtitle: { fr: '2026 — Robot de terrain et logiciel de mission', en: '2026 — Field robot and mission software' },
-    image: '/mue/cover.jpg',
-    size: [1667, 1250],
+    image: '/mue/cover-v3.jpg',
+    size: [2400, 1600],
     hover: '/mue/cover-hover.jpg',
     link: '/mue',
     group: 'featured',

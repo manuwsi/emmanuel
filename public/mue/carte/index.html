@@ -244,6 +244,7 @@ h1{margin:0;font-size:20px;line-height:1.1;font-weight:560;letter-spacing:-.015e
 </style>
 <footer class="foot">
   <p class="hint" id="hint">Hold and drag to move · Scroll to zoom · Right-drag or Shift-drag to turn</p>
+  <script>/* inside the case study the wheel scrolls the page, so zooming takes a key held: the hint says so */ if (window.top !== window) document.getElementById('hint').textContent = 'Hold and drag to move · ' + (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl') + ' + scroll to zoom · Right-drag or Shift-drag to turn';</script>
   <div class="strip plate">
     <button type="button" class="north" id="north" aria-label="Turn the map to face north" title="Face north">
       <svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 13 L11 11 L7 13 Z" fill="#242428"/><path d="M11 20 L7.6 14 L11 12 L14.4 14 Z" fill="none" stroke="#242428" stroke-width="1"/></svg>

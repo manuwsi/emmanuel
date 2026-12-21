@@ -20,7 +20,7 @@ type Item = { link: string; src: string; w: number; h: number; title: { fr: stri
 
 // Une création dominante par projet, prise dans ce qui existe déjà (aucun nouveau visuel).
 const VISUALS: [string, string, number, number][] = [
-  ['/mue', '/mue/cover.jpg', 1667, 1250],
+  ['/mue', '/mue/cover-v3.jpg', 2400, 1600],
   ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920],
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586],
   ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800],

@@ -78,24 +78,55 @@ const BLACK = { ivory: [[0.016, 0.016, 0.018], 0.58], gomme: [[0.022, 0.022, 0.0
 const TRUE = { ivory: [[0.5, 0.462, 0.37], 0.9], gomme: [[0.56, 0.54, 0.48], 0.62] };
 const VS = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aMA;   // place in the piece's box, normal, material and open sky
-uniform mat4 uVP; uniform vec3 uLo, uSize, uMove, uEye;
-out vec3 vN, vV; out float vAo, vZ, vX; flat out int vM;
-void main(){ vec3 p = uLo + aP * uSize + uMove; gl_Position = uVP * vec4(p, 1.); vN = aN; vV = uEye - p; vAo = aMA.y / 255.; vM = int(aMA.x + .5); vZ = p.z; vX = p.x; }`;
+layout(location=3) in vec3 aF; layout(location=4) in vec3 aA; layout(location=5) in vec2 aS;    // the skin: place in its own object, place along a curved tube, how it is sewn
+uniform mat4 uVP; uniform vec3 uLo, uSize, uMove, uEye; uniform float uFab;
+out vec3 vN, vV, vF, vA, vP; out float vAo, vZ, vX; flat out int vM; flat out vec2 vS;
+void main(){ vec3 p = uLo + aP * uSize + uMove; gl_Position = uVP * vec4(p, 1.); vN = aN; vV = uEye - p; vAo = aMA.y / 255.; vM = int(aMA.x + .5); vZ = p.z; vX = p.x; vF = aF * uFab; vA = aA; vS = aS; vP = p; }`;
 const FS = `#version 300 es
 precision highp float;
-in vec3 vN, vV; in float vAo, vZ, vX; flat in int vM; out vec4 o;
+in vec3 vN, vV, vF, vA, vP; in float vAo, vZ, vX; flat in int vM; flat in vec2 vS; out vec4 o;
 uniform vec3 uPal[12], uPalB[12]; uniform vec2 uPR[12], uPRB[12]; uniform float uCover, uDpr, uPick, uSkin; uniform vec3 uLens;
 const float BAYER[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+float h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1., 0., 0.)), f.x), mix(h3(i + vec3(0., 1., 0.)), h3(i + vec3(1., 1., 0.)), f.x), f.y),
+             mix(mix(h3(i + vec3(0., 0., 1.)), h3(i + vec3(1., 0., 1.)), f.x), mix(h3(i + vec3(0., 1., 1.)), h3(i + vec3(1., 1., 1.)), f.x), f.y), f.z); }
+float fbm(vec3 p, int n) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { if (i >= n) break; s += a * vn(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
+// the shell, woven the way the Blender model is (mue_v9, shell()): soft folds and a grain, an 8 mm ripstop, and a dashed top-stitch
+// on each side of every join. Returns a height in metres; thread says where the dark stitch shows.
+float weave(out float thread, out float grid) {
+  float fab = step(.5, vS.x), mode = floor(vS.x + .5), hz = vS.y * .001, px = length(fwidth(vP));   // px: how much surface one pixel covers
+  vec3 F = vF;
+  float h = .008 * fbm(F * 9., 2) + .0005 * fbm(F * 46., 3);
+  vec3 q = F / .008, w = fwidth(q), d = abs(fract(q) - .5), l = smoothstep(.40 - w, .47 + w * .5, d);   // the ripstop: a raised thread at each edge of an 8 mm square
+  grid = max(l.x, max(l.y, l.z)) * (1. - smoothstep(.2, .42, max(w.x, max(w.y, w.z)))) * fab;            // under three pixels a square, it could only shimmer
+  h += .0006 * grid;
+  float dz = abs(abs(F.z) - hz), az = fwidth(dz) + 1e-6, run = mode < 1.5 ? atan(F.y, F.x) * .12 : F.x + F.y;   // tubes and pills: rings across their z
+  float bandR = 1. - smoothstep(.0012 - az, .0019 + az, dz), wideR = 1. - smoothstep(.0015, .0065, dz);
+  float v = fract(atan(vA.y, vA.x) / 6.2831853 + 1.), dv = min(abs(v - .33), abs(v - .67)), av = fwidth(dv) + 1e-6;   // curved tubes: around them, along them
+  float bandA = 1. - smoothstep(.0045 - av, .0068 + av, dv), wideA = 1. - smoothstep(.006, .024, dv);
+  float arc = step(2.5, mode), r = mix(run, vA.z * .58, arc);
+  float dash = 1. - smoothstep(.60, .66, fract(r / .014));
+  thread = mix(bandR, bandA, arc) * dash * fab * (1. - smoothstep(.0018, .004, px));
+  h += .0016 * (thread * .5 - mix(wideR, wideA, arc));
+  return h * fab;
+}
 void main(){
   if (uPick > 0.) { float q = clamp(vZ / 2., 0., 1.) * 65535.; o = vec4(uPick / 255., floor(q / 256.) / 255., mod(q, 256.) / 255., 1.); return; }   // which piece, how high
+  float thread, grid, h = weave(thread, grid), fab = step(.5, vS.x);             // the slopes of the weave, taken before anything is cut out
+  vec3 dpx = dFdx(vP), dpy = dFdy(vP); float dhx = dFdx(h), dhy = dFdy(h);
   if (distance(gl_FragCoord.xy, uLens.xy) < uLens.z) discard;                     // inside the lens the body is drawn as a scan instead
   ivec2 cell = ivec2(mod(gl_FragCoord.xy / (uDpr * 1.5), 4.));                    // a piece that has left stays as a faint screen where it sat
   if ((BAYER[cell.x + cell.y * 4] + .5) / 16. > uCover) discard;
   vec3 base = uPal[vM]; vec2 pr = uPR[vM];
   float k = clamp((vX - uSkin) / .16 + .5, 0., 1.);                              // the black skin slides off from the head back: behind its edge the shell is ivory,
   if ((BAYER[cell.x + cell.y * 4] + .5) / 16. > k) { base = uPalB[vM]; pr = uPRB[vM]; }   // and across a band 16 cm wide the two mix in the same fine screen
+  base *= 1. - .16 * grid;                                                        // the ripstop's grooves hold a little shade
+  base = mix(base, vec3(.012, .012, .013), thread);                              // the stitch is a dark thread on either shell
   float rough = pr.x, metal = pr.y;
   vec3 N = normalize(vN), V = normalize(vV); if (dot(N, V) < 0.) N = -N;
+  vec3 r1 = cross(dpy, N), r2 = cross(N, dpx); float det = dot(dpx, r1);           // the weave tilts the surface: bump from the height's slope along it
+  N = normalize(abs(det) * N - sign(det) * (dhx * r1 + dhy * r2));
   vec3 key = normalize(vec3(.35, -.62, .70)), rim = normalize(vec3(-.6, .5, .45));
   float ao = vAo * vAo * (3. - 2. * vAo), kd = max(dot(N, key), 0.), rd = max(dot(N, rim), 0.), fr = pow(1. - max(dot(N, V), 0.), 4.);
   vec3 room = mix(vec3(.74, .74, .73), vec3(1.), N.z * .5 + .5);                  // a white studio: light from everywhere, a little less from the floor
@@ -103,7 +134,12 @@ void main(){
   float sp = pow(max(dot(N, normalize(key + V)), 0.), mix(180., 10., rough));
   vec3 dif = base * (room * (.24 + .76 * ao) * 1.05 + vec3(1., .98, .95) * 2.2 * kd * (.45 + .55 * ao) + vec3(.9, .95, 1.) * .55 * rd);
   vec3 soft = dif + env * (.035 + .07 * (1. - rough)) + fr * .11 * ao + sp * .5 * (1. - rough) + vec3(.9, .95, 1.) * .04 * rd * ao;   // black cloth still catches the room
-  vec3 c = mix(soft, base * env * 1.6 + sp * 2. + fr * .25, metal);
+  vec3 R = reflect(-V, N);                                                          // polished metal sees a studio: a pale floor, a dark horizon, a bright softbox overhead
+  float band = exp(-pow((R.z - .04) / .13, 2.)), box = smoothstep(.9, .985, dot(normalize(R.xy + 1e-4), normalize(key.xy))) * smoothstep(-.05, .45, R.z);
+  vec3 studio = (mix(vec3(.58, .58, .57), vec3(1.04), smoothstep(.0, .75, R.z)) * (1. - .8 * band) + box * .55) * (.45 + .55 * ao);
+  vec3 c = mix(soft, base * mix(env, studio, smoothstep(.4, .05, rough)) * 1.6 + sp * 2. + fr * .25, metal);
+  c += (1. - metal) * smoothstep(.45, .05, rough) * (.04 + .96 * pow(1. - max(dot(N, V), 0.), 5.)) * studio * .9;   // glossy black plates mirror the same studio, mostly at grazing angles
+  c += fab * vec3(.9, .9, .88) * (.13 + .22 * grid) * pow(1. - max(dot(N, V), 0.), 2.5) * (.4 + .6 * ao);   // the satin of a woven shell at grazing light, brighter on its raised threads
   o = vec4(pow(1. - exp(-c * 1.2), vec3(1. / 2.2)), 1.);
 }`;
 const VS_DOT = `#version 300 es
@@ -150,13 +186,17 @@ export function mountMoult(root, labels, opts = {}) {
   const S = { c: 0, turn: 0, tilt: 0, left: [0, 0, 0, 0], dirty: true, ptr: null, anchor: null, lens: { x: -999, y: -999, r: 110 }, under: -1, plate: 0, worn: 4 };
   let gl, G = {};
   const skin = () => lerp(1.1, -1.5, step(0.28, 0.92, S.c));             // where the edge of the black skin is along the body, head (+x) first
-  function buildPiece(info, b) {                                           // 12 bytes a vertex (place on 16 bits, normal, material, open sky), then triangles on 16 bits
+  function buildPiece(info, b, fb) {                                       // 12 bytes a vertex (place on 16 bits, normal, material, open sky), then triangles on 16 bits
     const nv = info.verts * 12, idx = new Uint16Array(b.buffer.slice(nv, nv + info.tris * 6));
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, b.subarray(0, nv), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 12, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 12, 6);
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, 9);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, fb ? fb.slice(0, info.verts * 16) : new Uint8Array(info.verts * 16), gl.STATIC_DRAW);   // 16 bytes a vertex: the skin
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.SHORT, true, 16, 0);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.SHORT, true, 16, 6);
+    gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 2, gl.UNSIGNED_BYTE, false, 16, 12);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     return { vao, count: info.tris * 3, lo: info.lo, hi: info.hi, size: info.hi.map((h, i) => h - info.lo[i]) };
   }
@@ -327,20 +367,20 @@ export function mountMoult(root, labels, opts = {}) {
     const cv = $('#gl'); G.canvas = cv;
     gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: STILL });
     if (!gl) { $('#load').textContent = T.noGL; $('.hud').hidden = true; return; }
-    let kit, scan, meshes, clouds, shadow, plate;
+    let kit, scan, meshes, skins, clouds, shadow, plate;
     try {
       [kit, scan] = await Promise.all(['pieces.json', 'scan.json'].map(f => fetch(B + f).then(r => r.json())));
-      [meshes, clouds, shadow, plate] = await Promise.all([Promise.all(Object.values(kit.pieces).map(p => bytes(B + p.file))), Promise.all(Object.values(scan.clouds).map(c => bytes(B + c.file))), picture(B + 'shadow.png'), picture(B + 'plate.webp').catch(() => null), document.fonts.ready]);
+      [meshes, skins, clouds, shadow, plate] = await Promise.all([Promise.all(Object.values(kit.pieces).map(p => bytes(B + p.file))), Promise.all(Object.values(kit.pieces).map(p => p.fab ? bytes(B + p.fab).catch(() => null) : null)), Promise.all(Object.values(scan.clouds).map(c => bytes(B + c.file))), picture(B + 'shadow.png'), picture(B + 'plate.webp').catch(() => null), document.fonts.ready]);
     } catch { $('#load').textContent = T.failed; return; }
     if (!alive) return;
     G.piece = program(gl, VS, FS); G.floor = program(gl, VS_FLOOR, FS_FLOOR); G.dots = program(gl, VS_DOT, FS_DOT);
-    G.pieces = Object.fromEntries(Object.entries(kit.pieces).map(([name, info], i) => [name, buildPiece(info, meshes[i])]));
+    G.pieces = Object.fromEntries(Object.entries(kit.pieces).map(([name, info], i) => [name, buildPiece(info, meshes[i], skins[i])]));
     G.clouds = Object.fromEntries(Object.entries(scan.clouds).map(([name, info], i) => [name, buildCloud(info, G.pieces[name], clouds[i])]));
     G.moult = PIECES.map(p => cloudVao(G.clouds[p.on].buf, G.clouds[p.off].buf));
     G.measures = scan.measures; G.box = new Float32Array(scan.measures.shadow); G.redIndex = kit.palette.findIndex(m => m.name === 'red');
     const pal = new Float32Array(36), palPR = new Float32Array(24), palB = new Float32Array(36), palBPR = new Float32Array(24);
     kit.palette.forEach((m, i) => { const b = BLACK[m.name], t = TRUE[m.name]; pal.set(t ? t[0] : m.color, i * 3); palPR.set([t ? t[1] : m.rough, m.metal], i * 2); palB.set(b ? b[0] : m.color, i * 3); palBPR.set([b ? b[1] : m.rough, m.metal], i * 2); });
-    gl.useProgram(G.piece.p); gl.uniform3fv(G.piece.u.uPal, pal); gl.uniform2fv(G.piece.u.uPR, palPR); gl.uniform3fv(G.piece.u.uPalB, palB); gl.uniform2fv(G.piece.u.uPRB, palBPR);
+    gl.useProgram(G.piece.p); gl.uniform1f(G.piece.u.uFab, kit.fab || 0.6); gl.uniform3fv(G.piece.u.uPal, pal); gl.uniform2fv(G.piece.u.uPR, palPR); gl.uniform3fv(G.piece.u.uPalB, palB); gl.uniform2fv(G.piece.u.uPRB, palBPR);
     G.shadow = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, G.shadow); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shadow);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     G.floorMesh = gl.createVertexArray(); gl.bindVertexArray(G.floorMesh);

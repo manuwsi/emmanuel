@@ -148,38 +148,110 @@ export function Crater() {
 }
 
 /**
- * The navigable map, in the page. It only takes the wheel and the hand once clicked, so the page keeps scrolling over it;
- * it lets go when the pointer leaves it, or when it leaves the window.
+ * The navigable map, in the page. On a computer the wheel keeps scrolling the page over it: the map zooms with ⌘ or Ctrl held,
+ * with a pinch, or with its own buttons, and moves by holding the click. It is never taller than the window. On a touch screen
+ * a finger cannot share one gesture between the page and the map, so the map opens over the whole screen instead.
  */
 export function MapFrame() {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false);
-  const [on, setOn] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [mac, setMac] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [hint, setHint] = useState(false);
   useEffect(() => {
+    setTouch(matchMedia('(hover: none), (pointer: coarse)').matches);
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
     const el = box.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      (es) => {
-        const e = es[0];
-        if (e.isIntersecting) setNear(true);
-        if (!e.isIntersecting) setOn(false);
-      },
-      { rootMargin: '60% 0px' }
-    );
+    const io = new IntersectionObserver((es) => es[0].isIntersecting && setNear(true), { rootMargin: '60% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // the wheel over the map goes to the page, unless ⌘ or Ctrl is held (a trackpad pinch counts as Ctrl): the map is on the same site, so it can be listened to
+  useEffect(() => {
+    const f = frame.current;
+    if (!f || open) return;
+    let win: Window | null = null;
+    let timer = 0;
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+      window.dispatchEvent(new WheelEvent('wheel', { deltaX: e.deltaX * k, deltaY: e.deltaY * k, deltaMode: 0, bubbles: true, cancelable: true }));
+      if (!(window as unknown as { __lenis?: unknown }).__lenis) window.scrollBy(0, e.deltaY * k);
+      setHint(true);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setHint(false), 1600);
+    };
+    const attach = () => {
+      try {
+        win?.removeEventListener('wheel', wheel, true);
+        win = f.contentWindow;
+        win?.addEventListener('wheel', wheel, { capture: true, passive: false });
+      } catch {
+        /* another origin: the map keeps its own wheel */
+      }
+    };
+    f.addEventListener('load', attach);
+    attach();
+    return () => {
+      f.removeEventListener('load', attach);
+      try {
+        win?.removeEventListener('wheel', wheel, true);
+      } catch {}
+      clearTimeout(timer);
+    };
+  }, [near, open]);
+  // full screen: the page holds still underneath, Escape closes
+  useEffect(() => {
+    if (!open) return;
+    const l = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+    const root = document.documentElement;
+    const was = root.style.overflow;
+    root.style.overflow = 'hidden';
+    l?.stop();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', key);
+    return () => {
+      root.style.overflow = was;
+      l?.start();
+      window.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const pill = 'rounded-full bg-white/90 px-4 py-2 text-[13px] text-[#0a0a0a] shadow-[0_0_0_1px_rgba(11,11,12,.06),0_10px_24px_-12px_rgba(11,11,12,.4)] backdrop-blur';
   return (
-    <div ref={box} onMouseLeave={() => setOn(false)} className="relative aspect-[4/5] w-full overflow-hidden bg-[#eef0f0] sm:aspect-[16/10]">
-      {near && <iframe src="/mue/carte/index.html" title={t('Carte 3D navigable du cratère et de la mission', 'Navigable 3D map of the crater and the mission')} className="absolute inset-0 h-full w-full border-0" />}
-      {!on && (
-        <button type="button" onClick={() => setOn(true)} className="group absolute inset-0 flex cursor-pointer items-center justify-center p-3 text-center" aria-label={t('Activer la carte', 'Activate the map')}>
-          <span className="rounded-full bg-white/85 px-4 py-2 text-[13px] text-[#0a0a0a] shadow-[0_0_0_1px_rgba(11,11,12,.06),0_10px_24px_-12px_rgba(11,11,12,.4)] backdrop-blur transition-colors group-hover:bg-white">
-            {t('Cliquer pour se déplacer dans la carte', 'Click to move around the map')}
-          </span>
-        </button>
-      )}
+    <div className="relative h-[64svh] w-full md:h-[min(56.25vw,80svh)]">
+      <div ref={box} className={open ? 'fixed inset-0 z-[70] bg-white' : 'absolute inset-0 overflow-hidden bg-[#eef0f0]'}>
+        {open && (
+          <div className="absolute inset-x-0 top-0 flex h-12 items-center justify-between px-3 text-[13px]">
+            <span>MUÉ · {t('la carte', 'the map')}</span>
+            <button type="button" onClick={() => setOpen(false)} className={pill}>
+              {t('Fermer', 'Close')}
+            </button>
+          </div>
+        )}
+        {near && (
+          <iframe
+            ref={frame}
+            src="/mue/carte/index.html"
+            title={t('Carte 3D navigable du cratère et de la mission', 'Navigable 3D map of the crater and the mission')}
+            className={`absolute inset-x-0 bottom-0 w-full border-0 ${open ? 'top-12 h-[calc(100%-3rem)]' : 'top-0 h-full'}`}
+            style={{ pointerEvents: touch && !open ? 'none' : 'auto' }}
+          />
+        )}
+        {touch && !open && (
+          <button type="button" onClick={() => setOpen(true)} className="absolute inset-0 flex items-center justify-center" aria-label={t('Ouvrir la carte en plein écran', 'Open the map full screen')}>
+            <span className={pill}>{t('Ouvrir la carte', 'Open the map')}</span>
+          </button>
+        )}
+        <span aria-hidden className={`pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 ${pill} ${hint ? 'opacity-100' : 'opacity-0'}`}>
+          {mac ? t('⌘ + molette pour zoomer · maintenir le clic pour se déplacer', '⌘ + scroll to zoom · hold and drag to move') : t('Ctrl + molette pour zoomer · maintenir le clic pour se déplacer', 'Ctrl + scroll to zoom · hold and drag to move')}
+        </span>
+      </div>
     </div>
   );
 }
@@ -187,6 +259,9 @@ export function MapFrame() {
 /** The film plays, muted, while it is on screen, unless the visitor asked for less motion. */
 export function Film({ label }: { label: string }) {
   const v = useRef<HTMLVideoElement>(null);
+  // 1080p where it is seen large, 720p on a phone
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => setSrc(matchMedia('(max-width: 820px)').matches ? '/mue/v/film-720.mp4' : '/mue/v/film-1080.mp4'), []);
   useEffect(() => {
     const el = v.current;
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -199,6 +274,6 @@ export function Film({ label }: { label: string }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
-  return <video ref={v} src="/mue/v/film.mp4" poster="/mue/v/film.jpg" muted playsInline preload="metadata" controls aria-label={label} className="block h-auto w-full bg-black" />;
+  }, [src]);
+  return <video ref={v} src={src ?? undefined} poster="/mue/v/film.jpg" muted playsInline preload="metadata" controls aria-label={label} className="block aspect-video h-auto w-full bg-black" />;
 }

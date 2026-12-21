@@ -228,7 +228,22 @@ function Case() {
             </p>
           </div>
         </section>
+      </div>
 
+      {/* THE FILM — the whole mission in 52 seconds, right after the opening, at the width that keeps the 1080p sharp */}
+      <div className="relative z-10 bg-white pt-16 md:pt-[12vh]">
+        <figure className="mx-auto w-full px-2 md:w-[83.333%] md:max-w-[1280px] md:px-0">
+          <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
+          <Cap>
+            {t(
+              'Film · la mission en 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.',
+              'Film · the mission in 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.'
+            )}
+          </Cap>
+        </figure>
+      </div>
+
+      <div className="relative z-10 bg-white px-2 md:px-3">
         {/* 02 — THE PROBLEM: what the 2004 eruption asked of the people who monitor it, from their own reports */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
           <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>
@@ -362,25 +377,14 @@ function Case() {
       </div>
 
       <div className="relative z-10 bg-white px-2 md:px-3">
-        {/* 05 — THE MISSION: told as one walk, prepared, decided, watched */}
+        {/* 05 — THE MISSION: told as one walk, screen by screen: prepared, decided, watched, retrieved */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[22vh]">
           <Note label={t('La mission', 'The mission')} className="md:col-span-3 md:pt-[9px]" />
           <div className="md:col-span-7 md:col-start-5">
-            <p className={`${H} max-w-[24ch]`}>{t('Une marche, quatre déposes, une décision. D’abord en 52 secondes, sans un mot.', 'One walk, four drops, one call. First in 52 seconds, without a word.')}</p>
+            <p className={`${H} max-w-[24ch]`}>{t('Une marche, quatre déposes, deux décisions. Écran par écran, de l’observatoire au retour.', 'One walk, four drops, two calls. Screen by screen, from the observatory to the way back.')}</p>
           </div>
         </section>
-      </div>
-      <figure className="relative z-10 mx-auto mt-10 w-full bg-white px-2 md:mt-[7vh] md:w-[83.333%] md:max-w-[1280px] md:px-0">
-        <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
-        <Cap>
-          {t(
-            'Film · 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.',
-            'Film · 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.'
-          )}
-        </Cap>
-      </figure>
 
-      <div className="relative z-10 bg-white px-2 md:px-3">
         {/* PREPARE */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[18vh]">
           <div className={`${FT} md:col-span-3 md:pt-[9px]`} data-chapter={t('Préparer', 'Prepare')}>

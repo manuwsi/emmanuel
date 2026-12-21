@@ -303,14 +303,6 @@ function Case() {
         </section>
       </div>
 
-      {/* the crater at dusk: the place the problem is about, at the film's width so the render shows at its own resolution; on phones, a 4:5 crop around the four lights */}
-      <div className="relative z-10 bg-white pt-24 md:pt-[18vh]">
-        <figure className="mx-auto w-full px-2 md:w-[83.333%] md:max-w-[1280px] md:px-0">
-          <Image src="/mue/v/crater-dusk-hd.jpg" alt={t('Le cratère du mont St. Helens au crépuscule, rendu en 3D d’après le relevé de 1980, avec quatre petites lumières rouges autour du dôme', 'The crater of Mount St. Helens at dusk, rendered in 3D from the 1980 survey, with four small red lights around the dome')} width={2880} height={1620} sizes="(max-width: 768px) 225vw, (max-width: 1536px) 84vw, 1280px" quality={92} className="block aspect-[4/5] h-auto w-full object-cover md:aspect-auto" />
-          <Cap>{t('Rendu 3D · le cratère d’après le relevé de 1980, au crépuscule. Les quatre lumières sont les stations du scénario.', '3D render · the crater from the 1980 survey, at dusk. The four lights are the scenario’s stations.')}</Cap>
-        </figure>
-      </div>
-
       <div className="relative z-10 bg-white px-2 md:px-3">
         {/* 03 — THE MODEL: the mission written as a product, and the decisions everything else follows */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">

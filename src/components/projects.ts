@@ -25,6 +25,15 @@ const same = (s: string) => ({ fr: s, en: s });
  */
 export const projects: Project[] = [
   {
+    title: same('MUÉ'),
+    subtitle: { fr: '2026 — Robot de terrain et logiciel de mission', en: '2026 — Field robot and mission software' },
+    image: '/mue/cover.jpg',
+    size: [1667, 1250],
+    hover: '/mue/cover-hover.jpg',
+    link: '/mue',
+    group: 'featured',
+  },
+  {
     title: same('Proxy'),
     subtitle: { fr: '2026 — Agent IA personnel', en: '2026 — Personal AI agent' },
     image: '/proxy/cover-photo-v3.jpg',

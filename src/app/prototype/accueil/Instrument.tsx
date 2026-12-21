@@ -20,6 +20,7 @@ type Item = { link: string; src: string; w: number; h: number; title: { fr: stri
 
 // Une création dominante par projet, prise dans ce qui existe déjà (aucun nouveau visuel).
 const VISUALS: [string, string, number, number][] = [
+  ['/mue', '/mue/cover.jpg', 1667, 1250],
   ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920],
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586],
   ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800],
@@ -30,11 +31,11 @@ const VISUALS: [string, string, number, number][] = [
   ['/pause', '/pause/opening-poster.jpg', 2560, 1440],
   ['/higan', '/higan/silhouette.jpg', 1797, 2248],
 ];
-// la règle se lit en trois groupes : 4 études, 4 autres projets, 1 exploration
-const GROUP_START = [0, 4, 8];
+// la règle se lit en trois groupes : 5 études, 4 autres projets, 1 exploration
+const GROUP_START = [0, 5, 9];
 const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
   const p = projects.find((x) => x.link === link)!;
-  return { link, src, w, h, title: p.title, sub: p.subtitle, group: (i >= 8 ? 2 : i >= 4 ? 1 : 0) as 0 | 1 | 2 };
+  return { link, src, w, h, title: p.title, sub: p.subtitle, group: (i >= GROUP_START[2] ? 2 : i >= GROUP_START[1] ? 1 : 0) as 0 | 1 | 2 };
 });
 const N = ITEMS.length;
 

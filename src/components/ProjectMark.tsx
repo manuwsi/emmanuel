@@ -8,6 +8,14 @@ import { Mark } from './SoutrameMarks';
  * 0 = empty, 1 = faint dot, 2 = full dot.
  */
 const GRIDS: Record<string, number[][]> = {
+  // MUÉ: the body in the middle, its four pieces set down around it
+  mue: [
+    [2, 0, 0, 0, 1],
+    [0, 0, 0, 0, 0],
+    [0, 0, 2, 0, 0],
+    [0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 2],
+  ],
   // Colosse: the cutterhead seen from the front, spokes and a hub
   colosse: [
     [0, 1, 2, 1, 0],

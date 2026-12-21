@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUÉ volcano site map</title>
+<meta name="claude:search" content="A 3D map of Mount St. Helens for MUÉ, a walking robot that leaves four instrument stations inside a closed volcanic zone. Hold and drag to move over the real 1980 relief, scroll to zoom, and watch the pale survey model with contour lines turn into textured ground as you get close. The robot and its stations stand on the ground in 3D, with glass tags, the walked route, a profile to the dome and a decision about the camera's spot. Also a terrain viewer, mission map or site map prototype.">
+<style>
+@font-face{font-family:"Archivo";src:url("archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  /* The map in Post Archive Faction's language: panels of frosted glass laid over the relief, very round, in the greys measured on their menu
+     (panel #F1F1F3, text #373739, outline #313132, dark button #242428, and a light grey #B1B1B3 for whatever is hovered or selected).
+     Type is calm and in sentence case. Red is kept for the one red piece, the one leaving the body now. */
+  --page:#F1F1F3;--ink:#111113;--text:#373739;--ink2:#7B7B7F;--dim:#B1B1B3;--edge:#313132;--dark:#242428;--line:rgba(49,49,50,.12);--red:#C22B1F;
+  --glass:rgba(241,241,243,.6);--sans:"Archivo","Helvetica Neue",Arial,sans-serif;color-scheme:light
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--text);font:400 13.5px/1.4 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--dim);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.lab{margin:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.plate{position:relative;isolation:isolate;border-radius:26px;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.66),0 20px 46px -26px rgba(17,17,19,.38)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.plate{background:rgba(241,241,243,.94)}}
+.btn{height:36px;padding:0 16px;border:0;border-radius:99px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(49,49,50,.1);font-size:13px;font-weight:550;white-space:nowrap;transition:color .2s,background .2s}
+.btn:hover{color:var(--dim)}
+.btn.solid{background:var(--dark);color:#fff;box-shadow:none}
+.scn{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:rgba(255,255,255,.72);font-style:normal;font-size:11.5px;font-weight:500;color:var(--ink2)}
+.st{flex:none;width:8px;height:8px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim)}
+.done>.st{background:var(--text);box-shadow:none}
+.now>.st{background:var(--red);box-shadow:0 0 0 3px rgba(194,43,31,.16)}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#gl.drag{cursor:grabbing}
+#stems{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stems .case{stroke:#fff;stroke-width:3;opacity:.55}
+#stems .ink{stroke:var(--edge);stroke-width:1}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+/* a name pinned over the ground: a small glass card whose corner on the pin side is sharp */
+.tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column;padding:6px 13px 7px;border:0;border-radius:14px 14px 14px 3px;text-align:left;color:var(--ink);background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 0 0 1px rgba(49,49,50,.08),0 10px 22px -12px rgba(17,17,19,.5);transform-origin:0 100%;transition:opacity .3s,scale .45s cubic-bezier(.2,.7,.2,1),background .25s,color .2s}
+.tag.flip{border-radius:14px 14px 3px 14px}
+.tag b{font-size:13px;font-weight:600;white-space:nowrap}
+.tag i{font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap}
+.tag.now b::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:var(--red);vertical-align:2px}
+.tag:hover b{color:var(--ink2)}
+.tag.on{background:var(--dark);color:#fff;box-shadow:0 10px 22px -10px rgba(17,17,19,.6)}
+.tag.on:hover b{color:var(--dim)}
+.tag.on i{color:var(--dim)}
+.tag.gone{background:rgba(255,255,255,.52);color:var(--ink2)}
+.tag.gone i{color:var(--ink2)}
+.tag.far i{display:none}
+.tag.hid{opacity:0;pointer-events:none;scale:0 1}
+.tag.dim{opacity:.45}
+.chip{position:absolute;left:0;top:0;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(49,49,50,.08);font-size:12px;color:var(--text);white-space:nowrap;transition:opacity .35s}
+.chip.me{pointer-events:auto;cursor:pointer;border:0;background:var(--dark);color:#fff;font-weight:700;font-stretch:112%;letter-spacing:.08em;transition:opacity .35s,color .2s}
+.chip.me:hover{color:var(--dim)}
+.chip.hid{opacity:0}
+.bot{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .35s}
+.bot.hid{opacity:0}
+.bot::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;box-sizing:border-box;border:1.5px solid var(--edge);border-radius:50%;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{from{transform:scale(.3);opacity:.95}to{transform:scale(1.6);opacity:0}}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--ink2);font-size:13px}
+</style>
+<canvas id="gl" tabindex="0" aria-label="3D map of Mount St. Helens. Hold and drag to move, scroll to zoom. Arrow keys move, Q and E turn, plus and minus zoom."></canvas>
+<svg id="stems" aria-hidden="true"></svg>
+<div id="tags"></div>
+<p id="load">Loading the relief…</p>
+
+<style>
+#ui{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;display:grid;padding:18px;gap:12px;grid-template-columns:300px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"ident . tools" "drops . sheet" "drops foot sheet"}
+#ui>*{pointer-events:auto}
+.ident{grid-area:ident;grid-column:1/3;justify-self:start;display:flex;align-items:center;gap:14px;padding:8px 24px 8px 8px;border-radius:99px}
+.brand{margin:0;height:44px;padding:0 17px;display:grid;place-items:center;border-radius:99px;background:var(--dark);color:#fff;font-size:13px;font-weight:800;font-stretch:118%;letter-spacing:.16em}
+.ident-t{display:flex;flex-direction:column;gap:2px}
+h1{margin:0;font-size:20px;line-height:1.1;font-weight:560;letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+.sub{margin:0;display:flex;align-items:center;gap:9px;color:var(--ink2);font-size:12.5px}
+.pips{display:flex;gap:4px}
+.pips i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.2px var(--dim)}
+.pips .d{background:var(--text);box-shadow:none}
+.pips .n{background:var(--red);box-shadow:none}
+.tools{grid-area:tools;justify-self:end;align-self:start;display:flex;align-items:center;gap:8px}
+.lens{display:flex;padding:4px;border-radius:99px}
+.lens button{position:relative;height:36px;padding:0 16px;border:0;border-radius:99px;background:transparent;font-size:13px;font-weight:550;color:var(--ink2);transition:color .2s,background .25s,box-shadow .25s}
+.lens button:hover{color:var(--dim)}
+.lens button[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(49,49,50,.07),0 4px 10px -3px rgba(17,17,19,.3)}
+.lens button.showing:not([aria-checked="true"])::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--text)}
+.tools .btn{height:44px;padding:0 19px;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.66),0 20px 46px -26px rgba(17,17,19,.38)}
+</style>
+<div id="ui">
+<header class="ident plate">
+  <p class="brand">MUÉ</p>
+  <div class="ident-t">
+    <h1>Mount St. Helens</h1>
+    <p class="sub"><span class="pips" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="n"></i><i></i></span>Crater floor · drop 3 of 4</p>
+  </div>
+</header>
+<div class="tools">
+  <div class="lens plate" role="radiogroup" aria-label="How the ground is shown">
+    <button type="button" role="radio" id="lens-auto" aria-checked="true" title="Model from afar, ground up close">Auto</button>
+    <button type="button" role="radio" id="lens-model" aria-checked="false">Model</button>
+    <button type="button" role="radio" id="lens-ground" aria-checked="false">Ground</button>
+  </div>
+  <button type="button" class="btn" id="whole">Whole volcano</button>
+</div>
+
+<style>
+.band{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 14px 8px 20px}
+.drops{grid-area:drops;align-self:end;padding-bottom:8px}
+.drops ol{list-style:none;margin:0;padding:0 7px}
+.drop{position:relative;display:grid;grid-template-columns:8px 40px minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;height:56px;box-sizing:border-box;padding:0 13px;border:0;border-radius:18px;background:transparent;text-align:left;transition:background .25s}
+.drop img{width:40px;height:40px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.66)}
+.drop b{display:block;font-size:15px;font-weight:500;color:var(--text);transition:color .2s}
+.drop .w{display:block;font-size:12.5px;color:var(--ink2);transition:color .2s}
+.drop.now .w{color:var(--red)}
+.drop time{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.drop:hover b,.drop:hover .w{color:var(--dim)}
+.drop[aria-current="true"]{background:rgba(255,255,255,.74);box-shadow:0 0 0 1px rgba(49,49,50,.05)}
+.drop.body{margin-top:9px}
+.drop.body::before{content:"";position:absolute;left:13px;right:13px;top:-5px;height:1px;background:var(--line)}
+</style>
+<nav class="drops plate" aria-label="Order of drops">
+  <div class="band"><h2 class="lab">Order of drops</h2><em class="scn">Scenario</em></div>
+  <ol id="drops"></ol>
+</nav>
+
+<style>
+.sheet{grid-area:sheet;align-self:end;max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sheet[hidden]{display:none}
+.sheet.in{animation:sheetIn .5s cubic-bezier(.2,.7,.2,1)}
+.sheet.in .sheet-b>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.sheet.in .sheet-b>:nth-child(2){animation-delay:.04s}.sheet.in .sheet-b>:nth-child(3){animation-delay:.08s}.sheet.in .sheet-b>:nth-child(4){animation-delay:.12s}
+.sheet.in .sheet-b>:nth-child(5){animation-delay:.16s}.sheet.in .sheet-b>:nth-child(n+6){animation-delay:.2s}
+@keyframes sheetIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sheet .band{padding:12px 12px 4px 20px}
+.sheet .band .lab{font-size:13px;font-weight:500;color:var(--ink2)}
+.x{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:var(--text);transition:color .2s}
+.x:hover{color:var(--dim)}
+.sheet-b{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:2px 18px 16px}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sheet h2{margin:0;font-size:34px;line-height:1;font-weight:560;letter-spacing:-.022em;color:var(--ink)}
+.was{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.sheet-top img{width:96px;height:96px;object-fit:contain;flex:none;margin:-8px 0 0}
+.state{margin:0;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--ink)}
+.state .scn{margin-left:auto}
+.state.now{color:var(--red)}
+.does{margin:0;font-size:14px}
+.facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.facts div{padding:10px 13px 10px;border-radius:16px;background:rgba(255,255,255,.62)}
+.facts dt{font-size:12px;color:var(--ink2)}
+.facts dd{margin:2px 0 0;display:flex;align-items:center;gap:9px;font-size:20px;line-height:1.15;font-weight:540;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
+.cut{margin:0;padding:12px 13px 10px;border-radius:16px;background:rgba(255,255,255,.62)}
+.cut svg{display:block;width:100%;height:auto;overflow:visible}
+.cut text{font-size:9px;font-weight:500;fill:var(--ink2)}
+.cut figcaption,.src{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--ink2)}
+.src{margin:-5px 0 0}
+.call{margin:0;padding:16px;border-radius:20px;background:var(--dark);color:#fff;display:flex;flex-direction:column;gap:6px}
+.call[hidden]{display:none}
+.call .lab{color:var(--dim);font-weight:500}
+.call h3{margin:2px 0 0;font-size:18px;line-height:1.2;font-weight:560;letter-spacing:-.01em}
+.call p{margin:0;font-size:13px;color:#D6D6D9}
+.call .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.call .btn{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff}
+.call .btn.solid{background:#fff;color:var(--ink);box-shadow:none}
+.call .btn:hover{color:var(--dim)}
+.parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.part{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:9px 13px;border:0;border-radius:15px;background:rgba(255,255,255,.58);text-align:left;color:var(--ink2)}
+.part b{display:block;font-size:14px;font-weight:550;color:var(--text);transition:color .2s}
+.part .w{display:block;font-size:12.5px;color:var(--ink2);transition:color .2s}
+.part.now .w{color:var(--red)}
+.part:hover b,.part:hover .w{color:var(--dim)}
+[hidden]{display:none!important}
+.sheet-nav{display:flex;justify-content:space-between;gap:8px;padding-top:2px}
+.link{height:34px;padding:0 14px;border:0;border-radius:99px;background:rgba(255,255,255,.62);font-size:13px;font-weight:500;transition:color .2s}
+.link:hover{color:var(--dim)}
+.about{grid-area:sheet;align-self:end;justify-self:end;max-width:300px;margin:0;padding:11px 14px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);font-size:11.5px;line-height:1.45;color:var(--ink2)}
+.about[hidden]{display:none}
+</style>
+<aside class="sheet plate" id="sheet" aria-live="polite" hidden>
+  <div class="band"><p class="lab" id="sh-drop"></p><button type="button" class="x" id="sh-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" stroke="currentColor" stroke-width="1.4"/></svg></button></div>
+  <div class="sheet-b">
+    <div class="sheet-top">
+      <div><h2 id="sh-name"></h2><p class="was" id="sh-was"></p></div>
+      <img id="sh-img" alt="">
+    </div>
+    <p class="state" id="sh-state"><i class="st"></i><span id="sh-since"></span><em class="scn">Scenario</em></p>
+    <p class="does" id="sh-does"></p>
+    <ol class="parts" id="parts" hidden></ol>
+    <dl class="facts" id="facts-body" hidden>
+      <div><dt>Walked so far</dt><dd id="b-walked"></dd></div>
+      <div><dt>Still to walk</dt><dd id="b-left"></dd></div>
+      <div><dt>Altitude</dt><dd id="b-alt"></dd></div>
+      <div><dt>Slope under it</dt><dd id="b-slope"></dd></div>
+    </dl>
+    <dl class="facts" id="facts-st">
+      <div><dt>Altitude</dt><dd id="f-alt"></dd></div>
+      <div><dt>Slope</dt><dd><span id="f-slope"></span><svg width="30" height="17" viewBox="0 0 30 17" aria-hidden="true"><line x1="1" y1="16" x2="29" y2="16" stroke="#373739" stroke-opacity=".25"/><line id="f-tilt" x1="1" y1="16" x2="29" y2="16" stroke="#373739" stroke-width="1.6"/></svg></dd></div>
+      <div><dt>To the dome</dt><dd id="f-dome"></dd></div>
+      <div><dt>Dome in sight</dt><dd id="f-los"></dd></div>
+    </dl>
+    <figure class="cut" id="cut"><svg id="profile" viewBox="0 0 300 80" role="img" aria-label="Profile of the ground between the station and the dome"></svg><figcaption id="profile-c"></figcaption></figure>
+    <p class="src" id="src">Read from the survey of 6 September 1980, 30 m grid.</p>
+    <section class="call" id="call" hidden>
+      <p class="lab">Your call</p>
+      <h3 id="call-h"></h3>
+      <p id="call-p"></p>
+      <div class="row" id="call-row"></div>
+    </section>
+    <div class="sheet-nav" id="sh-nav"><button type="button" class="link" id="sh-prev"></button><button type="button" class="link" id="sh-next"></button></div>
+  </div>
+</aside>
+<p class="about" id="about">Relief: USGS survey of 6 September 1980, 30 m grid, true vertical scale. Ground colours are computed from that relief, not photographed. Where the stations stand, the route and the times are a scenario. From afar the robot and its stations are drawn larger than life so they can be seen.</p>
+
+<style>
+.foot{grid-area:foot;align-self:end;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hint{margin:0;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(49,49,50,.06);font-size:12px;color:var(--ink2);text-align:center;transition:opacity .6s}
+.hint.gone{opacity:0}
+.strip{display:flex;align-items:center;gap:14px;height:54px;box-sizing:border-box;padding:0 9px;border-radius:99px}
+.north{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(49,49,50,.07),0 4px 10px -3px rgba(17,17,19,.3);display:grid;place-items:center}
+.scale{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.scale i{display:block;height:5px;box-sizing:border-box;border:1px solid var(--text);border-top:0}
+.read{min-width:112px;font-size:12.5px;color:var(--text);font-variant-numeric:tabular-nums}
+.zoom{display:flex;gap:4px}
+.zoom button{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.78);font-size:18px;line-height:1;transition:color .2s}
+.zoom button:hover{color:var(--dim)}
+@media (max-width:880px){
+  #ui{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"ident" "tools" "foot" "sheet" "drops"}
+  .ident{grid-column:auto;gap:10px;padding:6px 18px 6px 6px}.brand{height:36px;padding:0 13px;font-size:11.5px}h1{font-size:17px}.sub{font-size:11.5px}
+  .tools{justify-self:start}.tools .btn{display:none}.lens button{padding:0 13px;height:32px}
+  .foot{justify-self:start;align-items:flex-start}.read,.zoom,.hint{display:none}.strip{height:46px;padding:0 14px 0 5px}.north{width:36px;height:36px}
+  .drops .band{display:none}.drops{padding:6px;border-radius:24px}
+  .drops ol{display:flex;gap:2px;overflow-x:auto;padding:0}
+  .drop{width:auto;flex:none;height:50px;padding:0 13px 0 9px;grid-template-columns:8px 34px auto;white-space:nowrap}
+  .drop img{width:34px;height:34px}.drop time{display:none}.drop.body{margin:0 0 0 7px}.drop.body::before{left:-5px;right:auto;top:12px;bottom:12px;width:1px;height:auto}
+  .sheet{max-height:52vh;border-radius:24px}.sheet-b{padding:2px 14px 13px;gap:10px}.sheet-top img{width:72px;height:72px}.sheet h2{font-size:28px}
+  .about{display:none}
+}
+</style>
+<footer class="foot">
+  <p class="hint" id="hint">Hold and drag to move · Scroll to zoom · Right-drag or Shift-drag to turn</p>
+  <div class="strip plate">
+    <button type="button" class="north" id="north" aria-label="Turn the map to face north" title="Face north">
+      <svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L15 13 L11 11 L7 13 Z" fill="#242428"/><path d="M11 20 L7.6 14 L11 12 L14.4 14 Z" fill="none" stroke="#242428" stroke-width="1"/></svg>
+    </button>
+    <div class="scale" aria-hidden="true"><span id="scale-t">1 km</span><i id="scale-b" style="width:100px"></i></div>
+    <span class="read" id="read" aria-live="off"></span>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+  </div>
+</footer>
+</div>
+
+<script type="module">
+// ---------------------------------------------------------------- constants
+const $ = (s, r = document) => r.querySelector(s);
+const STILL = new URLSearchParams(location.search).has('still');       // test mode: no animation loop, frames drawn on demand
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const NX = 327, NY = 466, CELL = 0.03, Z0 = 600, ZS = 20;               // survey grid: 30 m cells, heights stored from 600 m in 5 cm steps
+const WKM = (NX - 1) * CELL, LKM = (NY - 1) * CELL, BASE = -0.22;        // world units are km; z = (altitude - 600 m) / 1000
+const FOV = 24 * Math.PI / 180, TF = Math.tan(FOV / 2);                  // a long lens: less distortion, closer to a product shot
+const PAPER = [0.945, 0.945, 0.953], FLOOR = 1.25, NEAREST = 0.004;      // FLOOR: height of the crater floor, the level camera height is judged from
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
+const turn = a => Math.atan2(Math.sin(a), Math.cos(a));                 // shortest signed angle
+
+// ---------------------------------------------------------------- the scenario (places and times are invented; what is read at each place is real)
+const STATIONS = [
+  { k: 'SEISMO',   name: 'Seismo',   tag: 'Listening',  when: 'Listening',     at: '14:02', since: 'Listening since 14:02',                      cls: 'done', does: 'Feels the ground shake.',                was: 'Was the belly drum',  img: 'st-seismo.png',   style: 0 },
+  { k: 'GAS',      name: 'Gas',      tag: 'Sampling',   when: 'Sampling',      at: '14:19', since: 'Sampling since 14:19',                       cls: 'done', does: 'Breathes the fumes beside the vent.',    was: 'Was the rump sleeve', img: 'st-gas.png',      style: 0 },
+  { k: 'POSITION', name: 'Position', tag: 'First fix…', when: 'Leaving now',   at: '14:31', since: 'Waiting for its first fix',                  cls: 'now',  does: 'Tracks how the ground swells or sinks.', was: 'Was the red hump',    img: 'st-position.png', style: 1 },
+  { k: 'CAMERA',   name: 'Camera',   tag: 'Next',       when: 'Still carried', at: '',      since: 'Still on MUÉ, dropped last',                 cls: 'next', does: 'Watches the dome.',                      was: 'Is still the hood',   img: 'st-camera.png',   style: 2 },
+];
+const byKey = Object.fromEntries(STATIONS.map(s => [s.k, s]));
+// what stands at each place: the piece left there, and beside Position the robot that has just crawled out from under it (sizes in metres)
+const GROUPS = [
+  { k: 'SEISMO',   parts: [{ mesh: 'seismo',   reach: 0.16 }] },
+  { k: 'GAS',      parts: [{ mesh: 'gas',      reach: 0.22 }] },
+  { k: 'POSITION', parts: [{ mesh: 'position', reach: 0.38 }, { mesh: 'body', reach: 1.15, robot: true }] },
+  { k: 'CAMERA',   parts: [{ mesh: 'camera',   reach: 0.34, ghost: true }] },
+];
+
+// ---------------------------------------------------------------- state
+let H = null, M = null;                                                  // heights (m), mission
+const cur = { tx: 4.85, ty: 8.9, tz: FLOOR, dist: 10.2, az: Math.PI - 0.1, el: 0.34 };   // the camera: a point it turns about, how far, which way, how high
+const goal = { ...cur };
+const lens = { mode: 'auto', auto: 0, from: 0, to: 0, t: 1, center: [4.8, 8.5], rmax: 12 };
+const view = { shift: [0, 0], focus: 0, sel: null, cam: null, camAt: 0, hover: null, hoverA: 0, walk: 1, contours: 3000, plan: [1, 0], tagsIn: 5, dirty: true };
+let fly = null, spin = null, vel = [0, 0], dragging = false, gl = null, G = {};
+
+// ---------------------------------------------------------------- terrain readings
+function Hm(x, y) {                                                      // altitude in metres at x, y (km)
+  const fx = clamp(x / CELL, 0, NX - 1.001), fy = clamp(y / CELL, 0, NY - 1.001), j = fx | 0, i = fy | 0, u = fx - j, v = fy - i, k = i * NX + j;
+  return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + NX] * (1 - u) * v + H[k + NX + 1] * u * v;
+}
+const zk = (x, y) => (Hm(x, y) - Z0) / 1000;
+function zDrawn(x, y) {                                                  // height of the surface as drawn, two flat triangles per cell, so pieces sit exactly on it
+  const fx = clamp(x / CELL, 0, NX - 1.001), fy = clamp(y / CELL, 0, NY - 1.001), j = fx | 0, i = fy | 0, u = fx - j, v = fy - i, k = i * NX + j;
+  const a = H[k], b = H[k + 1], c = H[k + NX], d = H[k + NX + 1];
+  return ((u >= v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u) - Z0) / 1000;
+}
+const inside = (x, y) => x >= 0 && y >= 0 && x <= WKM && y <= LKM;
+const slopeDeg = (x, y) => Math.atan(Math.hypot(Hm(x + CELL, y) - Hm(x - CELL, y), Hm(x, y + CELL) - Hm(x, y - CELL)) / (2 * CELL * 1000)) * 180 / Math.PI;
+function sees(a, b, ha = 0.0015, hb = 0.006) {                           // can a point 1.5 m above a see a point 6 m above b?
+  const za = zk(a[0], a[1]) + ha, zb = zk(b[0], b[1]) + hb, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.01) + 1;
+  for (let k = 1; k < n; k++) { const t = k / n; if (zk(lerp(a[0], b[0], t), lerp(a[1], b[1], t)) > lerp(za, zb, t)) return false; }
+  return true;
+}
+function sunAt(x, y) {                                                   // is this place in the sun, or in the shadow of the relief?
+  const z0 = zk(x, y), s = G.sun, l = Math.hypot(s[0], s[1]), rise = s[2] / l;
+  for (let d = 0.02; d < 7; d += 0.02 + d * 0.03) if ((zk(x + s[0] / l * d, y + s[1] / l * d) - z0) / d > rise) return 0.2;
+  return 1;
+}
+function camSpot() {                                                     // where the camera is planned, sliding when the choice changes
+  const a = M.stations.CAMERA, b = M.stations.CAMERA_ALT, t = ease(view.camAt);
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+}
+const spot = k => k === 'CAMERA' ? camSpot() : M.stations[k];
+
+// ---------------------------------------------------------------- camera
+function camera(c) {
+  const ce = Math.cos(c.el), f = [Math.sin(c.az) * ce, Math.cos(c.az) * ce, -Math.sin(c.el)];
+  const eye = [c.tx - f[0] * c.dist, c.ty - f[1] * c.dist, c.tz - f[2] * c.dist], r = [Math.cos(c.az), -Math.sin(c.az), 0];
+  return { eye, f, r, u: [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]] };
+}
+const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+function matrices(C, aspect, near, far) {
+  const t = 1 / TF, { eye, f, r, u } = C, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const R = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, 0, 0, 0, 1];            // the view, turning only
+  const V = [...R]; V[12] = -dot(r, eye); V[13] = -dot(u, eye); V[14] = dot(f, eye);
+  const P = [t / aspect, 0, 0, 0, 0, t, 0, 0, -view.shift[0], -view.shift[1], (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+  return { P, R, vp: new Float32Array(mul(P, V)) };
+}
+function rayAt(C, sx, sy) {                                              // sx, sy in CSS pixels
+  const nx = (2 * sx / innerWidth - 1 - view.shift[0]) * TF * innerWidth / innerHeight, ny = (1 - 2 * sy / innerHeight - view.shift[1]) * TF;
+  const d = [C.f[0] + C.r[0] * nx + C.u[0] * ny, C.f[1] + C.r[1] * nx + C.u[1] * ny, C.f[2] + C.r[2] * nx + C.u[2] * ny], l = Math.hypot(...d);
+  return d.map(v => v / l);
+}
+function hitTerrain(eye, d) {
+  let t = 0, prev = 0;
+  for (let i = 0; i < 1400 && t < 90; i++) {
+    t += Math.max(0.0005, t * 0.012);
+    const x = eye[0] + d[0] * t, y = eye[1] + d[1] * t, z = eye[2] + d[2] * t;
+    if (z < BASE) return null;
+    if (inside(x, y) && z <= zk(x, y)) {
+      let a = prev, b = t;
+      for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (eye[2] + d[2] * m <= zk(eye[0] + d[0] * m, eye[1] + d[1] * m)) b = m; else a = m; }
+      return [eye[0] + d[0] * b, eye[1] + d[1] * b, eye[2] + d[2] * b];
+    }
+    prev = t;
+  }
+  return null;
+}
+const hitPlane = (eye, d, z) => d[2] < -1e-4 ? [eye[0] + d[0] * (z - eye[2]) / d[2], eye[1] + d[1] * (z - eye[2]) / d[2], z] : null;
+function unhidden(eye, p) {                                              // is the point p free of ground between it and the eye?
+  for (let k = 1; k < 40; k++) { const t = k / 40, x = lerp(eye[0], p[0], t), y = lerp(eye[1], p[1], t); if (inside(x, y) && lerp(eye[2], p[2], t) < zk(x, y) - 0.004) return false; }
+  return true;
+}
+const overview = () => ({ tx: 4.85, ty: 8.9, tz: zk(4.85, 8.9), dist: 10.2 * Math.max(1, 1.15 / (innerWidth / innerHeight)), az: Math.PI - 0.1, el: 0.34 });   // from the north, into the open crater
+function clampGoal() {
+  goal.tx = clamp(goal.tx, -3, WKM + 3); goal.ty = clamp(goal.ty, -3, LKM + 3); goal.tz = clamp(goal.tz, BASE, 5); goal.dist = clamp(goal.dist, 0.004, 60); goal.el = clamp(goal.el, 0.06, 1.5);
+}
+function spun(v, k, a) {                                                 // the vector v turned by the angle a about the axis k
+  const c = Math.cos(a), s = Math.sin(a), d = (k[0] * v[0] + k[1] * v[1] + k[2] * v[2]) * (1 - c);
+  return [v[0] * c + (k[1] * v[2] - k[2] * v[1]) * s + k[0] * d, v[1] * c + (k[2] * v[0] - k[0] * v[2]) * s + k[1] * d, v[2] * c + (k[0] * v[1] - k[1] * v[0]) * s + k[2] * d];
+}
+function orbit(P, daz, del) {                                            // turn and tilt the camera about a point of the ground, which stays where it is on screen
+  const el = clamp(goal.el + del, 0.06, 1.5);
+  let v = spun([goal.tx - P[0], goal.ty - P[1], goal.tz - P[2]], [Math.cos(goal.az), -Math.sin(goal.az), 0], goal.el - el);
+  v = spun(v, [0, 0, 1], -daz);
+  goal.tx = P[0] + v[0]; goal.ty = P[1] + v[1]; goal.tz = P[2] + v[2]; goal.az += daz; goal.el = el;
+}
+function flyTo(to, dur = 1.9) {
+  vel = [0, 0]; spin = null; to = { tz: zk(to.tx, to.ty), ...to };
+  if (REDUCE || STILL) { Object.assign(goal, to); Object.assign(cur, to); fly = null; view.dirty = true; return; }
+  const far = Math.hypot(to.tx - goal.tx, to.ty - goal.ty);
+  fly = { a: { ...goal }, b: to, t: 0, dur, lift: Math.min(far * 0.35, 2.5) };
+}
+
+// ---------------------------------------------------------------- shaders
+const VS_TERRAIN = `#version 300 es
+layout(location=0) in vec4 aPos; uniform mat4 uVP; out vec3 vW; out float vSide;
+void main(){ vW = aPos.xyz; vSide = aPos.w; gl_Position = uVP * vec4(aPos.xyz, 1.); }`;
+const FS_TERRAIN = `#version 300 es
+precision highp float;
+in vec3 vW; in float vSide; out vec4 o;
+uniform sampler2D uRelA, uRelB, uSol, uGrain;   // normal + open sky / sun shadow, hollows, runoff / ground colour / rock grain
+uniform vec3 uEye, uSun, uPaper;
+uniform float uFrom, uTo, uFront, uBand, uContours, uZoneR, uDpr, uFocus;
+uniform vec2 uCenter, uDome;
+uniform vec4 uSt[6];                            // x, y, radius, style: 0 dropped, 1 leaving now (red), 2 planned (dashes), -1 none
+uniform vec4 uShade[5];                         // x, y, radius, sunlit: the shadow each standing piece throws on the ground
+uniform vec4 uHover;                            // x, y, radius, strength
+const vec2 GRID = vec2(327., 466.);
+const mat2 R2 = mat2(.8, -.6, .6, .8), R3 = mat2(.6, .8, -.8, .6);
+float ring(float d, float r, float w, float px){ return 1. - smoothstep(0., 1.5 * px, abs(d - r) - .5 * w); }
+void main(){
+  bool side = vSide > .5;
+  vec2 uv = (vW.xy / .03 + .5) / GRID;
+  vec3 a = texture(uRelA, uv).rgb, b = texture(uRelB, uv).rgb;
+  float hm = vW.z * 1000. + 600., dist = distance(uEye, vW);
+  float px = .7071 * length(vec2(length(dFdx(vW.xy)), length(dFdy(vW.xy))));     // ground size of one pixel, km
+  vec3 g1 = texture(uGrain, vW.xy / 1.3).rgb;
+
+  // model <-> ground: a front that spreads from the point being looked at, its edge broken up by the rock grain
+  float dc = distance(vW.xy, uCenter) + (g1.r - .5) * .7 + (texture(uGrain, vW.xy / .31).r - .5) * .16;
+  float lens = mix(uFrom, uTo, 1. - smoothstep(uFront - .24, uFront + .24, dc));
+
+  vec2 nxy = a.rg * 2. - 1.;
+  vec3 n = vec3(nxy, sqrt(max(1. - dot(nxy, nxy), .01)));
+  float sky = a.b, sun = b.r;
+  vec3 flat_ = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(flat_, uEye - vW) < 0.) flat_ = -flat_;
+  vec3 cut = texture(uGrain, vec2((vW.x + vW.y) * .9, hm / 110.)).rgb;            // the cut sides of the block: layers of earth
+  if (side) { n = flat_; sky = .8; sun = 1.; }
+
+  // contour lines every 20 m, heavier every 100 m, a constant width on screen
+  float f20 = hm / 20., f100 = hm / 100., w20 = fwidth(f20), w100 = fwidth(f100);
+  float l20 = (1. - smoothstep(.1 * uDpr, .1 * uDpr + 1., abs(fract(f20 - .5) - .5) / max(w20, 1e-6))) * (1. - smoothstep(.10, .26, w20 * uDpr));
+  float l100 = (1. - smoothstep(.45 * uDpr, .45 * uDpr + 1., abs(fract(f100 - .5) - .5) / max(w100, 1e-6))) * (1. - smoothstep(.3, .65, w100 * uDpr));
+  float drawn = 1. - smoothstep(uContours - 40., uContours, hm);
+  l20 *= drawn; l100 *= drawn;
+
+  // the survey model: plaster, each 20 m layer a shade darker at its foot
+  float ndl = max(dot(n, uSun), 0.);
+  vec3 model = vec3(.82, .80, .75) * (vec3(.50, .52, .57) * (.22 + .78 * sky * sky) + vec3(1., .96, .89) * 1.95 * ndl * mix(1., sun, .86));
+  model *= 1. - .07 * (1. - fract(f20)) * (1. - smoothstep(.06, .22, w20 * uDpr)) * drawn;
+
+  // the ground: colour computed from the relief, rock grain at four sizes, a low sun and a blue sky
+  vec2 p2 = R2 * vW.xy / .27, p3 = R3 * vW.xy / .052;
+  vec3 g2 = texture(uGrain, p2).rgb, g3 = texture(uGrain, p3).rgb, g4 = texture(uGrain, vW.xy / .0061).rgb;
+  float near = 1. - smoothstep(1.2, 8., dist), close = 1. - smoothstep(.25, 2.2, dist), closest = 1. - smoothstep(.02, .22, dist);
+  float steep = side ? 0. : smoothstep(.78, .55, n.z);                            // on walls the grain is laid along the face, not stretched down it
+  vec3 g2w = texture(uGrain, vec2(dot(vW.xy, vec2(.7071)), vW.z * 1.3) / .27).rgb;
+  float patchy = smoothstep(.30, .72, g1.r);                                      // stones gather in fields, with bare ash between
+  // each stone throws a small shadow away from the sun
+  float sh2 = 1. - smoothstep(.02, .16, texture(uGrain, p2 + normalize(R2 * uSun.xy) * .011).r - g2.r);
+  float sh3 = 1. - smoothstep(.02, .16, texture(uGrain, p3 + normalize(R3 * uSun.xy) * .011).r - g3.r);
+  float stones = mix(1., sh2, .55 * near * patchy * (1. - steep)) * mix(1., sh3, .45 * close);
+  vec3 alb = pow(texture(uSol, uv).rgb, vec3(2.2));
+  alb *= (.78 + .44 * g1.r) * mix(1., .80 + .40 * mix(g2.r, g2w.r, steep), near * (.35 + .65 * patchy)) * mix(1., .84 + .32 * g3.r, close) * mix(1., .70 + .60 * g4.r, closest);
+  vec3 ng = n;
+  if (side) { alb = mix(vec3(.10, .085, .07), vec3(.30, .25, .20), cut.r) * (.8 + .4 * g2.r); stones = 1.; }
+  else { ng.xy += (g1.gb - .5) * .35 + transpose(R2) * (g2.gb - .5) * 1.0 * near * (.3 + .7 * patchy) * (1. - steep) + transpose(R3) * (g3.gb - .5) * .7 * close + (g4.gb - .5) * 1.3 * closest; ng = normalize(ng); }
+  float ndg = max(dot(ng, uSun), 0.);
+  float dome_ = .62 + .50 * max(dot(ng, normalize(vec3(-.45, .35, .82))), 0.);    // the sky lights a slope turned towards it more than one turned away
+  vec3 ground = alb * (vec3(.42, .52, .70) * 1.0 * (.25 + .75 * sky) * dome_ + vec3(1., .90, .76) * 3.0 * ndg * sun * stones + vec3(.36, .28, .20) * .34 * (1. - sun) * (.4 + .6 * sky));
+
+  vec3 c = mix(model, ground, lens);
+  // what stands on the ground darkens it: close under the piece, and in a longer shadow away from the sun
+  if (!side) for (int i = 0; i < 5; i++) {
+    vec4 s = uShade[i]; if (s.z <= 0.) continue;
+    vec2 q = vW.xy - s.xy, away = -normalize(uSun.xy);
+    float under = 1. - smoothstep(.25, 1.05, length(q) / s.z);
+    float thrown = 1. - smoothstep(.3, 1., length(vec2((dot(q, away) - s.z * 1.1) / 2.1, dot(q, vec2(away.y, -away.x)))) / s.z);
+    c *= 1. - max(under * .42, thrown * .5 * s.w * sun);
+  }
+  c = pow(1. - exp(-c * 1.25), vec3(1. / 2.2));
+  vec3 rich = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.22); rich = mix(rich, rich * rich * (3. - 2. * rich), .45);
+  c = mix(c, rich, lens);                                                         // the ground gets deeper tones than the plaster
+  c = mix(c, uPaper, smoothstep(uFocus * 1.6, uFocus * 10., dist) * .42);         // what lies far behind the point looked at fades into the air
+
+  // ink on the model, ivory on the ground
+  vec3 line = mix(vec3(.075, .073, .07), vec3(.96, .94, .88), lens);
+  c = mix(c, line, max(l20 * .22 * (1. - lens), l100 * .62 * mix(1., .2, lens)));
+  vec2 q = vW.xy - uDome; float rd = length(q);
+  float zone = ring(rd, uZoneR, max(.008, 1.4 * px), px) * step(.5, fract(atan(q.y, q.x) * uZoneR / .11)) * drawn;
+  if (!side) c = mix(c, line, zone * .8);
+  for (int i = 0; i < 6; i++) {
+    vec4 s = uSt[i]; if (s.w < -.5 || side) continue;
+    float d = distance(vW.xy, s.xy), r = max(s.z, 5. * px);
+    float k = ring(d, r, max(min(.003, r * .07), 1.2 * px), px);
+    if (s.w > 1.5) k *= step(.5, fract(atan(vW.y - s.y, vW.x - s.x) * 1.9099));
+    c = mix(c, (s.w > .5 && s.w < 1.5) ? vec3(.70, .15, .12) : line, k * .95);
+  }
+  if (!side) {
+    c = mix(c, line, ring(distance(vW.xy, uHover.xy), max(uHover.z, 10. * px), max(.002, 1.1 * px), px) * uHover.w * .85);
+    c = mix(c, line, ring(dc, uFront, max(.012, 1.6 * px), px) * uBand * .7);     // the front itself
+  }
+  o = vec4(c, 1.);
+}`;
+const VS_PIECE = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aMA;   // place in the piece's box, normal, material and open sky
+uniform mat4 uMVP; uniform mat3 uRot; uniform vec3 uLo, uSize, uEyeRel; uniform float uScale;
+out vec3 vN, vV; out float vAo; flat out int vM;
+void main(){ vec3 p = uLo + aP * uSize; gl_Position = uMVP * vec4(p, 1.); vN = uRot * aN; vV = uEyeRel - uRot * p * uScale; vAo = aMA.y / 255.; vM = int(aMA.x + .5); }`;
+const FS_PIECE = `#version 300 es
+precision highp float;
+in vec3 vN, vV; in float vAo; flat in int vM; out vec4 o;
+uniform vec3 uPal[12]; uniform vec2 uPR[12]; uniform vec3 uSun; uniform float uLit, uGhost, uDpr;
+void main(){
+  if (uGhost > .5 && mod(floor(gl_FragCoord.x / uDpr / 2.) + floor(gl_FragCoord.y / uDpr / 2.), 2.) < 1.) discard;   // not dropped yet: seen through, like a screen
+  vec3 base = uPal[vM]; float rough = uPR[vM].x, metal = uPR[vM].y;
+  vec3 N = normalize(vN), V = normalize(vV); if (dot(N, V) < 0.) N = -N;
+  float ndl = max(dot(N, uSun), 0.), ao = vAo;
+  vec3 sky = mix(vec3(.50, .46, .40), vec3(.52, .60, .76), N.z * .5 + .5);
+  vec3 dif = base * (sky * (.30 + .70 * ao) * 1.1 + vec3(1., .92, .80) * 2.7 * ndl * uLit * (.55 + .45 * ao));
+  vec3 env = mix(vec3(.42, .38, .33), vec3(.80, .86, .96), smoothstep(-.2, .6, reflect(-V, N).z)) * (.4 + .6 * ao);
+  float sp = pow(max(dot(N, normalize(uSun + V)), 0.), mix(180., 10., rough)) * uLit;
+  vec3 c = mix(dif + env * .05 * (1. - rough) + vec3(1., .95, .88) * sp * .5 * (1. - rough), base * env * 1.5 + vec3(1., .95, .88) * sp * 2., metal);
+  c = pow(1. - exp(-c * 1.25), vec3(1. / 2.2));
+  if (uGhost > .5) c = mix(c, vec3(dot(c, vec3(.33))), .6);
+  o = vec4(c, 1.);
+}`;
+const VS_DOTS = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aInfo;   // size (km), kind: 0 walked, 1 planned, 2 planned (gentler spot), rank along its leg 0..1
+uniform mat4 uVP; uniform float uScale, uDpr, uWalk, uFrom, uTo, uFront; uniform vec2 uPlan, uCenter;
+out float vKind, vShow, vLens;
+void main(){
+  gl_Position = uVP * vec4(aPos, 1.);
+  float px = aInfo.x * uScale / gl_Position.w, minPx = aInfo.y < .5 ? 4.6 : 3.6;
+  gl_PointSize = clamp(px, minPx, 13.) * uDpr;
+  float upto = aInfo.y < .5 ? uWalk : (aInfo.y < 1.5 ? uPlan.x : uPlan.y);
+  vKind = aInfo.y; vShow = step(aInfo.z, upto - 1e-4);
+  vLens = mix(uFrom, uTo, 1. - smoothstep(uFront - .24, uFront + .24, distance(aPos.xy, uCenter)));   // each step takes the colour of the face it lies on
+  gl_Position.z -= 5e-4 * gl_Position.w;
+}`;
+const FS_DOTS = `#version 300 es
+precision highp float;
+in float vKind, vShow, vLens; out vec4 o;
+void main(){
+  if (vShow < .5) discard;
+  float d = length(gl_PointCoord - .5) * 2., w = fwidth(d);
+  float disc = 1. - smoothstep(1. - 1.5 * w, 1., d);
+  vec3 ink = vec3(.075, .073, .07), ivory = vec3(.97, .95, .89);
+  vec3 fill = mix(ink, ivory, vLens), edge = mix(ivory, ink, vLens);
+  if (vKind < .5) {                                 // a step taken: a full dot, with a contrasting rim once on the ground
+    float core = 1. - smoothstep(.62 - w, .62 + w, d);
+    o = vec4(mix(edge, fill, core), disc * mix(core, 1., vLens));
+  }
+  else { float hole = smoothstep(.42 - w, .42 + w, d); o = vec4(fill, disc * hole * .9); }
+}`;
+const VS_TABLE = `#version 300 es
+layout(location=0) in vec2 aXY; uniform mat4 uVP; uniform float uBase; out vec2 vXY;
+void main(){ vXY = aXY; gl_Position = uVP * vec4(aXY, uBase, 1.); }`;
+const FS_TABLE = `#version 300 es
+precision highp float;
+in vec2 vXY; out vec4 o; uniform vec2 uSize;
+void main(){
+  vec2 p = abs(vXY - uSize * .5 - vec2(.42, -.14)) - uSize * .5;
+  float d = length(max(p, 0.)) + min(max(p.x, p.y), 0.);
+  o = vec4(.07, .065, .06, (1. - smoothstep(-.5, 2.2, d)) * .26);
+}`;
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[name] = gl.getUniformLocation(p, name); }
+  return { p, u };
+}
+function texture(img, repeat) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  return t;
+}
+
+// ---------------------------------------------------------------- loading
+async function image(src) { const im = new Image(); im.src = src; await im.decode(); return im; }
+async function bytes(src) {                                              // raw bytes kept as the red, green and blue of a PNG: heights, and the pieces' meshes
+  let im;
+  try { im = await createImageBitmap(await (await fetch(src)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
+  catch { im = await image(src); }
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data, o = new Uint8Array(c.width * c.height * 3);
+  for (let i = 0, j = 0; i < d.length; i += 4) { o[j++] = d[i]; o[j++] = d[i + 1]; o[j++] = d[i + 2]; }
+  return o;
+}
+async function heights() {
+  const b = await bytes('hauteur.png'), h = new Float32Array(NX * NY);
+  for (let i = 0; i < NX * NY; i++) h[i] = (b[i * 3] * 256 + b[i * 3 + 1]) / ZS + Z0;
+  return h;
+}
+function buildTerrain() {
+  const per = [];
+  for (let j = 0; j < NX; j++) per.push([0, j]);
+  for (let i = 1; i < NY; i++) per.push([i, NX - 1]);
+  for (let j = NX - 2; j >= 0; j--) per.push([NY - 1, j]);
+  for (let i = NY - 2; i > 0; i--) per.push([i, 0]);
+  const nTop = NX * NY, v = new Float32Array((nTop + per.length * 2) * 4);
+  for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) { const k = (i * NX + j) * 4; v[k] = j * CELL; v[k + 1] = i * CELL; v[k + 2] = (H[i * NX + j] - Z0) / 1000; }
+  per.forEach(([i, j], n) => v.set([j * CELL, i * CELL, (H[i * NX + j] - Z0) / 1000, 1, j * CELL, i * CELL, BASE, 1], (nTop + n * 2) * 4));
+  const idx = new Uint32Array((NX - 1) * (NY - 1) * 6 + per.length * 6); let p = 0;
+  for (let i = 0; i < NY - 1; i++) for (let j = 0; j < NX - 1; j++) { const a = i * NX + j, b = a + 1, c = a + NX, d = c + 1; idx[p++] = a; idx[p++] = b; idx[p++] = d; idx[p++] = a; idx[p++] = d; idx[p++] = c; }
+  for (let n = 0; n < per.length; n++) { const a = nTop + n * 2, b = nTop + ((n + 1) % per.length) * 2; idx[p++] = a; idx[p++] = a + 1; idx[p++] = b + 1; idx[p++] = a; idx[p++] = b + 1; idx[p++] = b; }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  return { vao, count: idx.length };
+}
+function buildPiece(info, b) {                                           // 12 bytes a vertex (place on 16 bits, normal, material, open sky), then triangles on 16 bits
+  const nv = info.verts * 12, idx = new Uint16Array(b.buffer.slice(nv, nv + info.tris * 6));
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, b.subarray(0, nv), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 12, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 12, 6);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, 9);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  return { vao, count: info.tris * 3, lo: info.lo, size: info.hi.map((h, i) => h - info.lo[i]), top: info.hi[2], mid: info.hi.map((h, i) => (h + info.lo[i]) / 2) };
+}
+function along(pts, gap) {                                               // points every gap km along a line, with their rank 0..1
+  const out = []; let total = 0; for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  let acc = 0, next = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (next <= acc + l) { const t = (next - acc) / l; out.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t), next / total]); next += gap; }
+    acc += l;
+  }
+  return out;
+}
+function buildRoute() {
+  const L = M.legs, walked = [...L['START>SEISMO'], ...L['SEISMO>GAS'].slice(1), ...L['GAS>POSITION'].slice(1)], d = [];
+  for (const [x, y, r] of along(walked, 0.034)) d.push(x, y, zk(x, y) + 0.004, 0.009, 0, r);
+  for (const [x, y, r] of along(L['POSITION>CAMERA'], 0.046).slice(1)) d.push(x, y, zk(x, y) + 0.004, 0.009, 1, r);
+  for (const [x, y, r] of along(L['POSITION>CAMERA_ALT'], 0.046).slice(1)) d.push(x, y, zk(x, y) + 0.004, 0.009, 2, r);
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  return { vao, count: d.length / 6 };
+}
+function buildTable() {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-60, -60, 70, -60, -60, 75, 70, 75]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  return { vao };
+}
+
+// ---------------------------------------------------------------- the pieces standing on the ground
+function stand(C) {
+  // From afar a one-metre station would be a speck, so each group is drawn larger than life, at a steady size on screen, and comes down to its true size as the camera gets near.
+  const h = Math.max(C.eye[2] - FLOOR, 0.25), want = lerp(150, 17, clamp(Math.log(h / 0.25) / Math.log(10), 0, 1));   // pixels per metre wished for: figurines up close, small markers from afar
+  for (const [gi, g] of GROUPS.entries()) {
+    const p = spot(g.k), o = [p[0], p[1], zDrawn(p[0], p[1])];
+    const depth = Math.max((o[0] - C.eye[0]) * C.f[0] + (o[1] - C.eye[1]) * C.f[1] + (o[2] - C.eye[2]) * C.f[2], 1e-4);
+    const grow = REDUCE || STILL ? 1 : ease(clamp(view.tagsIn - gi, 0, 1));
+    const s = Math.max(1, want / (innerHeight / (2 * TF * depth * 1000))) * grow, k = s * 0.001;
+    const yaw = Math.atan2(M.dome[1] - p[1], M.dome[0] - p[0]), f0 = [Math.cos(yaw), Math.sin(yaw), 0];          // the group faces the dome
+    Object.assign(g, { o, s, lit: g.k === 'CAMERA' ? sunAt(p[0], p[1]) : (g.lit0 ??= sunAt(p[0], p[1])) });
+    for (const part of g.parts) {                                         // each piece stands on the ground under it and leans with it
+      const away = part.robot ? G.robotSide : null, face = away ? [-away[0], -away[1], 0] : f0;                    // the robot stands on the flattest side of the station, facing it
+      const ax = o[0] + (away ? away[0] * 2.1 : 0) * k, ay = o[1] + (away ? away[1] * 2.1 : 0) * k, e = Math.max(0.012, part.reach * k);
+      let n = [-(zk(ax + e, ay) - zk(ax - e, ay)) / (2 * e), -(zk(ax, ay + e) - zk(ax, ay - e)) / (2 * e), 1]; const nl = Math.hypot(...n); n = n.map(v => v / nl);
+      const fd = face[0] * n[0] + face[1] * n[1]; let x = [face[0] - n[0] * fd, face[1] - n[1] * fd, -n[2] * fd]; const xl = Math.hypot(...x); x = x.map(v => v / xl);
+      part.x = x; part.n = n; part.y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]];
+      part.at = [ax, ay, zDrawn(ax, ay)]; part.top = part.at.map((v, i) => v + n[i] * G.pieces[part.mesh].top * k);
+    }
+    g.top = g.parts[0].top;
+  }
+}
+const ON = { SEISMO: 'on-seismo', GAS: 'on-gas', POSITION: 'on-position', CAMERA: 'on-camera' };   // each piece as it sits on the body
+function socket(k) {                                                    // where a piece sits, or sat, on the robot
+  const r = GROUPS[2].parts[1], m = G.pieces[ON[k]].mid, q = GROUPS[2].s * 0.001;
+  return r.at.map((v, i) => v + (r.x[i] * m[0] + r.y[i] * m[1] + r.n[i] * m[2]) * q);
+}
+function drawPieces(C, mats, scale) {
+  const Pp = G.piece, u = Pp.u; gl.useProgram(Pp.p);
+  gl.uniform3fv(u.uPal, G.pal); gl.uniform2fv(u.uPR, G.palPR); gl.uniform3fv(u.uSun, G.sun); gl.uniform1f(u.uDpr, scale);
+  for (const [gi, g] of GROUPS.entries()) {
+    if (view.tagsIn <= gi || g.s <= 0) continue;
+    const k = g.s * 0.001;
+    for (const part of g.parts) {
+      const t = part.at, { x, y, n } = part, model = [x[0] * k, x[1] * k, x[2] * k, 0, y[0] * k, y[1] * k, y[2] * k, 0, n[0] * k, n[1] * k, n[2] * k, 0, t[0] - C.eye[0], t[1] - C.eye[1], t[2] - C.eye[2], 1];
+      gl.uniformMatrix4fv(u.uMVP, false, new Float32Array(mul(mats.P, mul(mats.R, model))));
+      gl.uniformMatrix3fv(u.uRot, false, new Float32Array([...x, ...y, ...n]));
+      gl.uniform1f(u.uScale, k); gl.uniform3f(u.uEyeRel, C.eye[0] - t[0], C.eye[1] - t[1], C.eye[2] - t[2]); gl.uniform1f(u.uLit, g.lit);
+      // the robot: its bare body, the hood it still wears and, seen from near or when it is the subject, the pieces that have left, drawn as a screen where they sat
+      const empty = part.robot && (view.sel === 'MUE' || g.s < 1.02);
+      const list = part.robot ? [['body', 0], ['on-camera', 0], ...(empty ? [['on-position', 1], ['on-seismo', 1], ['on-gas', 1]] : [])] : [[part.mesh, part.ghost ? 1 : 0]];
+      for (const [name, ghost] of list) {
+        const m = G.pieces[name]; gl.uniform3fv(u.uLo, m.lo); gl.uniform3fv(u.uSize, m.size); gl.uniform1f(u.uGhost, ghost);
+        gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- drawing
+let quality = 1, slow = 0;                                              // the picture gets coarser, never the movement, on a machine that cannot keep up
+const dpr = () => Math.min(devicePixelRatio || 1, COARSE ? 1.5 : 2) * quality;
+function resize() {
+  const w = Math.round(innerWidth * dpr()), h = Math.round(innerHeight * dpr());
+  if (G.canvas.width !== w || G.canvas.height !== h) { G.canvas.width = w; G.canvas.height = h; }
+  view.dirty = true;
+}
+function draw() {
+  const cv = G.canvas, C = camera(cur), scale = cv.height / innerHeight;
+  const above = inside(C.eye[0], C.eye[1]) ? C.eye[2] - zk(C.eye[0], C.eye[1]) : C.eye[2] - BASE;
+  const near = Math.max(0.0004, Math.min(0.05 * cur.dist, 0.25 * Math.max(above, 0.002))), mats = matrices(C, cv.width / cv.height, near, cur.dist * 3 + 40), vp = mats.vp;
+  const mid = hitTerrain(C.eye, C.f); G.midDist = mid ? Math.hypot(mid[0] - C.eye[0], mid[1] - C.eye[1], mid[2] - C.eye[2]) : cur.dist;   // how far the ground is in the middle of the view
+  if (!view.focus || REDUCE || STILL) view.focus = G.midDist;
+  G.C = C; G.vp = vp; stand(C);
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(...PAPER, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  gl.disable(gl.DEPTH_TEST);                                             // the shadow on the table
+  gl.useProgram(G.table.p); gl.uniformMatrix4fv(G.table.u.uVP, false, vp); gl.uniform1f(G.table.u.uBase, BASE); gl.uniform2f(G.table.u.uSize, WKM, LKM);
+  gl.bindVertexArray(G.tableMesh.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);                        // the relief
+  const T = G.terrain, u = T.u; gl.useProgram(T.p);
+  gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uEye, C.eye); gl.uniform3fv(u.uSun, G.sun); gl.uniform3fv(u.uPaper, PAPER);
+  const moving = lens.t < 1, front = moving ? ease(lens.t) * lens.rmax - 0.4 : 1e3;
+  gl.uniform1f(u.uFrom, lens.from); gl.uniform1f(u.uTo, lens.to); gl.uniform1f(u.uFront, front); gl.uniform1f(u.uBand, moving ? Math.sin(Math.PI * lens.t) : 0);
+  gl.uniform2fv(u.uCenter, lens.center); gl.uniform1f(u.uDpr, scale); gl.uniform1f(u.uFocus, view.focus); gl.uniform1f(u.uContours, view.contours); gl.uniform2fv(u.uDome, M.dome); gl.uniform1f(u.uZoneR, M.zoneR);
+  const st = new Float32Array(24).fill(-1), shade = new Float32Array(20); let si = 0;
+  GROUPS.forEach((g, i) => {                                             // each mark lands with its piece
+    if (view.tagsIn <= i) return;
+    st.set([g.o[0], g.o[1], g.parts[0].reach * g.s * 0.0019, byKey[g.k].style], i * 4);
+    for (const part of g.parts) if (!part.ghost) shade.set([part.at[0], part.at[1], part.reach * g.s * 0.001, g.lit > 0.5 ? 1 : 0], si++ * 4);
+  });
+  if (view.walk > 0) st.set([M.start[0], M.start[1], 0.014, 0], 16);
+  if (view.sel === 'CAMERA' && view.cam === null) st.set([M.stations.CAMERA_ALT[0], M.stations.CAMERA_ALT[1], 0.016, 2], 20);
+  gl.uniform4fv(u.uSt, st); gl.uniform4fv(u.uShade, shade);
+  const hv = view.hover; gl.uniform4f(u.uHover, hv ? hv[0] : 0, hv ? hv[1] : 0, 0.02, view.hoverA);
+  [G.relA, G.relB, G.sol, G.grain].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+  gl.uniform1i(u.uRelA, 0); gl.uniform1i(u.uRelB, 1); gl.uniform1i(u.uSol, 2); gl.uniform1i(u.uGrain, 3);
+  gl.bindVertexArray(G.mesh.vao); gl.drawElements(gl.TRIANGLES, G.mesh.count, gl.UNSIGNED_INT, 0);
+
+  drawPieces(C, mats, scale);                                            // the robot and its stations
+
+  gl.enable(gl.BLEND); gl.depthMask(false);                              // the steps of the route
+  const D = G.dots; gl.useProgram(D.p);
+  gl.uniformMatrix4fv(D.u.uVP, false, vp); gl.uniform1f(D.u.uScale, innerHeight / (2 * TF)); gl.uniform1f(D.u.uDpr, scale);
+  gl.uniform1f(D.u.uWalk, view.walk); gl.uniform2fv(D.u.uPlan, view.plan);
+  gl.uniform1f(D.u.uFrom, lens.from); gl.uniform1f(D.u.uTo, lens.to); gl.uniform1f(D.u.uFront, front); gl.uniform2fv(D.u.uCenter, lens.center);
+  gl.bindVertexArray(G.route.vao); gl.drawArrays(gl.POINTS, 0, G.route.count);
+  gl.depthMask(true);
+}
+function project(p) {
+  const m = G.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  return { x: ((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * 0.5 + 0.5) * innerWidth, y: (0.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * 0.5) * innerHeight, front: w > 0 };
+}
+
+// ---------------------------------------------------------------- tags pinned over the map
+const marks = [];
+function buildMarks() {
+  const tags = $('#tags'), stems = $('#stems');
+  for (const s of STATIONS) {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'tag hid ' + (s.cls === 'now' ? 'now' : '');
+    el.innerHTML = `<b>${s.name}</b><i>${s.tag}</i>`; el.setAttribute('aria-label', `${s.name} station, ${s.tag}. Show it.`);
+    el.addEventListener('click', () => select(s.k)); tags.append(el);
+    const lines = ['case', 'ink'].map(c => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', c); stems.append(l); return l; });
+    marks.push({ s, g: GROUPS.find(g => g.k === s.k), el, lines, len: 40, w: 0, h: 0 });
+  }
+  for (const s of STATIONS) {                                            // the same four names, this time where each piece sits or sat on the body
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'tag hid' + (s.cls === 'next' ? '' : ' gone') + (s.cls === 'now' ? ' now' : '');
+    el.innerHTML = `<b>${s.name}</b><i></i>`; el.addEventListener('click', () => select(s.k)); tags.append(el);
+    const lines = ['case', 'ink'].map(c => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', c); stems.append(l); return l; });
+    marks.push({ s, body: true, el, lines, len: 26, w: 0, h: 0 });
+  }
+  G.capStart = Object.assign(document.createElement('span'), { className: 'chip hid', textContent: 'MUÉ walked in from here' });
+  G.capZone = Object.assign(document.createElement('span'), { className: 'chip hid', textContent: 'Closed zone · 2.3 km around the dome' });
+  G.capAlt = Object.assign(document.createElement('span'), { className: 'chip hid', textContent: 'Gentler spot' });
+  G.capBot = Object.assign(document.createElement('button'), { type: 'button', className: 'chip me hid', textContent: 'MUÉ' }); G.capBot.setAttribute('aria-label', 'MUÉ, the body. Show it.'); G.capBot.addEventListener('click', () => select('MUE'));
+  G.bot = Object.assign(document.createElement('div'), { className: 'bot hid' });
+  tags.prepend(G.bot); tags.append(G.capStart, G.capZone, G.capAlt, G.capBot);
+}
+const put = (el, x, y) => { el.style.translate = `${Math.round(x)}px ${Math.round(y)}px`; };
+function layout(snap) {
+  const eye = G.C.eye, high = eye[2] - FLOOR, far = high > 5, placed = [], W = innerWidth;
+  const onBody = view.sel === 'MUE', items = marks.map(m => { const at = m.body ? socket(m.s.k) : m.g.top; return { m, at, q: project(at) }; }).sort((a, b) => b.q.y - a.q.y);
+  let settling = false;
+  for (const { m, at, q } of items) {
+    const i = STATIONS.indexOf(m.s) + (m.body ? 1 : 0), far_ = far && !m.body;
+    m.el.classList.toggle('far', far_); m.el.classList.toggle('on', !m.body && view.sel === m.s.k);
+    if (!m.w || m.far !== far_ || m.stale) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; m.far = far_; m.stale = false; }
+    const shown = q.front && (m.body ? onBody : view.tagsIn > i) && q.x > -40 && q.x < W + 40 && q.y > 0 && q.y < innerHeight + 80;
+    const free = shown && (m.body || unhidden(eye, [at[0], at[1], at[2] + 0.004]));
+    m.el.classList.toggle('hid', !shown); m.el.classList.toggle('dim', shown && !free);
+    const left = i % 2 === 1, flip = left ? q.x - m.w > 12 : q.x + m.w > W - 12;                // one side for each station, so the tags do not pile up
+    let want = 26;
+    for (let n = 0; n < 7; n++) { const r = { x: flip ? q.x - m.w : q.x, y: q.y - want - m.h, w: m.w, h: m.h }; if (!placed.some(o => r.x < o.x + o.w + 6 && r.x + r.w + 6 > o.x && r.y < o.y + o.h + 5 && r.y + r.h + 5 > o.y)) break; want += m.h + 7; }
+    m.len = snap ? want : lerp(m.len, want, 0.2); if (Math.abs(m.len - want) > 0.5) settling = true;
+    placed.push({ x: flip ? q.x - m.w : q.x, y: q.y - want - m.h, w: m.w, h: m.h });
+    m.el.style.transformOrigin = flip ? '100% 100%' : '0 100%'; m.el.classList.toggle('flip', flip); put(m.el, flip ? q.x - m.w : q.x, q.y - m.len - m.h);
+    for (const l of m.lines) { l.setAttribute('x1', q.x); l.setAttribute('x2', q.x); l.setAttribute('y1', q.y); l.setAttribute('y2', q.y - m.len); l.style.opacity = shown ? (free ? '' : 0.3) : 0; }
+  }
+  const s0 = [M.start[0], M.start[1], zk(...M.start)], qs = project(s0);                       // captions
+  G.capStart.classList.toggle('hid', !(qs.front && view.walk > 0.05 && high < 8 && unhidden(eye, [s0[0], s0[1], s0[2] + 0.02])));
+  put(G.capStart, qs.x + 12, qs.y - 10);
+  const az = Math.atan2(eye[0] - M.dome[0], eye[1] - M.dome[1]) + 0.62, zp = [M.dome[0] + M.zoneR * Math.sin(az), M.dome[1] + M.zoneR * Math.cos(az)];
+  const z0 = [zp[0], zp[1], zk(zp[0], zp[1])], qz = project(z0);
+  G.capZone.classList.toggle('hid', !(qz.front && inside(zp[0], zp[1]) && view.contours > 2600 && high > 1 && high < 8 && unhidden(eye, [z0[0], z0[1], z0[2] + 0.02])));
+  put(G.capZone, qz.x + 10, qz.y + 8);
+  const al = M.stations.CAMERA_ALT, qa = project([al[0], al[1], zk(al[0], al[1])]);
+  G.capAlt.classList.toggle('hid', !(qa.front && view.sel === 'CAMERA' && view.cam === null && high < 2));
+  put(G.capAlt, qa.x + 14, qa.y - 9);
+  const rb = GROUPS[2].parts[1], qr = project(rb.at), seen = view.tagsIn > 2 && unhidden(eye, rb.top);   // the robot: a pulse at its feet, its name over its back
+  G.bot.classList.toggle('hid', !(qr.front && seen && !onBody)); put(G.bot, qr.x, qr.y);
+  G.capBot.classList.toggle('hid', !(qr.front && seen && high < 2.6 && !onBody)); put(G.capBot, qr.x + 24, qr.y - 9);
+  // the instruments
+  const pxKm = innerHeight / (2 * TF * view.focus), steps = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10], km = steps.find(s => s * pxKm >= 64) ?? 10;
+  $('#scale-b').style.width = Math.round(km * pxKm) + 'px'; $('#scale-t').textContent = km < 1 ? Math.round(km * 1000) + ' m' : km + ' km';
+  $('#needle').style.transform = `rotate(${-cur.az}rad)`;
+  return settling;
+}
+const metres = v => Math.round(v).toLocaleString('en-US').replace(/,/g, '\u202f') + ' m';
+function readout() {
+  const p = view.hover ?? [cur.tx, cur.ty];
+  $('#read').textContent = inside(p[0], p[1]) ? `${metres(Hm(p[0], p[1]))} · ${Math.round(slopeDeg(p[0], p[1]))}° slope` : '';
+}
+
+// ---------------------------------------------------------------- stations: list, sheet, the decision
+function buildDrops() {
+  const ol = $('#drops');
+  for (const s of STATIONS) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'drop ' + s.cls; b.dataset.k = s.k;
+    b.innerHTML = `<i class="st"></i><img src="${s.img}" alt=""><span><b>${s.name}</b><span class="w">${s.when}</span></span><time>${s.at}</time>`;
+    b.addEventListener('click', () => select(s.k)); li.append(b); ol.append(li);
+  }
+  const li = document.createElement('li'), b = document.createElement('button');   // and the body they came from
+  b.type = 'button'; b.className = 'drop body now'; b.dataset.k = 'MUE';
+  b.innerHTML = `<i class="st"></i><img src="mue-body.png" alt=""><span><b>MUÉ</b><span class="w">The body · carries 1 of 4</span></span><time></time>`;
+  b.addEventListener('click', () => select('MUE')); li.append(b); ol.append(li);
+}
+const walkLength = pts => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) * 1000;
+const robotAt = () => { const p = M.stations.POSITION, d = G.robotSide; return [p[0] + d[0] * 0.0021, p[1] + d[1] * 0.0021]; };
+function bodyParts(on) { for (const [id, show] of [['parts', on], ['facts-body', on], ['facts-st', !on], ['cut', !on], ['sh-nav', !on]]) $('#' + id).hidden = !show; if (on) $('#call').hidden = true; }
+function fillBody() {                                                    // the body: which pieces are still on it, and how far each of the others now is
+  const r = robotAt(), L = M.legs, ol = $('#parts'); ol.textContent = ''; bodyParts(true);
+  $('#sh-drop').textContent = 'The body'; $('#sh-name').textContent = 'MUÉ'; $('#sh-was').textContent = 'One piece still on it, three on the volcano'; $('#sh-img').src = 'mue-body.png';
+  $('#sh-since').textContent = 'Standing beside Position'; $('#sh-state').className = 'state now'; $('#sh-does').textContent = 'What is left of it walks on to the last drop, then back out of the zone.';
+  const left = walkLength(L[view.cam === 'alt' ? 'POSITION>CAMERA_ALT' : 'POSITION>CAMERA']);
+  for (const s of STATIONS) {
+    const p = spot(s.k), far = Math.hypot(p[0] - r[0], p[1] - r[1]) * 1000, line = s.cls === 'next' ? `Still on the head · ${metres(left)} to walk to its spot` : s.cls === 'now' ? `Leaving now · ${metres(far)} from the body` : `Left at ${s.at} · ${metres(far)} from the body`;
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'part ' + s.cls;
+    b.innerHTML = `<i class="st"></i><span><b>${s.name}</b><span class="w">${line}</span></span><span aria-hidden="true">→</span>`; b.setAttribute('aria-label', `${s.name}. ${line}. Go to it.`);
+    b.addEventListener('click', () => select(s.k)); li.append(b); ol.append(li);
+    const m = marks.find(m => m.body && m.s === s); m.el.lastChild.textContent = s.cls === 'next' ? 'Still carried' : s.cls === 'now' ? `Leaving · ${metres(far)} away` : `Left ${s.at} · ${metres(far)} away`; m.stale = true;
+  }
+  $('#b-walked').textContent = metres(walkLength(L['START>SEISMO']) + walkLength(L['SEISMO>GAS']) + walkLength(L['GAS>POSITION'])); $('#b-left').textContent = metres(left);
+  $('#b-alt').textContent = metres(Hm(r[0], r[1])); $('#b-slope').textContent = Math.round(slopeDeg(r[0], r[1])) + '°';
+}
+function bodyView() {                                                    // three-quarters on the robot, from whichever side leaves the camera clear of the ground
+  const r = robotAt(), d = G.robotSide, tz = zk(r[0], r[1]) + 0.0006, dist = innerWidth < 880 ? 0.014 : 0.0085, el = 0.2; let best = 0, top = -1e9;
+  for (const turn_ of [0.9, -0.9]) { const az = Math.atan2(d[0], d[1]) + turn_, eye = [r[0] - Math.sin(az) * dist, r[1] - Math.cos(az) * dist, tz + Math.sin(el) * dist], clear = eye[2] - zk(eye[0], eye[1]); if (clear > top) { top = clear; best = az; } }
+  return { tx: r[0], ty: r[1], tz, dist, az: best, el };
+}
+const compass = deg => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+function drawProfile(p) {                                                // the ground between the station and the dome, cut along the line of sight
+  const d = M.dome, L = Math.hypot(d[0] - p[0], d[1] - p[1]) * 1000, n = 72, hs = [];
+  for (let i = 0; i <= n; i++) hs.push(Hm(lerp(p[0], d[0], i / n), lerp(p[1], d[1], i / n)));
+  const a = hs[0] + 1.5, b = hs[n] + 6, lo = Math.min(...hs), hi = Math.max(...hs, a, b), W = 300, top = 10, bot = 60, sx = W / L;
+  const ex = Math.min(2, (bot - top) / Math.max((hi - lo) * sx, 1e-6)), y = h => (bot - (h - lo) * sx * ex).toFixed(1), clear = sees(p, d), ink = '#373739';
+  const line = hs.map((h, i) => `${i ? 'L' : 'M'}${(i / n * W).toFixed(1)} ${y(h)}`).join('');
+  $('#profile').innerHTML = `<path d="${line}L${W} 68L0 68Z" fill="#E4E4E7"/><path d="${line}" fill="none" stroke="${ink}" stroke-width="1.2"/>
+    <line x1="0" y1="${y(a)}" x2="${W}" y2="${y(b)}" stroke="${clear ? ink : '#C22B1F'}" stroke-width="1" stroke-dasharray="3 3"/>
+    <rect x="-2.5" y="${y(a) - 2.5}" width="5" height="5" fill="${ink}"/><circle cx="${W}" cy="${y(b)}" r="2.6" fill="#fff" stroke="${ink}" stroke-width="1.2"/>
+    <text x="0" y="78">Station</text><text x="${W}" y="78" text-anchor="end">Dome · ${Math.round(L)} m</text>`;
+  $('#profile-c').textContent = `The ground between the station and the dome${ex > 1.95 ? ', heights doubled' : Math.abs(ex - 1) > 0.05 ? `, heights ×${ex.toFixed(1)}` : ''}. The dashed line is the line of sight${clear ? '.' : ', cut by the ground.'}`;
+}
+function fillSheet() {
+  const s = byKey[view.sel]; if (!s) return;
+  bodyParts(false);
+  const p = spot(s.k), i = STATIONS.indexOf(s), slope = slopeDeg(p[0], p[1]), t = slope * Math.PI / 180, len = Math.min(28, 15 / Math.max(Math.sin(t), 0.01));
+  $('#sh-drop').textContent = `Drop ${i + 1} of 4`; $('#sh-name').textContent = s.name; $('#sh-was').textContent = s.was; $('#sh-img').src = s.img; $('#sh-does').textContent = s.does;
+  $('#sh-since').textContent = s.since; $('#sh-state').className = 'state ' + s.cls;
+  $('#f-alt').textContent = metres(Hm(p[0], p[1])); $('#f-slope').textContent = Math.round(slope) + '°';
+  $('#f-tilt').setAttribute('x2', (1 + len * Math.cos(t)).toFixed(1)); $('#f-tilt').setAttribute('y2', (16 - len * Math.sin(t)).toFixed(1));
+  $('#f-dome').textContent = metres(Math.hypot(p[0] - M.dome[0], p[1] - M.dome[1]) * 1000); $('#f-los').textContent = sees(p, M.dome) ? 'Yes' : 'No';
+  drawProfile(p);
+  const prev = STATIONS[(i + 3) % 4], next = STATIONS[(i + 1) % 4];
+  $('#sh-prev').textContent = '← ' + prev.name; $('#sh-prev').onclick = () => select(prev.k);
+  $('#sh-next').textContent = next.name + ' →'; $('#sh-next').onclick = () => select(next.k);
+  const call = $('#call'); call.hidden = s.k !== 'CAMERA';
+  if (s.k === 'CAMERA') {
+    const a = M.stations.CAMERA, b = M.stations.CAMERA_ALT, row = $('#call-row'); row.textContent = '';
+    const add = (label, solid, fn) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (solid ? ' solid' : ''); bt.textContent = label; bt.onclick = fn; row.append(bt); };
+    if (view.cam === null) {
+      $('#call-h').textContent = "The camera's spot is too steep";
+      $('#call-p').textContent = `It slopes ${Math.round(slopeDeg(a[0], a[1]))}°. MUÉ suggests gentler ground ${Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 100) * 10} m to the ${compass(Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI)}, at ${Math.round(slopeDeg(b[0], b[1]))}°, with the dome still in sight.`;
+      add('Use the gentler spot', true, () => choose('alt')); add('Keep this spot', false, () => choose('keep'));
+    } else {
+      $('#call-h').textContent = view.cam === 'alt' ? 'Camera goes to the gentler spot' : 'Camera stays on the steep spot';
+      $('#call-p').textContent = view.cam === 'alt' ? 'The route to it has been redrawn on the map.' : 'MUÉ will try the slope as planned.';
+      add('Undo', false, () => choose(null));
+    }
+  }
+}
+function choose(c) { view.cam = c; view.dirty = true; fillSheet(); save(); }
+function stationView(k) {                                               // a low view of the station, from open ground, facing the dome when the relief allows
+  const p = spot(k), d = M.dome, dist = innerWidth < 880 ? 2.3 : 1.35, el = 0.15, base = Math.atan2(d[0] - p[0], d[1] - p[1]);
+  const g = [p[0], p[1], zk(p[0], p[1]) + 0.01]; let best = base, top = -1e9;
+  for (const off of [0.4, -0.4, 0, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, 2.6, -2.6, Math.PI]) {
+    const az = base + off, ce = Math.cos(el), eye = [p[0] - Math.sin(az) * ce * dist, p[1] - Math.cos(az) * ce * dist, g[2] + Math.sin(el) * dist];
+    const above = inside(eye[0], eye[1]) ? eye[2] - zk(eye[0], eye[1]) : 1, score = (above > 0.04 ? 1 : above * 20) + (unhidden(eye, g) ? 2 : 0) - Math.abs(off) * 0.25;
+    if (score > top) { top = score; best = az; }
+  }
+  return { tx: p[0], ty: p[1], dist, az: best, el };
+}
+function select(k, quiet) {
+  view.sel = k; const sheet = $('#sheet');
+  for (const b of document.querySelectorAll('.drop')) b.setAttribute('aria-current', b.dataset.k === k ? 'true' : 'false');
+  sheet.hidden = !k; $('#about').hidden = !!k;
+  if (k) { k === 'MUE' ? fillBody() : fillSheet(); sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in'); flyTo(k === 'MUE' ? bodyView() : stationView(k), k === 'MUE' ? 2.4 : 1.9); }
+  if (!quiet) { try { location.hash = k ? k.toLowerCase() : 'volcano'; } catch {} }
+  view.dirty = true; save();
+}
+function setLens(mode) {
+  lens.mode = mode;
+  for (const m of ['auto', 'model', 'ground']) $('#lens-' + m).setAttribute('aria-checked', m === mode ? 'true' : 'false');
+  view.dirty = true; save();
+}
+
+// ---------------------------------------------------------------- hands on the map
+// Holding the button and dragging slides the camera level over the ground: nothing else changes, so nothing seems to zoom. Only the wheel (or a pinch) zooms.
+function bind() {
+  const cv = G.canvas, pts = new Map(); let grab = null, pinch = null, lastMove = 0, moved = false;
+  const used = () => { if (!moved) { moved = true; $('#hint').classList.add('gone'); } fly = null; spin = null; };
+  const turning = e => e.button === 2 || e.shiftKey || e.altKey || e.ctrlKey;
+  const under = (x, y) => { const C = camera(cur), d = rayAt(C, x, y); return { C, d, hit: hitTerrain(C.eye, d) }; };
+  const middle = () => under(innerWidth * (1 + view.shift[0]) / 2, innerHeight * (1 - view.shift[1]) / 2).hit ?? [cur.tx, cur.ty, cur.tz];
+  const zoomAt = (k, x, y) => {                                          // towards the point of the ground under the pointer, which stays under it
+    used(); const { C, hit } = under(x, y);
+    if (hit) { const far = Math.hypot(hit[0] - C.eye[0], hit[1] - C.eye[1], hit[2] - C.eye[2]); k = Math.max(k, NEAREST / far); }
+    k = clamp(k, 0.004 / goal.dist, 60 / goal.dist);
+    if (hit) { goal.tx = hit[0] + (goal.tx - hit[0]) * k; goal.ty = hit[1] + (goal.ty - hit[1]) * k; goal.tz = hit[2] + (goal.tz - hit[2]) * k; }
+    goal.dist *= k; clampGoal(); view.dirty = true; save();
+  };
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); used(); vel = [0, 0]; Object.assign(goal, cur);
+    if (pts.size === 1) {
+      const { C, d, hit } = under(e.clientX, e.clientY), p = hit ?? hitPlane(C.eye, d, cur.tz);
+      const depth = p ? clamp((p[0] - C.eye[0]) * C.f[0] + (p[1] - C.eye[1]) * C.f[1] + (p[2] - C.eye[2]) * C.f[2], 0.002, 40) : cur.dist, k = 2 * TF * depth / innerHeight;
+      // one pixel of drag is worth this much ground, sideways and forwards, fixed for the whole drag so the map moves evenly
+      grab = { turn: turning(e), pivot: hit ?? [cur.tx, cur.ty, cur.tz], kx: k, ky: k / Math.max(-d[2], 0.6) };   // forwards is held back at low angles, where the ground would otherwise rush in
+      dragging = true; cv.classList.add('drag');
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; grab = null;
+      pinch = { d: Math.hypot(b.x - a.x, b.y - a.y), a: Math.atan2(b.y - a.y, b.x - a.x), y: (a.y + b.y) / 2, pivot: under((a.x + b.x) / 2, (a.y + b.y) / 2).hit ?? [cur.tx, cur.ty, cur.tz] };
+    }
+    view.dirty = true;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) {                                         // just looking: read the ground under the pointer
+      if (e.pointerType === 'mouse') { const { hit } = under(e.clientX, e.clientY); view.hover = hit && inside(hit[0], hit[1]) ? hit : null; readout(); view.dirty = true; }
+      return;
+    }
+    const was = pts.get(e.pointerId), dx = e.clientX - was.x, dy = e.clientY - was.y; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1 && grab) {
+      if (grab.turn) orbit(grab.pivot, dx * 0.006, dy * 0.005);
+      else {
+        const r = [Math.cos(goal.az), -Math.sin(goal.az)], f = [Math.sin(goal.az), Math.cos(goal.az)];
+        const mx = -r[0] * dx * grab.kx + f[0] * dy * grab.ky, my = -r[1] * dx * grab.kx + f[1] * dy * grab.ky;
+        const now = performance.now(), dt = Math.max((now - lastMove) / 1000, 0.008); lastMove = now;
+        vel = [lerp(vel[0], mx / dt, 0.5), lerp(vel[1], my / dt, 0.5)];
+        goal.tx += mx; goal.ty += my;
+      }
+    } else if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x), y = (a.y + b.y) / 2;
+      orbit(pinch.pivot, -turn(ang - pinch.a), (y - pinch.y) * 0.005); zoomAt(pinch.d / Math.max(d, 1), (a.x + b.x) / 2, y);
+      pinch = { ...pinch, d, a: ang, y };
+    }
+    clampGoal(); view.dirty = true;
+  });
+  const up = e => {
+    const turned = grab?.turn; pts.delete(e.pointerId); pinch = null; grab = null;
+    if (!pts.size) { dragging = false; cv.classList.remove('drag'); if (turned || performance.now() - lastMove > 90) vel = [0, 0]; const m = Math.hypot(...vel), cap = view.focus * 1.5; if (m > cap) vel = vel.map(v => v * cap / m); save(); }
+    view.dirty = true;
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { view.hover = null; readout(); view.dirty = true; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 32 : 1), -240, 240) * 0.0016), e.clientX, e.clientY); }, { passive: false });
+  cv.addEventListener('keydown', e => {
+    const step = view.focus * 0.09, f = [Math.sin(goal.az), Math.cos(goal.az)], r = [f[1], -f[0]], k = e.key;
+    const move = (a, b) => { used(); goal.tx += (f[0] * a + r[0] * b) * step; goal.ty += (f[1] * a + r[1] * b) * step; };
+    const swing = a => { used(); spin = { pivot: middle(), left: a, tilt: 0 }; };
+    if (k === 'ArrowUp') move(1, 0); else if (k === 'ArrowDown') move(-1, 0); else if (k === 'ArrowLeft') move(0, -1); else if (k === 'ArrowRight') move(0, 1);
+    else if (k === 'q' || k === 'Q') swing(-0.3); else if (k === 'e' || k === 'E') swing(0.3);
+    else if (k === '+' || k === '=') zoomAt(0.8, innerWidth / 2, innerHeight / 2); else if (k === '-' || k === '_') zoomAt(1.25, innerWidth / 2, innerHeight / 2);
+    else if (k === 'PageUp') { used(); spin = { pivot: middle(), left: 0, tilt: 0.12 }; } else if (k === 'PageDown') { used(); spin = { pivot: middle(), left: 0, tilt: -0.12 }; } else return;
+    e.preventDefault(); clampGoal(); view.dirty = true; save();
+  });
+  $('#zin').addEventListener('click', () => zoomAt(0.7, innerWidth / 2, innerHeight / 2));
+  $('#zout').addEventListener('click', () => zoomAt(1.43, innerWidth / 2, innerHeight / 2));
+  $('#north').addEventListener('click', () => { used(); spin = { pivot: middle(), left: turn(0 - goal.az), tilt: 0 }; view.dirty = true; });
+  for (const id of ['#whole', '#sh-close']) $(id).addEventListener('click', () => { select(null); flyTo(overview(), 2.1); });
+  for (const m of ['auto', 'model', 'ground']) $('#lens-' + m).addEventListener('click', () => setLens(m));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && view.sel) { select(null); } });
+  addEventListener('resize', resize);
+  addEventListener('hashchange', () => { const k = location.hash.slice(1).toUpperCase(); if ((byKey[k] || k === 'MUE') && view.sel !== k) select(k, true); else if (k === 'VOLCANO' && view.sel) { select(null, true); flyTo(overview()); } });
+}
+
+// ---------------------------------------------------------------- time
+let intro = null, last = 0;
+function update(dt) {
+  let busy = false;
+  if (intro) {                                                           // opening: the model is drawn, the walk is traced, the pieces and their tags land
+    intro.t += dt; const t = intro.t; busy = true;
+    view.contours = lerp(600, 2700, ease(clamp(t / 1.7, 0, 1))); view.walk = ease(clamp((t - 1.0) / 1.3, 0, 1)); view.plan = [ease(clamp((t - 2.1) / 0.5, 0, 1)), 0];
+    view.tagsIn = clamp((t - 2.0) / 0.22, 0, 5);
+    if (t > 3.4) { intro = null; view.contours = 3000; view.walk = 1; view.tagsIn = 5; }
+  }
+  const camT = view.cam === 'alt' ? 1 : 0;                               // the camera's spot and its route follow the decision
+  if (view.camAt !== camT) { view.camAt = REDUCE || STILL ? camT : clamp(view.camAt + Math.sign(camT - view.camAt) * dt / 0.9, 0, 1); busy = true; if (view.sel === 'CAMERA') fillSheet(); if (view.sel === 'MUE') fillBody(); }
+  if (!intro) view.plan = [1 - ease(clamp(view.camAt * 2, 0, 1)), ease(clamp(view.camAt * 2 - 1, 0, 1))];
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / fly.dur); const e = ease(fly.t), a = fly.a, b = fly.b; busy = true;
+    goal.tx = lerp(a.tx, b.tx, e); goal.ty = lerp(a.ty, b.ty, e); goal.tz = lerp(a.tz, b.tz, e); goal.el = lerp(a.el, b.el, e); goal.az = a.az + turn(b.az - a.az) * e;
+    goal.dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), e)) + Math.sin(Math.PI * e) * fly.lift;
+    if (fly.t >= 1) { fly = null; save(); }
+  } else if (spin) {                                                     // a turn asked from the keyboard or the needle, taken in small steps about the same point
+    const k = REDUCE ? 1 : 1 - Math.exp(-dt * 7), a = spin.left * k, b = spin.tilt * k; orbit(spin.pivot, a, b); spin.left -= a; spin.tilt -= b; clampGoal(); busy = true;
+    if (Math.abs(spin.left) + Math.abs(spin.tilt) < 1e-3) spin = null;
+  } else if (!dragging && Math.hypot(...vel) > 0.0004) {                 // the map keeps gliding after the hand lets go
+    goal.tx += vel[0] * dt; goal.ty += vel[1] * dt; const k = Math.exp(-dt * 4.2); vel = [vel[0] * k, vel[1] * k]; clampGoal(); busy = true;
+  }
+  const k = REDUCE ? 1 : 1 - Math.exp(-dt * (dragging ? 20 : 8.5)), before = [cur.tx, cur.ty, cur.tz, cur.dist, cur.az, cur.el];
+  cur.tx = lerp(cur.tx, goal.tx, k); cur.ty = lerp(cur.ty, goal.ty, k); cur.tz = lerp(cur.tz, goal.tz, k); cur.el = lerp(cur.el, goal.el, k); cur.az += turn(goal.az - cur.az) * k;
+  cur.dist = Math.exp(lerp(Math.log(cur.dist), Math.log(goal.dist), k));
+  const eye = camera(cur).eye;                                           // the camera never goes under the ground: it is lifted, level, by what is missing
+  if (inside(eye[0], eye[1])) { const need = zk(eye[0], eye[1]) + clamp(0.08 * cur.dist, 0.0006, 0.03) - eye[2]; if (need > 0) { cur.tz += need; if (!fly) goal.tz += need; } }
+  const after = [cur.tx, cur.ty, cur.tz, cur.dist, cur.az, cur.el];
+  if (before.some((v, i) => Math.abs(v - after[i]) > 1e-6)) busy = true;
+  if (G.midDist && Math.abs(view.focus - G.midDist) > view.focus * 0.004) { view.focus = REDUCE ? G.midDist : Math.exp(lerp(Math.log(view.focus), Math.log(G.midDist), 1 - Math.exp(-dt * 4))); busy = true; }
+  const sheet = $('#sheet'), want2 = [0, 0];                              // keep the place looked at in the middle of what the sheet leaves free
+  if (!sheet.hidden) { const r = sheet.getBoundingClientRect(); if (innerWidth < 880) want2[1] = clamp(1 - (r.top + 96) / innerHeight, 0, 0.6); else want2[0] = clamp(r.left / innerWidth - 1, -0.4, 0); }
+  for (const i of [0, 1]) if (Math.abs(view.shift[i] - want2[i]) > 1e-4) { view.shift[i] = REDUCE || STILL ? want2[i] : lerp(view.shift[i], want2[i], 1 - Math.exp(-dt * 5)); busy = true; }
+  const ha = view.hover ? 1 : 0; if (view.hoverA !== ha) { view.hoverA = clamp(view.hoverA + Math.sign(ha - view.hoverA) * dt / 0.18, 0, 1); busy = true; }
+  // which face of the map: the choice, or in Auto how high the camera is above the crater floor (sliding the map never changes that), with some slack so it does not flicker
+  const high = camera(goal).eye[2] - FLOOR;
+  if (high < 1.35) lens.auto = 1; else if (high > 1.8) lens.auto = 0;
+  const want = lens.mode === 'ground' ? 1 : lens.mode === 'model' ? 0 : lens.auto;
+  if (lens.t < 1) { lens.t = Math.min(1, lens.t + dt / 1.9); busy = true; }
+  else if (want !== lens.to && !intro) {
+    lens.from = lens.to; lens.to = want; lens.center = [cur.tx, cur.ty]; lens.t = REDUCE || STILL ? 1 : 0;
+    lens.rmax = Math.max(...[[0, 0], [WKM, 0], [0, LKM], [WKM, LKM]].map(c => Math.hypot(c[0] - cur.tx, c[1] - cur.ty))) + 1.2; busy = true;
+  }
+  $('#lens-model').classList.toggle('showing', lens.to === 0); $('#lens-ground').classList.toggle('showing', lens.to === 1);
+  return busy;
+}
+let wasBusy = false;
+function frame(now) {
+  const raw = (now - last) / 1000, dt = Math.min(raw, 0.1); last = now;
+  const busy = update(dt);
+  if (busy && wasBusy) { slow = raw > 0.036 ? slow + 1 : Math.max(0, slow - 2); if (slow > 20 && quality > 0.5) { quality = Math.max(0.5, quality * 0.8); slow = 0; resize(); } }
+  wasBusy = busy;
+  if (busy || view.dirty) { view.dirty = false; draw(); if (layout()) view.dirty = true; readout(); }
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- keeping the place across reloads
+const hot = window.claude?.hot;
+function save() { hot?.snapshot?.(() => ({ cam: { ...goal }, lens: lens.mode, sel: view.sel, choice: view.cam })); }
+
+// ---------------------------------------------------------------- start
+async function start(kept) {
+  const cv = $('#gl'); G.canvas = cv;
+  gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: STILL });
+  if (!gl) { $('#load').textContent = 'This map needs WebGL 2, which this browser does not offer.'; return; }
+  let relA, relB, sol, grain, kit, meshes;
+  try {
+    [M, H, relA, relB, sol, grain, kit] = await Promise.all([fetch('mission.json').then(r => r.json()), heights(), image('relief-a.png'), image('relief-b.jpg'), image('sol.jpg'), image('grain.jpg'), fetch('pieces.json').then(r => r.json())]);
+    meshes = await Promise.all(Object.values(kit.pieces).map(p => bytes(p.file)));
+  } catch (e) { $('#load').textContent = 'The relief could not be loaded. Reload the page to try again.'; return; }
+  G.terrain = program(VS_TERRAIN, FS_TERRAIN); G.piece = program(VS_PIECE, FS_PIECE); G.dots = program(VS_DOTS, FS_DOTS); G.table = program(VS_TABLE, FS_TABLE);
+  G.relA = texture(relA); G.relB = texture(relB); G.sol = texture(sol); G.grain = texture(grain, true);
+  G.mesh = buildTerrain(); G.route = buildRoute(); G.tableMesh = buildTable();
+  G.pieces = Object.fromEntries(Object.entries(kit.pieces).map(([name, info], i) => [name, buildPiece(info, meshes[i])]));
+  G.pal = new Float32Array(36); G.palPR = new Float32Array(24); kit.palette.forEach((m, i) => { G.pal.set(m.color, i * 3); G.palPR.set([m.rough, m.metal], i * 2); });
+  const az = Math.atan2(0.30, -0.954), el = 24 * Math.PI / 180;           // the low sun the shadows were computed for, in the west-north-west
+  G.sun = [Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el)];
+  { const p = M.stations.POSITION; let best = 1e9;                         // which side of the Position station is flattest, for the robot to stand on
+    for (let a = 0; a < 6.28; a += Math.PI / 12) { const d = [Math.cos(a), Math.sin(a)], rough = slopeDeg(p[0] + d[0] * 0.08, p[1] + d[1] * 0.08) + slopeDeg(p[0] + d[0] * 0.2, p[1] + d[1] * 0.2); if (rough < best) { best = rough; G.robotSide = d; } } }
+  buildMarks(); buildDrops(); bind(); resize(); $('#load').remove();
+  if (COARSE) $('#hint').textContent = 'Drag to move · Pinch to zoom · Two fingers to turn and tilt';
+
+  const hash = location.hash.slice(1).toUpperCase(), ov = overview();
+  Object.assign(goal, ov); Object.assign(cur, ov);
+  if (kept.lens) setLens(kept.lens);
+  if (kept.choice) { view.cam = kept.choice; view.camAt = kept.choice === 'alt' ? 1 : 0; }
+  const keptCam = kept.cam && ['tx', 'ty', 'tz', 'dist', 'az', 'el'].every(k => Number.isFinite(kept.cam[k])) ? kept.cam : null;
+  if (keptCam) { Object.assign(goal, keptCam); Object.assign(cur, keptCam); }
+  const first = byKey[hash] || hash === 'MUE' ? hash : kept.sel;
+  if (STILL) {
+    document.head.append(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' }));
+    window.mue = { cur, goal, lens, view, select, setLens, choose, shot() { update(0); draw(); layout(true); readout(); } }; window.mue.shot(); return;
+  }
+  if (first) { select(first, true); if (keptCam) { fly = null; Object.assign(goal, keptCam); } }
+  else if (!keptCam && !REDUCE) {                                        // a short opening move, from above down to the working view
+    intro = { t: 0 }; view.tagsIn = 0; view.walk = 0; view.plan = [0, 0]; view.contours = 600;
+    const from = { ...ov, dist: ov.dist * 1.3, el: 0.8, az: ov.az - 0.3 };
+    Object.assign(goal, from); Object.assign(cur, from); fly = { a: from, b: ov, t: 0, dur: 3.0, lift: 0 };
+  }
+  last = performance.now(); requestAnimationFrame(frame);
+}
+if (hot?.ready) hot.ready(d => start(d ?? {})); else start(hot?.data ?? {});
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import { ProxySystem } from '@/components/project/DesignSystem';
 import { SystemCloseUp } from '@/components/proxy/Macro';
 import { LivePresence } from '@/components/proxy/Live';
 import { TrustLine } from '@/components/proxy/Art';
-import { BeatHead, Cap, Model, Moment, WeekBar } from '@/components/proxy/Figures';
+import { BeatHead, Cap, Model, Moment } from '@/components/proxy/Figures';
 import { Key, LaptopPhoto, LockScreen, Photo, Region } from '@/components/proxy/Show';
 import { PhoneDuo, Planche } from '@/components/proxy/Hang';
 import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
@@ -21,6 +21,7 @@ import { OndePiece, ProductStage, Sentence, WindowSeat } from '@/components/prox
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import DotText from '@/components/dot/DotText';
+import Rail from '@/components/dot/Rail';
 
 type T = <V,>(fr: V, en: V) => V;
 
@@ -89,6 +90,22 @@ function Note({ label, lede, more, children, className = '' }: { label: string; 
           {children}
         </Why>
       )}
+    </div>
+  );
+}
+
+/**
+ * How every chapter opens, on one axis: its name decodes in dots in the margin (columns 1–3), its claim is set from the
+ * fifth column, and what follows the claim stays on that same edge. Reading the claims alone tells the project.
+ */
+function Chapter({ label, claim, children }: { label: string; claim: string; children?: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 gap-x-3 gap-y-5 md:grid-cols-12">
+      <Note label={label} className="md:col-span-3 md:pt-[9px]" />
+      <div className="md:col-span-8 md:col-start-5">
+        <h2 className={`${HX} max-w-[21ch]`}>{claim}</h2>
+        {children && <div className={`${FT} mt-5 max-w-[440px] text-black/70 md:mt-6`}>{children}</div>}
+      </div>
     </div>
   );
 }
@@ -359,12 +376,29 @@ function Case() {
     <main ref={page} className="px-page relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="Proxy" />
       <ReadingSwitch />
-      <WeekBar moments={moments} label={t('Les moments de la semaine', 'The moments of the week')} />
+      {/* the map of the case, in the right-hand margin. The moments of the week open inside it while the week is read */}
+      <Rail
+        label={t('Les chapitres du projet', 'The project’s chapters')}
+        stops={[
+          { id: 'ouverture', label: 'Proxy' },
+          { id: 'produit', label: t('Le produit', 'The product') },
+          { id: 'essentiel', label: t('L’essentiel', 'The essentials') },
+          { id: 'probleme', label: t('Le problème', 'The problem') },
+          { id: 'modele', label: t('Le modèle', 'The model') },
+          {
+            id: 'semaine',
+            label: t('Une semaine', 'A week'),
+            sub: moments.map((m) => ({ id: m.id, label: `${m.day.split(' ')[0]} ${m.time} · ${m.doing}`, key: ['m1040', 'm1117', 'm1431'].includes(m.id) })),
+          },
+          { id: 'systeme', label: t('Le design system', 'The design system') },
+          { id: 'tests', label: t('Ce que je teste d’abord', 'What I test first') },
+        ]}
+      />
       <noscript>
         <style>{'.px-fold{grid-template-rows:1fr}.px-fold>[data-fold-in]{visibility:visible;-webkit-mask-image:none;mask-image:none}'}</style>
       </noscript>
 
-      <div className="relative">
+      <div id="ouverture" className="relative">
         {/* OPENING — the name, the promise and the object, whole. On a wide screen the photograph stays in place while the text
             leaves with the page; then the screen comes out of the picture and becomes the product itself, at reading size */}
         <div className="px-hero-pin pointer-events-none hidden h-[100svh] px-3 md:block">
@@ -417,6 +451,7 @@ function Case() {
 
         {/* 01 — THE PRODUCT. What it looks like, at once: the real screen, large, and its three states */}
         <ProductStage
+            id="produit"
             labels={{ work: stateLabel.work, wait: stateLabel.wait, stop: stateLabel.stop }}
             screens={{
               work: {
@@ -453,17 +488,18 @@ function Case() {
               'The same thing, closer: the presence, and the sentence that says what it is doing. Never one without the other.'
             )}
           >
-          <Note label={t('Le produit', 'The product')} lede={t('Une interface calme, presque administrative, parce qu’elle manipule de l’argent et des messages.', 'A calm, almost administrative interface, because it handles money and messages.')} />
-          <p className={`${H} mt-8 max-w-[22ch] md:mt-10`}>{t('Un personnage sympathique pousse à faire confiance trop vite : Proxy n’a pas de mascotte.', 'A friendly character makes you trust too fast: Proxy has no mascot.')}</p>
-          <p className={`${FT} mt-4 max-w-[440px] text-black/70`}>{t('La présence de Proxy est une grille de points à trois états, toujours accompagnée d’une phrase.', 'Proxy’s presence is a three-state grid of dots, always paired with a sentence.')}</p>
+          <Chapter label={t('Le produit', 'The product')} claim={t('Une interface calme, presque administrative, parce qu’elle manipule de l’argent et des messages.', 'A calm, almost administrative interface, because it handles money and messages.')}>
+            <p>{t('Un personnage sympathique pousse à faire confiance trop vite : Proxy n’a pas de mascotte. Sa présence est une grille de points à trois états, toujours accompagnée d’une phrase.', 'A friendly character makes you trust too fast: Proxy has no mascot. Its presence is a three-state grid of dots, always paired with a sentence.')}</p>
+          </Chapter>
         </ProductStage>
       </div>
 
       <div className="relative z-10 bg-white">
         <div className="px-2 md:px-3">
           {/* THE ESSENTIALS — the thirty-second read, across the whole width */}
-          <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
-            <div className="text-black/70 md:col-span-5 md:pr-6">
+          <section id="essentiel" className={`grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
+            <Note label={t('L’essentiel', 'The essentials')} className="md:col-span-3 md:row-start-1 md:pt-[9px]" />
+            <div className="text-black/70 md:col-span-5 md:col-start-5 md:row-start-2">
               <p className="max-w-[600px]">
                 {t('Le case suit Léa, designer indépendante, pendant trois semaines avec son agent. 10 écrans et un prototype codé. Les écrans de cette page sont l’interface elle-même, rendue dans le navigateur. ', 'The case follows Léa, a freelance designer, through three weeks with her agent. 10 screens and a coded prototype. The screens on this page are the interface itself, rendered in the browser. ')}
                 <a href="/proxy/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
@@ -475,17 +511,17 @@ function Case() {
                 <p>{t('Les figures sont dessinées d’après les données du prototype. Les photographies, les images générées, les rendus 3D et l’eau calculée en direct sont des images de concept, toujours nommées comme telles : elles mettent le produit en scène, sans montrer un usage réel ni une fonction de plus.', 'The figures are drawn from the prototype’s data. The photographs, the generated images, the 3D renders and the water computed live are concept images, always named as such: they stage the product, without showing a real use or an extra feature.')}</p>
               </Why>
             </div>
-            <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-            <div className="order-first md:col-span-12 md:pb-[4vh]">
-              <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)] md:ml-[calc(33.333%+2px)]">
+            <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:row-start-2" />
+            <div className="md:col-span-8 md:col-start-5 md:row-start-1 md:pb-[4vh]">
+              <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)]">
               {t('Un agent IA se surveille surtout au moment où il agit. Proxy s’occupe de ce qui vient avant, avec des règles par domaine et des demandes de validation, et de ce qui vient après, avec un journal où l’on peut annuler et un bilan chaque semaine. Tout commence sur « Proposer », puis chaque domaine trouve son niveau.', 'An AI agent is mostly supervised while it acts. Proxy deals with what comes before, with rules per domain and approval requests, and with what comes after, with a log you can undo from and a weekly review. Everything starts on “Propose”, then each domain finds its level.')}
             </p>
             </div>
           </section>
 
           {/* 02 — THE PROBLEM: the label in the margin, the sentence on the axis the summary has just set, the figure across the window */}
-          <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
-            <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</p>
+          <section id="probleme" className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
+            <h2 className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('La supervision se joue au moment de l’action. L’avant et l’après restent peu travaillés.', 'Supervision happens at the moment of action. The before and the after get little attention.')}</h2>
             <Note label={t('Le problème', 'The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
               <p>{t('ChatGPT agent demande la permission avant les actions qui ont des conséquences ; Claude dans Chrome fonctionne par autorisations, site par site. L’OWASP classe l’injection de prompt au premier rang des risques des applications LLM.', 'ChatGPT agent asks for permission before actions with consequences; Claude in Chrome works with site-by-site permissions. OWASP ranks prompt injection as the top risk for LLM applications.')}</p>
               <p>{t('Or le bon réglage dépend de la tâche : Léa veut ses factures classées sans qu’on lui demande, mais relire chaque courriel à un nouveau client.', 'Yet the right setting depends on the task: Léa wants her invoices filed without being asked, but to read every email to a new client.')}</p>
@@ -497,7 +533,7 @@ function Case() {
           </section>
 
           {/* 03 — THE MODEL: the label in the margin, the sentence on the axis, the four levels as one ramp across the page */}
-          <div className="-mx-2 pt-24 md:-mx-3 md:pt-[20vh]">
+          <div id="modele" className="-mx-2 pt-24 md:-mx-3 md:pt-[20vh]">
             <Autonomy
               margin={
                 <Note label={t('Le modèle', 'The model')} lede={t('Ce qui se passe entre un déclencheur et une action.', 'What happens between a trigger and an action.')} more={t('La méthode', 'The method')} >
@@ -532,9 +568,9 @@ function Case() {
           </section>
 
           {/* 04 — THE WEEK */}
-          <section className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[16vh] md:pt-[22vh]">
+          <section id="semaine" className="grid grid-cols-1 gap-x-3 gap-y-6 pb-14 pt-24 md:grid-cols-12 md:pb-[16vh] md:pt-[22vh]">
             <Note label={t('Une semaine', 'A week')} className="md:col-span-3 md:pt-[9px]" />
-            <p className={`${H} max-w-[24ch] md:col-span-7 md:col-start-5`}>{t('Trois semaines avec Léa, racontées par le journal de Proxy.', 'Three weeks with Léa, told by Proxy’s log.')}</p>
+            <h2 className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5`}>{t('Trois semaines avec Léa, racontées par le journal de Proxy.', 'Three weeks with Léa, told by Proxy’s log.')}</h2>
           </section>
 
           <div data-beats>
@@ -969,9 +1005,10 @@ function Case() {
 
           {/* 05 — THE SYSTEM. First as a picture: six rules, each shown on the real interface, from very close.
               Then the specimen sheet, for whoever wants to check */}
-          <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-            <Note label={t('Le design system', 'The design system')} lede={t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')} className="md:col-span-3 md:col-start-10 md:row-start-1" />
-            <div className="md:col-span-9 md:col-start-1 md:row-start-1">
+          <section id="systeme" className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+            <Note label={t('Le design system', 'The design system')} className="md:col-span-3 md:row-start-1 md:pt-[9px]" />
+            <h2 className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Blanc, une encre, des gris froids, aucun arrondi. L’orange est réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners. Orange is kept for the irreversible.')}</h2>
+            <div className="md:col-span-9 md:col-start-4 md:row-start-2 md:pt-[6vh]">
             <SystemCloseUp />
             <Why label={t('La planche du système : couleurs, typographie, composants', 'The system sheet: colours, type, components')} className={`${FT} mt-8 md:mt-10`} inner="px-px pb-px pt-10 md:pt-[10vh]">
               <ProxySystem hung />
@@ -994,9 +1031,9 @@ function Case() {
           </section>
 
           {/* 06 — STEPPING BACK: nothing here was tested. What would be, in what order, and what would prove the decisions wrong */}
-          <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
+          <section id="tests" className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:gap-y-10 md:pt-[22vh]">
             <div className="md:col-span-8 md:col-start-5 md:row-start-1">
-              <p className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec des utilisateurs, avant d’ouvrir d’autres domaines.', 'Three bets to check with users, before opening other domains.')}</p>
+              <h2 className={`${HX} max-w-[22ch]`}>{t('Trois paris à vérifier avec des utilisateurs, avant d’ouvrir d’autres domaines.', 'Three bets to check with users, before opening other domains.')}</h2>
             </div>
             <Note label={t('Ce que je teste d’abord', 'What I test first')} more={t('La première version', 'The first version')} className="max-md:order-first md:col-span-3 md:row-start-1 md:pt-[9px]">
               <p>{t('La première version tient en trois domaines où une erreur coûte peu : l’agenda, les fichiers et les achats sous un seuil. Le journal, la pause et « Oublier » sont là dès le départ.', 'The first version covers three domains where mistakes cost little: calendar, files and purchases under a threshold. The log, the pause and “Forget” are there from day one.')}</p>

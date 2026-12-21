@@ -228,3 +228,24 @@ html[data-home-intro='1'] #launch { display: block; animation: launchout 0.3s ea
 @media (min-resolution:3dppx){.pause-cap{max-width:calc(var(--w) * 1px / 3)}}
 /* a photograph in the dark room: its edges melt into the room instead of ending on a hard line */
 .pause-melt{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%)}
+
+/* ── The map of a case (dot/Rail): one point per chapter, in the right-hand margin the page leaves free ── */
+.px-rail { width: 24px; padding: 6px 0; }
+.px-rail ol { list-style: none; margin: 0; padding: 0; }
+.px-rail-stop { position: relative; display: flex; height: 18px; width: 24px; align-items: center; justify-content: flex-end; }
+.px-rail-dot { display: block; width: 5px; height: 5px; margin-right: 3.5px; border-radius: 9999px; background: currentColor; opacity: .26; transition: opacity .38s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.px-rail-stop[data-state='read'] .px-rail-dot { opacity: .85; }
+.px-rail-stop[data-state='here'] .px-rail-dot { opacity: 1; transform: scale(1.6); }
+.px-rail-name { position: absolute; right: 20px; white-space: nowrap; opacity: 0; transform: translateX(6px); pointer-events: none; transition: opacity .3s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+.px-rail:hover .px-rail-name, .px-rail:focus-within .px-rail-name { opacity: .55; transform: none; pointer-events: auto; }
+.px-rail:hover .px-rail-stop[data-state='here'] .px-rail-name, .px-rail:focus-within .px-rail-stop[data-state='here'] .px-rail-name, .px-rail-stop:hover .px-rail-name { opacity: 1; }
+.px-rail-sub { max-height: 0; overflow: hidden; transition: max-height .6s cubic-bezier(.2,.7,.2,1); }
+.px-rail-sub[data-open] { max-height: 180px; }
+.px-rail:hover .px-rail-sub[data-open], .px-rail:focus-within .px-rail-sub[data-open] { overflow: visible; }
+.px-rail-moment { height: 14px; }
+.px-rail-moment .px-rail-dot { width: 3px; height: 3px; margin-right: 4.5px; }
+.px-rail-moment[data-key] .px-rail-dot { width: 4px; height: 4px; margin-right: 4px; }
+.px-rail-moment .px-rail-name { font-size: 12px; }
+.px-rail a:focus-visible { outline: none; }
+.px-rail a:focus-visible .px-rail-dot { opacity: 1; transform: scale(1.9); }
+@media (prefers-reduced-motion: reduce) { .px-rail-dot, .px-rail-name, .px-rail-sub { transition: none; } }

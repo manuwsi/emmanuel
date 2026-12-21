@@ -249,12 +249,14 @@ export function ProductStage({
   note,
   close,
   children,
+  id,
 }: {
+  id?: string;
   labels: Record<Shown, string>;
   screens: Record<Shown, { id: ScreenId; phone: ScreenId; rect: Rect; name: string; label: string; says: string; to?: { id: string; time: string } }>;
   note: ReactNode;
   close: ReactNode;
-  /** what the product is, in words: placed under the screen, on the left */
+  /** what the product is, in words: a row of its own under the screen, on the page's axis */
   children: ReactNode;
 }) {
   const t = useT() as T;
@@ -328,7 +330,7 @@ export function ProductStage({
   const fade = (s: Shown) => `px-swap absolute inset-0 ${s === st ? '' : 'pointer-events-none opacity-0'}`;
 
   return (
-    <section ref={root} data-world="stage" className="px-moment relative z-[5] px-2 md:px-3" aria-label={t('Le produit : trois écrans, les trois états de Proxy', 'The product: three screens, Proxy’s three states')}>
+    <section ref={root} id={id} data-world="stage" className="px-moment relative z-[5] px-2 md:px-3" aria-label={t('Le produit : trois écrans, les trois états de Proxy', 'The product: three screens, Proxy’s three states')}>
       {/* the screen in use, and the three states as a contact strip */}
       {/* one group, in the middle of the window whatever its width: the screen as large as the height allows, the strip
           next to it at a quarter of its width */}
@@ -394,7 +396,8 @@ export function ProductStage({
       {/* what it is, in words, in the margin; next to them, across the rest of the window, the presence and its sentence
           seen from closer. One row, edge to edge, under the screen that sits in the middle */}
       <div className="grid grid-cols-1 items-start gap-x-3 gap-y-10 pb-4 pt-12 md:grid-cols-12 md:pt-[13svh]">
-        <div className="md:col-span-6 min-[1400px]:col-span-3">{children}</div>
+        {/* the chapter's words, on the page's one axis: its name in the margin, its sentence from the fifth column */}
+        <div className="md:col-span-12">{children}</div>
         {/* on a phone the three states are not chosen, they are read: the screen above is Proxy at work; here are the two others,
             the top of the same phone screen, at its size */}
         <div className="space-y-10 md:hidden">

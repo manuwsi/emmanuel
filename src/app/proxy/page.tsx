@@ -457,7 +457,7 @@ function Case() {
               </p>
               <Why label={t('Le point de départ, et la nature des images', 'The starting point, and what the pictures are')} className="mt-3">
                 <p>{t('Les agents IA savent déjà agir à notre place, mais rien ne permet de régler jusqu’où, ni de vérifier après coup ce qu’ils ont fait. Proxy part d’un parti pris : la confiance ne s’accorde pas d’office, elle se règle domaine par domaine et se gagne à l’usage.', 'AI agents can already act on our behalf, but nothing lets you set how far they go, or check afterwards what they did. Proxy starts from one stance: trust is never granted up front, it is set domain by domain and earned through use.')}</p>
-                <p>{t('Les figures sont dessinées d’après les données du prototype. Les photographies, les images générées, les rendus 3D et l’eau calculée en direct sont des images de concept, toujours nommées comme telles : elles mettent le produit en scène, sans montrer un usage réel ni une fonction de plus.', 'The figures are drawn from the prototype’s data. The photographs, the generated images, the 3D renders and the water computed live are concept images, always named as such: they stage the product, without showing a real use or an extra feature.')}</p>
+                <p>{t('Les figures sont dessinées d’après les données du prototype. Les photographies, les images générées, les rendus 3D et l’eau calculée en direct sont des images de concept : elles mettent le produit en scène, sans montrer un usage réel ni une fonction de plus.', 'The figures are drawn from the prototype’s data. The photographs, the generated images, the 3D renders and the water computed live are concept images: they stage the product, without showing a real use or an extra feature.')}</p>
               </Why>
             </div>
             <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
@@ -708,7 +708,7 @@ function Case() {
                 <>
                   <Photo src="/proxy/photo-pause-v4.jpg" alt={t('Proxy en pause sur le téléphone, après le courriel suspect', 'Proxy paused on the phone, after the suspicious email')} sizes="100vw" />
                   <div className="-mx-2">
-                    <Sentence>{t('Le courriel de l’imprimerie, imprimé. La lumière s’arrête sur la phrase écrite pour l’assistant.', 'The printer’s email, printed out. The light stops on the sentence written for the assistant.')}</Sentence>
+                    <Sentence />
                   </div>
                   <Region id="m-pause" rect={R.phonePause} min={0} label={t('Proxy sur téléphone : la pause', 'Proxy on a phone: the pause')} />
                 </>
@@ -736,7 +736,6 @@ function Case() {
                     </div>
                   }
                 >
-                  {t('Le courriel de l’imprimerie, imprimé. La lumière s’arrête sur la phrase écrite pour l’assistant.', 'The printer’s email, printed out. The light stops on the sentence written for the assistant.')}
                 </Sentence>
               </Bleed>
               {/* under the strip: what it is. Then what Proxy checked, on the left, and on the right, small, where both sit on the screen */}

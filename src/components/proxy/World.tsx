@@ -21,15 +21,10 @@ export type { Shown };
 
 const DIR = '/proxy/world';
 
-/** Says what kind of picture this is, in the same words everywhere. */
-export function Concept({ how, children, className = '', light = false }: { how: string; children?: ReactNode; className?: string; light?: boolean }) {
-  const t = useT() as T;
-  return (
-    <p className={`${FT} max-w-[440px] ${light ? 'text-white/60' : 'text-black/60'} ${className}`}>
-      <span className={light ? 'text-white' : 'text-[#0a0a0a]'}>{t('Image de concept', 'Concept image')}</span> · {how}
-      {children && <>. {children}</>}
-    </p>
-  );
+/** The line under a concept image, when it has something to add. What the pictures are is said once, in the page's opening note. */
+export function Concept({ children, className = '', light = false }: { how?: string; children?: ReactNode; className?: string; light?: boolean }) {
+  if (!children) return null;
+  return <p className={`${FT} max-w-[440px] ${light ? 'text-white/60' : 'text-black/60'} ${className}`}>{children}</p>;
 }
 
 const ORDER: Shown[] = ['work', 'wait', 'stop'];
@@ -510,7 +505,7 @@ export function OndePiece({ labels, says, children }: { labels: Record<Shown, st
  * 11:17, the one very close shot of the page: the printed email, wide as the window, the light stopped on the sentence
  * that was written for the assistant. Under it, set over the picture's lower edge, the same sentence in the product.
  */
-export function Sentence({ children, strip }: { children: ReactNode; strip?: ReactNode }) {
+export function Sentence({ children, strip }: { children?: ReactNode; strip?: ReactNode }) {
   const t = useT() as T;
   return (
     <figure data-world="sentence" data-top-dark className="relative">

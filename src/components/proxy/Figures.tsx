@@ -71,7 +71,7 @@ export function Model() {
         {cols.map((col, ci) => (
           <div key={col.h} className={`grid grid-cols-[120px_1fr] items-baseline py-[10px] md:block md:py-4 md:pr-5 ${ci > 0 ? 'border-t border-black/10 md:border-t-0' : ''}`}>
             <p className="text-black/60">
-              <span className="tabular-nums">0{ci + 1}</span> · {col.h}
+              {col.h}
             </p>
             <ul className="space-y-[7px] md:mt-3">
               {col.items.map((it, k) => {

@@ -270,3 +270,7 @@ html.px-lift [data-hero-photo] {
 
 /* the three moments the week turns on are a little larger on the line of the week */
 .px-week-stop[href="#m1040"] .px-week-dot, .px-week-stop[href="#m1117"] .px-week-dot, .px-week-stop[href="#m1431"] .px-week-dot { width: 8px; height: 8px; }
+
+/* A screen set on its pale band needs no edge: the band is its ground. The edge comes back on hover, as the way in. */
+.px-band .px-edge { box-shadow: none; }
+.px-band a:hover > .px-edge, .px-band a:focus-visible > .px-edge { box-shadow: 0 0 0 1px #121212; }

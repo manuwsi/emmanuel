@@ -193,7 +193,7 @@ export function WeekBar({ moments, label }: { moments: Moment[]; label: string }
 export function BeatHead({ m, label }: { m: Moment; label: string }) {
   const stop = m.state === 'stop';
   return (
-    <div className={`${FT} mb-5 flex items-center gap-3 border-t border-[#dcdfe2] pt-3 md:mb-[4vh] md:border-0 md:pt-0`}>
+    <div className={`${FT} mb-5 flex items-center gap-3 md:mb-[4vh]`}>
       {m.state === 'work' ? <LivePresence state="work" size={4} /> : <Presence k={m.state} size={4} />}
       <span className="tabular-nums" style={{ color: stop ? WARN : INK }}>
         {m.day} · {m.time}

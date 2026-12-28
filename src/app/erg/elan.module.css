@@ -46,8 +46,14 @@
 }
 
 /* ───────── Élan, told as one session ───────── */
-.page { }
-.phase { margin: 0 -8px; padding: var(--air) 8px; background: var(--ground); color: var(--ink); --ground: transparent; --ink: #0a0a0a; --air: 13vh; }
+/* a screen is never shown larger than its pixels: the faces are 1040 px wide, the stage ones 2080 */
+.page { --w-cap: 1040px; }
+@media (min-resolution: 1.25dppx) { .page { --w-cap: 832px; } }
+@media (min-resolution: 1.5dppx) { .page { --w-cap: 693px; } }
+@media (min-resolution: 2dppx) { .page { --w-cap: 520px; } }
+@media (min-resolution: 3dppx) { .page { --w-cap: 346px; } }
+.cap2 { max-width: calc(var(--w-cap) * 2); }
+.phase { margin: 0 -8px; padding: var(--air) 8px; background: var(--ground); color: var(--ink); --ground: transparent; --ink: #0a0a0a; --air: 11vh; }
 @media (min-width: 768px) { .phase { margin: 0 -12px; padding: var(--air) 12px; } }
 /* the ground takes the faintest tint of the glass in that state */
 .phase[data-tone='effort'] { --ground: #f3f3f1; }
@@ -71,21 +77,31 @@
 .phase[data-tone='fast'] .figure { color: #f0a9ae; }
 .phase[data-tone='rest'] .figure { color: #3d5b82; }
 .phase[data-air='wide'] .figure { font-size: clamp(64px, 7.5vw, 190px); }
-/* watch screens: three sizes, none above their 440 pixels on any display */
-.wS, .wM, .wL { margin: 0; }
-.wS { width: clamp(200px, 19vw, var(--w-cap-s)); --w-cap-s: 340px; }
-.wM { width: clamp(240px, 24vw, var(--w-cap)); }
-.wL { width: clamp(300px, 36vw, var(--w-cap)); }
-.wS, .wM, .wL { --w-cap: 1040px; }
-@media (min-resolution: 1.25dppx) { .wS, .wM, .wL { --w-cap: 832px; } }
-@media (min-resolution: 1.5dppx) { .wS, .wM, .wL { --w-cap: 693px; } }
-@media (min-resolution: 2dppx) { .wS, .wM, .wL { --w-cap: 520px; } }
-@media (min-resolution: 3dppx) { .wS, .wM, .wL { --w-cap: 346px; } }
-.watchRow { display: flex; flex-wrap: wrap; gap: 20px 3.2vw; align-items: flex-start; }
-.startRow, .effortRow { display: flex; flex-wrap: wrap; gap: 40px 5vw; align-items: center; }
-.endRow { display: grid; gap: 44px; }
-.phonesRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-items: start; }
-@media (min-width: 768px) { .phonesRow { grid-template-columns: repeat(3, minmax(0, 300px)); gap: 12px 2vw; } }
+/* the screens of a phase stand on the twelve columns: a watch screen on three, the loud ones on six, a phone on three and
+   never taller than the window. On a phone the row scrolls sideways and the next screen shows at the edge. */
+.wS, .wM, .wL { margin: 0; max-width: var(--w-cap); }
+.wL { max-width: calc(var(--w-cap) * 2); }
+.watchRow, .phones { display: flex; gap: 12px; margin: 0 -8px; padding: 0 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.watchRow::-webkit-scrollbar, .phones::-webkit-scrollbar { display: none; }
+.watchRow > * { flex: 0 0 78%; scroll-snap-align: start; }
+.watchRow > :only-child { flex-basis: 100%; }
+.phones > * { flex: 0 0 72%; scroll-snap-align: start; }
+@media (min-width: 768px) {
+  .watchRow, .phones { margin: 0 -12px; padding: 0 12px; scroll-padding-left: 12px; }
+  .watchRow > * { flex-basis: 42%; }
+  .watchRow > :only-child { flex-basis: 64%; }
+  .phones > * { flex-basis: 34%; }
+}
+@media (min-width: 1024px) {
+  .watchRow, .phones { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5svh 12px; align-items: start; margin: 0; padding: 0; overflow: visible; }
+  .wS { grid-column: span 3; }
+  .wM { grid-column: span 4; }
+  .wM + .wM { grid-column: 7 / span 4; }
+  .wL { grid-column: span 6; }
+  .phones > * { grid-column: span 3; max-width: calc((100svh - 26svh) * 0.462); }
+}
+.effortRow, .endRow { display: grid; gap: 28px; }
+@media (min-width: 1024px) { .effortRow, .endRow { gap: 7svh; } }
 
 /* the read in three beats, at its real speed */
 .glance { display: block; text-align: left; }
@@ -145,3 +161,11 @@
 .buzz { animation: ergBuzz 70ms linear 4; }
 @keyframes ergBuzz { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .buzz { animation: none; } }
+
+/* the technical plate of the glass: its measures stay readable on a phone, where the drawing is a quarter of its size */
+.plateText { font-size: 46px; }
+.plateMark { transform-box: fill-box; transform-origin: center; }
+@media (max-width: 767px) {
+  .plateText { font-size: 76px; }
+  .plateMark { transform: scale(1.7); }
+}

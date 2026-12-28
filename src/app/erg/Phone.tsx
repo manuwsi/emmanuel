@@ -51,9 +51,9 @@ const Dots = ({ n, of = 8, fast = -1, size = 9 }: { n: number; of?: number; fast
 
 export function PhoneHome({ t }: { t: T }) {
   return (
-    <Frame label={t('Écran iPhone : accueil, la séance d’hier prête à partir', 'iPhone screen: home, yesterday’s session ready to go')}>
+    <Frame label={t('Écran iPhone : accueil, la dernière séance prête à partir', 'iPhone screen: home, the last session ready to go')}>
       <Small>{t('Lundi 16 novembre', 'Monday 16 November')}</Small>
-      <p className="font-medium" style={{ fontSize: u(28), lineHeight: 1.1, letterSpacing: '-0.02em', marginTop: u(6) }}>{t('Prêt pour ton fractionné ?', 'Ready for your intervals?')}</p>
+      <p className="font-medium" style={{ fontSize: u(28), lineHeight: 1.1, letterSpacing: '-0.02em', marginTop: u(6) }}>{t('Prêt pour ton fractionné ?', 'Ready for your intervals?')}</p>
       <div className="text-white" style={{ background: GLASS, borderRadius: u(22), padding: u(18), marginTop: u(20) }}>
         <Small c="rgba(255,255,255,0.75)">{t('Ta dernière séance · 9 nov.', 'Your last session · 9 Nov')}</Small>
         <p style={{ fontSize: u(46), fontWeight: 300, letterSpacing: '-0.03em', lineHeight: 1.05, marginTop: u(6) }}>8 × 400 m</p>
@@ -89,7 +89,7 @@ export function PhoneEdit({ t }: { t: T }) {
     <span style={on ? { background: INK, color: '#fff', borderRadius: u(8), padding: `0 ${u(7)}` } : { boxShadow: `inset 0 -${u(2)} 0 ${INK}` }}>{x}</span>
   );
   return (
-    <Frame label={t('Écran iPhone : la séance écrite comme une phrase, chaque valeur se touche pour être modifiée', 'iPhone screen: the session written as a sentence, each value touched to change it')}>
+    <Frame label={t('Écran iPhone : la séance écrite comme une phrase, chaque valeur se touche pour être modifiée', 'iPhone screen: the session written as a sentence, each value touched to change it')}>
       <div className="flex items-center" style={{ gap: u(10) }}>
         <span className="flex items-center justify-center rounded-full" style={{ width: u(34), height: u(34), boxShadow: `inset 0 0 0 1px ${LINE}`, fontSize: u(18) }}>‹</span>
         <Small c={INK}>{t('Ajuster la séance', 'Adjust the session')}</Small>
@@ -102,7 +102,7 @@ export function PhoneEdit({ t }: { t: T }) {
         <div className="flex items-center" style={{ gap: u(26), marginTop: u(10) }}>
           {['−', '8', '+'].map((x, i) => (i === 1 ? <span key={x} style={{ fontSize: u(56), fontWeight: 300 }}>{x}</span> : <span key={x} className="flex items-center justify-center rounded-full" style={{ width: u(46), height: u(46), boxShadow: `inset 0 0 0 1px ${LINE}`, fontSize: u(22) }}>{x}</span>))}
         </div>
-        <Small>{t('La dernière fois : 8', 'Last time: 8')}</Small>
+        <Small>{t('La dernière fois : 8', 'Last time: 8')}</Small>
       </div>
       <div style={{ marginTop: u(22), paddingTop: u(16), borderTop: `1px solid ${LINE}` }}>
         <div className="flex justify-between"><p className="font-medium" style={{ fontSize: u(14) }}>{t('Déroulé', 'Outline')}</p><Small>{t('≈ 40 min · 3,2 km d’effort', '≈ 40 min · 3.2 km of effort')}</Small></div>
@@ -125,7 +125,7 @@ export function PhoneEdit({ t }: { t: T }) {
 
 export function PhoneSent({ t }: { t: T }) {
   return (
-    <Frame label={t('Écran iPhone : la séance est au poignet, les trois vibrations à connaître', 'iPhone screen: the session is on the wrist, the three vibrations to know')}>
+    <Frame label={t('Écran iPhone : la séance est au poignet, les trois vibrations à connaître', 'iPhone screen: the session is on the wrist, the three vibrations to know')}>
       <Small c={INK}><span className="block text-center">{t('Séance envoyée', 'Session sent')}</span></Small>
       <div style={{ margin: `${u(26)} ${u(-4)} 0` }}>
         <Image src="/elan/w2/01-jour.webp" alt="" width={1040} height={440} sizes="300px" className="block h-auto w-full" />
@@ -160,7 +160,7 @@ export function PhoneSummary({ t }: { t: T }) {
     ['3:48', '−12 s', true], ['4:02', '+2 s', false], ['4:03', '+3 s', false], ['4:04', '+4 s', false],
   ];
   return (
-    <Frame label={t('Écran iPhone : le résumé, le verdict d’abord, puis chaque répétition', 'iPhone screen: the summary, the verdict first, then each repetition')}>
+    <Frame label={t('Écran iPhone : le résumé, le verdict d’abord, puis chaque répétition', 'iPhone screen: the summary, the verdict first, then each repetition')}>
       <Small>{t('Lundi 16 novembre · 8 × 400 m à 4:00 /km', 'Monday 16 November · 8 × 400 m at 4:00 /km')}</Small>
       <div className="text-white" style={{ background: GLASS, borderRadius: u(22), padding: u(18), marginTop: u(12) }}>
         <Small c="rgba(255,255,255,0.8)">{t('Séance réussie', 'Session done')}</Small>
@@ -192,7 +192,7 @@ export function PhoneSummary({ t }: { t: T }) {
 export function PhoneProgress({ t }: { t: T }) {
   const rows: [string, number][] = [[t('19 oct.', '19 Oct'), 4], [t('26 oct.', '26 Oct'), 5], [t('2 nov.', '2 Nov'), 6], [t('9 nov.', '9 Nov'), 6], [t('16 nov.', '16 Nov'), 7]];
   return (
-    <Frame label={t('Écran iPhone : la progression sur cinq séances, et deux façons de monter d’un cran', 'iPhone screen: progress over five sessions, and two ways to step up')}>
+    <Frame label={t('Écran iPhone : la progression sur cinq séances, et deux façons de monter d’un cran', 'iPhone screen: progress over five sessions, and two ways to step up')}>
       <div className="flex items-center" style={{ gap: u(10) }}>
         <span className="flex items-center justify-center rounded-full" style={{ width: u(34), height: u(34), boxShadow: `inset 0 0 0 1px ${LINE}`, fontSize: u(18) }}>‹</span>
         <Small c={INK}>{t('Progression · 8 × 400 m', 'Progress · 8 × 400 m')}</Small>
@@ -210,8 +210,8 @@ export function PhoneProgress({ t }: { t: T }) {
         </div>
       ))}
       <div style={{ marginTop: u(24), paddingTop: u(14), borderTop: `1px solid ${LINE}` }}>
-        <p className="font-medium" style={{ fontSize: u(14) }}>{t('Et maintenant ?', 'What next?')}</p>
-        <p style={{ fontSize: u(14), lineHeight: 1.4, marginTop: u(4), color: MUTE }}>{t('Tu tiens cette séance. Deux façons de monter d’un cran :', 'You hold this session. Two ways to step up:')}</p>
+        <p className="font-medium" style={{ fontSize: u(14) }}>{t('Et maintenant ?', 'What next?')}</p>
+        <p style={{ fontSize: u(14), lineHeight: 1.4, marginTop: u(4), color: MUTE }}>{t('Tu tiens cette séance. Deux façons de monter d’un cran :', 'You hold this session. Two ways to step up:')}</p>
         <div className="grid grid-cols-2" style={{ gap: u(10), marginTop: u(12) }}>
           {['9 × 400 m', '3:55 /km'].map((x) => <span key={x} className="flex items-center justify-center" style={{ height: u(48), borderRadius: u(12), boxShadow: `inset 0 0 0 1px ${LINE}`, fontSize: u(15) }}>{x}</span>)}
         </div>

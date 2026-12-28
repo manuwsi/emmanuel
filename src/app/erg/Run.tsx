@@ -182,7 +182,7 @@ export default function Run({ t }: { t: T }) {
               <button type="button" onClick={() => { seen.current = play; setPlay((p) => !p); }} className="px-quiet text-white">{play ? t('Pause', 'Pause') : t('Lire', 'Play')}</button>
               <button type="button" onClick={() => { setTime(0); setPlay(true); }} className="px-quiet hover:text-white">{t('Recommencer', 'Restart')}</button>
             </span>
-            <span>{t('Une séance de 8 × 400 m, vingt fois plus vite que la réalité. Touchez la ligne pour aller à une répétition. Valeurs fictives.', 'An 8 × 400 m session, twenty times faster than real life. Touch the line to go to a repetition. Fictional values.')}</span>
+            <span>{t('La séance de 8 × 400 m, accélérée vingt fois. Toucher la ligne pour aller à une répétition.', 'The 8 × 400 m session, twenty times faster. Touch the line to go to a repetition.')}</span>
           </div>
         </div>
       </div>

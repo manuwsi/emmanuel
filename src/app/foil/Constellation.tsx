@@ -74,7 +74,7 @@ function layouts(cards: Card[], W: number, H: number, top: number, bottom: numbe
         const rad = c * Math.sqrt(j + 0.5), a = j * 2.39996323;
         L.x[i] = cx + rad * Math.cos(a); L.y[i] = cy + rad * Math.sin(a); L.r[i] = c * size(cards[i].v);
       });
-      L.labels.push({ x: cx, y: cy + c * sq[k] + 24, text: `${labelsOf[k]} · ${g.length}`, align: 'center' });
+      L.labels.push({ x: cx, y: cy + c * sq[k] + 24, text: `${labelsOf[k]}, ${g.length}`, align: 'center' });
     };
     if (land) {
       // en ligne, légèrement décalés en hauteur
@@ -113,7 +113,7 @@ function layouts(cards: Card[], W: number, H: number, top: number, bottom: numbe
     groups.forEach((grp, k) => {
       const bx = x0 + k * s * (cols + g);
       grp.forEach((i, j) => { years.x[i] = bx + ((j % cols) + 0.5) * s; years.y[i] = base - (Math.floor(j / cols) + 0.5) * s; years.r[i] = s * 0.55 * size(cards[i].v); });
-      years.labels.push({ x: bx + 2, y: base + 24, text: `${YEARS[k]} · ${grp.length}`, align: 'left' });
+      years.labels.push({ x: bx + 2, y: base + 24, text: `${YEARS[k]}, ${grp.length}`, align: 'left' });
     });
   }
 
@@ -312,17 +312,17 @@ export default function Constellation() {
 
   return (
     <section ref={root} className="relative h-[88svh] min-h-[540px] w-full select-none overflow-hidden md:h-[86vh]">
-      <p className="absolute left-2 top-11 text-[13px] text-black/50 md:left-3">{t('Constellation · 148 cartes, un point chacune', 'Constellation · 148 cards, one dot each')}</p>
+      <p className="absolute left-2 top-11 text-[14px] leading-[1.6] text-black/60 md:left-3 md:text-[13px]">{t('148 cartes, un point chacune.', '148 cards, one dot each.')}</p>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-pan-y font-sans" role="img" aria-label={t(`La collection de 148 cartes, un point par carte, rangée par ${ANGLES[angle].toLowerCase()}. ${NOTES[angle]}`, `The collection of 148 cards, one dot per card, arranged by ${ANGLES[angle].toLowerCase()}. ${NOTES[angle]}`)} />
       {tip && c && (
         <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap bg-[#0a0a0a] px-3 py-2 text-[12px] leading-[1.4] text-white" style={{ left: `clamp(84px, ${tip.x}px, calc(100% - 84px))`, top: tip.y - 12 }}>
           <span className="block font-medium">{c.name ?? games[c.g]}</span>
-          <span className="block text-white/60">{c.name ? `${games[c.g]} · ` : ''}{origins[c.o]} · {YEARS[c.y]}</span>
+          <span className="block text-white/60">{c.name ? `${games[c.g]}, ` : ''}{origins[c.o]}, {YEARS[c.y]}</span>
           {c.range && <span className="block text-white/60">{t(c.range, c.rangeEn ?? c.range)}</span>}
         </div>
       )}
       <div ref={controls} className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 px-2 pb-16 md:flex-row md:items-end md:justify-between md:px-3 md:pb-8">
-        <div className="pointer-events-auto flex flex-wrap gap-x-4 gap-y-1 text-[21px] font-medium leading-[1.1] tracking-[-0.035em] md:gap-x-7 md:text-[clamp(26px,2.3vw,42px)]">
+        <div className="pointer-events-auto flex flex-wrap gap-x-4 gap-y-1 text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:gap-x-7 md:text-[clamp(30px,1.9vw,44px)] md:leading-[1.1]">
           {ANGLES.map((a, i) => (
             <button key={a} type="button" aria-pressed={i === angle} onClick={() => { if (i !== angle) { setAngle(i); go.current(i); } }} className={`transition-colors duration-500 ${i === angle ? 'text-[#0a0a0a]' : 'text-black/25 hover:text-black/60'}`}>
               {a}

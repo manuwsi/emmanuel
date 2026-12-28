@@ -81,14 +81,15 @@ export function Rows({ head, rows, sep, mute }: { head: [string, string, string]
 }
 
 /** The last lines of a case: its sources, and what in it is scenario or generated. */
-export function Colophon({ sources, notes }: { sources: [string, string][]; notes: [string, string][] }) {
+export function Colophon({ sources, notes, numbered }: { sources: [string, ReactNode][]; notes: [string, ReactNode][]; numbered?: boolean }) {
   return (
     <section className={`px-2 pt-24 md:px-3 lg:pt-[19svh] ${G} gap-y-6 ${FT}`} data-chapter="Colophon">
       <div className="lg:col-span-6 lg:pr-[8%]">
         <p className="text-black/60">Sources</p>
         <ul className="mt-2 max-w-[560px] space-y-1">
-          {sources.map(([href, name]) => (
-            <li key={href}>
+          {sources.map(([href, name], i) => (
+            <li key={href} id={numbered ? `src-${i + 1}` : undefined} className={numbered ? 'grid scroll-mt-24 grid-cols-[22px_minmax(0,1fr)]' : undefined}>
+              {numbered && <span className="tabular-nums text-black/60">{i + 1}</span>}
               <a href={href} target="_blank" rel="noreferrer" className="underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
                 {name}
               </a>
@@ -97,9 +98,9 @@ export function Colophon({ sources, notes }: { sources: [string, string][]; note
         </ul>
       </div>
       {notes.map(([k, v], i) => (
-        <div key={k} className={i ? T10 : T7}>
+        <div key={k} className={i % 2 ? T10 : T7}>
           <p className="text-black/60">{k}</p>
-          <p className="mt-2 max-w-[440px] lg:pr-6">{v}</p>
+          <div className="mt-2 max-w-[440px] lg:pr-6">{v}</div>
         </div>
       ))}
     </section>

@@ -61,9 +61,9 @@ export default function States() {
       {states.map((s) => (
         <div key={s.k}>
           <Mini sales={s.sales} range={s.range} />
-          <p className="mt-3 border-t border-black/[0.14] pt-2 text-[14px] leading-[1.45] md:text-[13px]">
+          <p className="mt-4 text-[14px] leading-[1.6] md:text-[13px]">
             <span className="font-medium">{s.k}</span>
-            <span className="block text-black/60 [text-wrap:balance]">{s.rule}</span>
+            <span className="block max-w-[34ch] text-black/60 [text-wrap:pretty]">{s.rule}</span>
           </p>
         </div>
       ))}

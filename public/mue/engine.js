@@ -312,7 +312,7 @@ export function mountMoult(root, labels, opts = {}) {
     PIECES.forEach((p, i) => {                                             // a tag stands over its organ (under it for the belly drum): the stem draws first, the pill follows
       const m = G.pieces[p.on], el = G.tags[i], sm = G.tstems[i], under = p.k === 'Seismo', rise = [92, 64, 78, 58][i];
       const a = cam.at([m.lo[0] + m.size[0] / 2, m.lo[1] + m.size[1] / 2, under ? m.lo[2] : m.hi[2]]);
-      const k = REDUCE ? (S.c > 0.5 ? 1 : 0) : clamp((S.c - 0.3 - i * 0.07) / 0.34, 0, 1), on = 1 - step(0, 0.08, S.left[i]);
+      const k = REDUCE ? (S.c > 0.5 ? 1 : 0) : clamp((S.c - 0.3 - i * 0.07) / 0.34, 0, 1), on = 1 - step(0, 0.08, Math.max(...S.left));   // the tags leave together when the first piece does: from there the discs name the pieces
       const ks = step(0, 0.6, k), kp = step(0.4, 1, k), o = narrow || !el.isConnected ? 0 : on, y2 = a[1] + (under ? rise : -rise) * ks;
       sm.setAttribute('x1', a[0]); sm.setAttribute('y1', a[1]); sm.setAttribute('x2', a[0]); sm.setAttribute('y2', y2); sm.style.opacity = ks > 0.01 ? o : 0;
       el.style.transform = `translate(${(a[0] - 15).toFixed(1)}px,${(a[1] + (under ? rise + (1 - kp) * -8 : -rise - el.offsetHeight + (1 - kp) * 8)).toFixed(1)}px)`;
@@ -409,7 +409,7 @@ export function mountMoult(root, labels, opts = {}) {
       b.addEventListener('click', () => { const y = $('#shed').getBoundingClientRect().top + scrollY + (i + 2) * innerHeight, l = window.__lenis; if (l) l.scrollTo(y, { immediate: REDUCE }); else scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' }); }); $('#cells').append(b); return b;
     });
     G.stems = PIECES.map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); $('#stems').append(l); return l; });
-    // the tags: each piece named on the body with the organ it is, from the first scroll until it leaves
+    // the tags: each piece named on the body with the organ it is, from the first scroll until the first drop
     G.tags = PIECES.map((p, i) => { const d = document.createElement('div'); d.className = 'otag'; d.innerHTML = `<b>${p.k}${p.k === 'Position' ? '<i></i>' : ''}</b><span>${T.organ?.[i] || ''}</span>`; $('#tags')?.append(d); return d; });
     G.tstems = PIECES.map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', 'ts'); $('#stems').append(l); return l; });
     bind(); read();

@@ -12,6 +12,7 @@ import DotText from '@/components/dot/DotText';
 import '@/components/proxy/proto.css';
 import { Crater, Film, MapFrame, Moult, Porthole } from './Live';
 import { Decisions, Phases, System } from './Figures';
+import { Colophon, Hublot, Line, Organs, Rouge } from './Sequence';
 
 type T = <V,>(fr: V, en: V) => V;
 
@@ -136,6 +137,7 @@ function Case() {
           ['65 cm', t('sous le ventre, une fois le tambour parti', 'under the belly once the drum is gone')],
         ]}
       />
+      <Hublot k="seismo" alt={t('Sur la carte : la station Seismo, à l’écoute', 'On the map: the Seismo station, listening')} />
     </div>,
     <div key="gas">
       <Note label={t('Dépose 2 sur 4 · Gas', 'Drop 2 of 4 · Gas')} />
@@ -146,6 +148,7 @@ function Case() {
           'It rides at the base of the tail with its hose. It slides off backwards, stands on its own legs and stays near the vent to breathe the fumes.'
         )}
       </p>
+      <Hublot k="gas" alt={t('Sur la carte : la station Gas, près de l’évent', 'On the map: the Gas station, beside the vent')} />
     </div>,
     <div key="position">
       <Note red label={t('Dépose 3 sur 4 · Position', 'Drop 3 of 4 · Position')} />
@@ -162,6 +165,7 @@ function Case() {
           ['83 cm', t('le dos nu, une fois partie', 'the bare back once it has left')],
         ]}
       />
+      <Hublot k="position" alt={t('Sur la carte : la station Position, MUÉ à côté', 'On the map: the Position station, MUÉ beside it')} />
     </div>,
     <div key="camera">
       <Note label={t('Dépose 4 sur 4 · Camera', 'Drop 4 of 4 · Camera')} />
@@ -169,6 +173,7 @@ function Case() {
       <p className={`${FT} mt-4 text-black/70`}>
         {t('Portée sur la tête jusqu’au bout. Elle part en dernier et reste sur la paroi du cratère pour surveiller le dôme.', 'Worn over the head until the end. It comes off last and stays on the crater wall to watch the dome.')}
       </p>
+      <Hublot k="camera" alt={t('Sur la carte : l’emplacement de Camera', 'On the map: the Camera spot')} />
     </div>,
     <div key="back">
       <Note label={t('Le retour', 'The way back')} />
@@ -190,184 +195,7 @@ function Case() {
       {/* OPENING and 01 — THE PRODUCT: the body in black beside its name, then in its ivory shell, shedding one piece per chapter */}
       <Moult chapters={chapters} />
 
-      <div className="relative z-10 bg-white px-2 md:px-3">
-        {/* THE ESSENTIALS — the thirty-second read */}
-        <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
-          <div className="text-black/70 md:col-span-5 md:pr-6">
-            <p className="max-w-[600px]">
-              {t(
-                'Le case suit une mission dans le cratère du mont St. Helens, sur le relief relevé le 6 septembre 1980. Un robot dessiné en 3D, quatre écrans de mission, une carte navigable et un film de 52 secondes. Les cotes du robot sont lues sur le modèle 3D, les pentes et les distances calculées sur le relevé ; la mission, elle, est un scénario. ',
-                'The case follows one mission in the crater of Mount St. Helens, on the relief surveyed on 6 September 1980. A robot designed in 3D, four mission screens, a navigable map and a 52-second film. The robot’s dimensions are read on the 3D model, slopes and distances computed from the survey; the mission itself is a scenario. '
-              )}
-              <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
-                {t('Ouvrir la carte', 'Open the map')}
-              </a>
-            </p>
-            <Why label={t('Le point de départ, et la nature des images', 'The starting point, and what the pictures are')} className="mt-3">
-              <p>
-                {t(
-                  'MUÉ est parti d’une idée de système : un robot dont la forme n’est jamais définitive. Restait à trouver un cas où se défaire serait une nécessité. Sur un volcan, ce qu’on laisse derrière soi, ce sont des instruments.',
-                  'MUÉ started from an idea of a system: a robot whose form is never final. What was missing was a case where coming apart would be a necessity. On a volcano, what you leave behind are instruments.'
-                )}
-              </p>
-              <p>
-                {t(
-                  'Les écrans, la carte, le hublot et le cratère en points sont calculés sur le relevé de 1980. Les rendus 3D, les planches et le film sont des images de concept, toujours nommées comme telles : elles mettent le robot en scène sans montrer une capacité démontrée. Aucun observatoire n’a vu ce projet.',
-                  'The screens, the map, the porthole and the crater in dots are computed from the 1980 survey. The 3D renders, the plates and the film are concept images, always named as such: they stage the robot without showing a proven capability. No observatory has seen this project.'
-                )}
-              </p>
-            </Why>
-          </div>
-          <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
-          <div className="order-first md:col-span-12 md:pb-[4vh]">
-            <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:ml-[calc(33.333%+2px)] md:text-[clamp(19px,1.5vw,26px)]">
-              {t(
-                'Sur un volcan actif, les instruments les plus utiles se posent là où personne ne peut rester. MUÉ y entre en portant quatre stations qui font partie de son corps, les pose une à une et repart. Depuis l’observatoire, un ingénieur prépare la marche sur le relief réel, tranche quand un emplacement ne tient pas, puis suit ce que voient les stations.',
-                'On an active volcano, the most useful instruments go where nobody can stay. MUÉ walks in wearing four stations that are part of its body, sets them down one by one and leaves. From the observatory, an engineer lays out the walk on the real relief, makes the call when a spot does not hold, then follows what the stations see.'
-              )}
-            </p>
-          </div>
-        </section>
-      </div>
-
-      {/* THE FILM — the whole mission in 52 seconds, right after the opening, at the width that keeps the 1080p sharp */}
-      <div className="relative z-10 bg-white pt-16 md:pt-[12vh]">
-        <figure className="mx-auto w-full px-2 md:w-[83.333%] md:max-w-[1280px] md:px-0">
-          <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
-          <Cap>
-            {t(
-              'Film · la mission en 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.',
-              'Film · the mission in 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.'
-            )}
-          </Cap>
-        </figure>
-      </div>
-
-      <div className="relative z-10 bg-white px-2 md:px-3">
-        {/* 02 — THE PROBLEM: what the 2004 eruption asked of the people who monitor it, from their own reports */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
-          <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>
-            {t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}
-          </p>
-          <Note label={t('Le problème', 'The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
-            <p>
-              {t(
-                'Quand le mont St. Helens se réveille en septembre 2004, le cratère est jugé trop dangereux pour y rester plus de quelques minutes. L’USGS y descend ses stations au bout d’une élingue d’hélicoptère, 29 fois entre septembre 2004 et décembre 2005.',
-                'When Mount St. Helens woke up in September 2004, the crater was judged too dangerous to stay in for more than a few minutes. The USGS lowered its stations into it on a helicopter sling, 29 times between September 2004 and December 2005.'
-              )}
-            </p>
-            <p>
-              {t(
-                'Une station classique demande plusieurs rotations d’hélicoptère et des heures de montage au sol. L’hélicoptère reste la méthode de référence ; MUÉ imagine la même station arrivée à pied.',
-                'A conventional station takes several helicopter sling loads and hours of assembly on the ground. The helicopter remains the reference method; MUÉ imagines the same station arriving on foot.'
-              )}
-            </p>
-          </Note>
-          <div className="md:col-span-8 md:col-start-5 md:mt-[4vh]">
-            <div className={`${FT}`}>
-              <div className={`hidden grid-cols-8 gap-x-3 border-t ${LINE} pb-2 pt-3 text-black/60 lg:grid`}>
-                <span className="col-span-2">{t('Source', 'Source')}</span>
-                <span className="col-span-3 col-start-3">{t('Ce qu’elle montre', 'What it shows')}</span>
-                <span className="col-span-3 col-start-6">{t('Ce que j’en ai fait', 'What I did with it')}</span>
-              </div>
-              {[
-                {
-                  src: t('USGS, Mount St. Helens 2004–2005', 'USGS, Mount St. Helens 2004–2005'),
-                  href: 'https://www.usgs.gov/volcanoes/mount-st.-helens/science/rapid-deployment-and-experimental-monitoring-methods-mount-st',
-                  f: t('Des stations portables posées par hélicoptère là où une équipe au sol ne pouvait pas travailler sans danger. Environ 70 kg chacune, faciles à reprendre pour les redéployer.', 'Portable stations set by helicopter sling where ground crews could not work safely. About 70 kg each, easy to retrieve for redeployment.'),
-                  r: t('Chaque pièce de MUÉ est une station qui tient seule et se reprend. Le corps la porte jusqu’à sa place.', 'Each piece of MUÉ is a station that stands alone and can be picked up again. The body carries it to its spot.'),
-                },
-                {
-                  src: 'LaHusen et al., 2008',
-                  href: 'https://www.usgs.gov/publications/instrumentation-remote-and-dangerous-settings-examples-using-data-gps-spider',
-                  f: t('29 descentes dans le cratère entre septembre 2004 et décembre 2005, quand il était trop dangereux d’y envoyer une équipe.', 'Slung into the crater 29 times from September 2004 to December 2005, when it was too dangerous for crews.'),
-                  r: t('Personne n’entre dans la zone : la marche se prépare et se suit depuis l’observatoire.', 'Nobody enters the zone: the walk is prepared and followed from the observatory.'),
-                },
-                {
-                  src: t('USGS, Volcano Watch, 2014', 'USGS, Volcano Watch, 2014'),
-                  href: 'https://www.usgs.gov/observatories/hvo/news/volcano-watch-portable-instrument-platforms-enable-rapid-deployment',
-                  f: t('Une station classique : panneaux solaires, batteries, mât d’antenne, abri, socle. Plusieurs rotations d’hélicoptère et des heures de montage par une équipe au sol.', 'A conventional station: solar panels, batteries, antenna mast, housing, base. Several sling loads and hours of assembly by a crew on the ground.'),
-                  r: t('Une pièce se déploie seule une fois posée : rien à monter sur place.', 'A piece deploys by itself once set down: nothing to assemble on site.'),
-                },
-              ].map((x) => (
-                <div key={x.href} className={`grid grid-cols-1 gap-x-3 gap-y-1 border-t ${LINE} py-3 lg:grid-cols-8`}>
-                  <a href={x.href} target="_blank" rel="noreferrer" className="underline underline-offset-2 lg:col-span-2">
-                    {x.src}
-                  </a>
-                  <span className="text-black/60 lg:col-span-3 lg:col-start-3 lg:pr-4">{x.f}</span>
-                  <span className="lg:col-span-3 lg:col-start-6">{x.r}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div className="relative z-10 bg-white px-2 md:px-3">
-        {/* 03 — THE MODEL: the mission written as a product, and the decisions everything else follows */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-          <Note label={t('Le modèle', 'The model')} lede={t('Une mission en quatre temps, et un corps qui se vide puis se remplit.', 'A mission in four stages, and a body that empties, then fills up again.')} more={t('La méthode', 'The method')} className="md:col-span-3 md:pt-[9px]">
-            <p>{t('Avant les écrans, j’ai écrit la mission comme un produit : qui décide, à quel moment, avec quelle information. Chaque écran du case en est un état.', 'Before the screens, I wrote the mission as a product: who decides, when, with what information. Every screen in the case is one of its states.')}</p>
-            <p>{t('Le même compte des pièces portées, sur quatre, revient partout : sur la page du robot, sur la carte et dans l’écran de mission.', 'The same count of pieces worn, out of four, comes back everywhere: on the robot’s page, on the map and in the mission screen.')}</p>
-          </Note>
-          <div className="md:col-span-8 md:col-start-5">
-            <p className={`${HX} max-w-[18ch]`}>{t('Préparer, déposer, veiller, récupérer.', 'Prepare, drop, watch, retrieve.')}</p>
-          </div>
-          <div className="md:col-span-12 md:mt-[7vh]">
-            <Phases t={t} />
-          </div>
-          <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
-            <p className={`${H} mb-6 max-w-[24ch]`}>{t('Trois décisions, et ce qu’elles ont écarté.', 'Three decisions, and what they ruled out.')}</p>
-            <Decisions t={t} />
-          </div>
-        </section>
-
-        {/* 04 — THE GROUND: the real relief, in the hand, and the numbers it gives */}
-        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
-          <p className={`${HX} max-w-[20ch] md:col-span-8 md:col-start-5 md:row-start-1`}>
-            {t('Un corps réparti en quatre pièces autour d’un dôme de lave.', 'One body spread in four pieces around a lava dome.')}
-          </p>
-          <Note label={t('Le terrain', 'The ground')} lede={t('Le mont St. Helens, sur le relevé du 6 septembre 1980.', 'Mount St. Helens, on the survey of 6 September 1980.')} more={t('Le relevé', 'The survey')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
-            <p>{t('Un relevé topographique de l’USGS fait après l’éruption de 1980 : une altitude tous les 30 m. Il porte la carte, le hublot, le cratère en points et le film.', 'A USGS topographic survey made after the 1980 eruption: one height every 30 m. It carries the map, the porthole, the crater in dots and the film.')}</p>
-            <p>{t('Le relief a changé depuis. Une vraie mission partirait d’un relevé récent.', 'The relief has changed since. A real mission would start from a recent survey.')}</p>
-          </Note>
-          <div className="md:col-span-6 md:col-start-1 md:mt-[6vh]">
-            <Crater />
-            <Cap className="mx-auto text-center">{t('Le relief en points, un point tous les 30 m. Le pointillé est la marche, dans l’ordre des quatre déposes. Glissez pour tourner le cratère.', 'The relief in dots, one dot every 30 m. The dotted line is the walk, in the order of the four drops. Drag to turn the crater.')}</Cap>
-          </div>
-          <div className={`${FT} md:col-span-5 md:col-start-8 md:mt-[6vh] md:self-center`}>
-            {[
-              ['3 610 m', t('de marche, du bord de la zone fermée à la dernière dépose', 'of walking, from the edge of the closed zone to the last drop')],
-              [t('150 à 607 m', '150 to 607 m'), t('entre le dôme et chacune des quatre stations', 'between the dome and each of the four stations')],
-              ['29°', t('la pente la plus raide sur le chemin prévu', 'the steepest slope on the planned way')],
-            ].map(([v, d]) => (
-              <div key={v} className={`border-t ${LINE} py-4`}>
-                <span className="block text-[clamp(40px,4vw,80px)] font-medium leading-[0.9] tracking-[-0.05em] tabular-nums">{v}</span>
-                <span className="mt-3 block max-w-[34ch] text-black/70">{d}</span>
-              </div>
-            ))}
-            <p className={`border-t ${LINE} pt-3 text-black/55`}>{t('Calculé sur le relevé de 1980. La zone fermée, à 2,3 km autour du dôme, et les emplacements sont ceux du scénario.', 'Computed from the 1980 survey. The closed zone, 2.3 km around the dome, and the spots are the scenario’s.')}</p>
-          </div>
-
-          {/* the whole map, in the page */}
-          <div className="md:col-span-12 md:mt-[12vh]">
-            <div className="grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-12">
-              <p className={`${H} max-w-[22ch] md:col-span-6`}>{t('La même mission, sur une carte où l’on se déplace.', 'The same mission, on a map you can move around.')}</p>
-              <p className={`${FT} max-w-[440px] text-black/70 md:col-span-4 md:col-start-9 md:self-end`}>
-                {t('Maintenir le clic pour se déplacer, ⌘ ou Ctrl + molette pour zoomer. Près du sol, le relevé pâle devient un terrain texturé. Un clic sur une station la montre ; un clic sur MUÉ montre les pièces qui lui manquent. ', 'Hold and drag to move, ⌘ or Ctrl + scroll to zoom. Close to the ground, the pale survey turns into textured terrain. Click a station to see it; click MUÉ to see the pieces it is missing. ')}
-                <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
-                  {t('Ouvrir en plein écran', 'Open full screen')} ↗
-                </a>
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-      <div className="relative mt-8 bg-white md:mt-[5vh]">
-        <MapFrame />
-        <Cap className="px-2 md:px-3">{t('Carte 3D en direct · le relief de 1980 à l’échelle verticale réelle. La molette fait défiler la page ; pour zoomer, ⌘ ou Ctrl + molette, ou les boutons de la carte. L’interface de la mission est en anglais, comme tous ses écrans.', 'Live 3D map · the 1980 relief at true vertical scale. The wheel scrolls the page; to zoom, ⌘ or Ctrl + scroll, or the map’s own buttons. The mission interface is in English, like all its screens.')}</Cap>
-      </div>
-
+      {/* THE WHOLE SCREEN, ONCE — the mission as the engineer prepares it, right after the body has shed its pieces */}
       <div className="relative z-10 bg-white px-2 md:px-3">
         {/* 05 — THE MISSION: told as one walk, screen by screen: prepared, decided, watched, retrieved */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[22vh]">
@@ -406,7 +234,20 @@ function Case() {
             <Cap>{t('Image de concept · sur le terrain, la tablette voyage avec un stylet et un relais radio.', 'Concept image · in the field, the tablet travels with a stylus and a radio relay.')}</Cap>
           </figure>
         </section>
+      </div>
 
+      {/* the pieces set down and their sheets, the body in line, the red */}
+      <Organs t={t} />
+      <Line t={t} />
+      <Rouge t={t} />
+
+      {/* THE MAP — live, across the page, where the ground comes in */}
+      <div className="relative mt-8 bg-white md:mt-[5vh]">
+        <MapFrame />
+        <Cap className="px-2 md:px-3">{t('Carte 3D en direct · le relief de 1980 à l’échelle verticale réelle. La molette fait défiler la page ; pour zoomer, ⌘ ou Ctrl + molette, ou les boutons de la carte. L’interface de la mission est en anglais, comme tous ses écrans.', 'Live 3D map · the 1980 relief at true vertical scale. The wheel scrolls the page; to zoom, ⌘ or Ctrl + scroll, or the map’s own buttons. The mission interface is in English, like all its screens.')}</Cap>
+      </div>
+
+      <div className="relative z-10 bg-white px-2 md:px-3">
         {/* THE CALL — the one decision of the walk, its two options, and the porthole to check it */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-6 pt-24 md:grid-cols-12 md:pt-[22vh]">
           <div className={`${FT} md:col-span-3 md:pt-[9px]`} data-chapter={t('La décision', 'The call')}>
@@ -530,7 +371,187 @@ function Case() {
             </div>
           </div>
         </section>
+      </div>
 
+      {/* THE FILM — the whole mission in 52 seconds, right after the opening, at the width that keeps the 1080p sharp */}
+      <div className="relative z-10 bg-white pt-16 md:pt-[12vh]">
+        <figure className="mx-auto w-full px-2 md:w-[83.333%] md:max-w-[1280px] md:px-0">
+          <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
+          <Cap>
+            {t(
+              'Film · la mission en 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.',
+              'Film · the mission in 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.'
+            )}
+          </Cap>
+        </figure>
+      </div>
+
+      <Colophon t={t} />
+
+      {/* THE STUDY — what the gallery leaves out: the essentials, the problem, the model, the ground, the body, the system, the name, the step back */}
+      <div className="px-study">
+      <div className="relative z-10 bg-white px-2 md:px-3">
+        {/* THE ESSENTIALS — the thirty-second read */}
+        <section className={`grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh] ${FT}`}>
+          <div className="text-black/70 md:col-span-5 md:pr-6">
+            <p className="max-w-[600px]">
+              {t(
+                'Le case suit une mission dans le cratère du mont St. Helens, sur le relief relevé le 6 septembre 1980. Un robot dessiné en 3D, quatre écrans de mission, une carte navigable et un film de 52 secondes. Les cotes du robot sont lues sur le modèle 3D, les pentes et les distances calculées sur le relevé ; la mission, elle, est un scénario. ',
+                'The case follows one mission in the crater of Mount St. Helens, on the relief surveyed on 6 September 1980. A robot designed in 3D, four mission screens, a navigable map and a 52-second film. The robot’s dimensions are read on the 3D model, slopes and distances computed from the survey; the mission itself is a scenario. '
+              )}
+              <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
+                {t('Ouvrir la carte', 'Open the map')}
+              </a>
+            </p>
+            <Why label={t('Le point de départ, et la nature des images', 'The starting point, and what the pictures are')} className="mt-3">
+              <p>
+                {t(
+                  'MUÉ est parti d’une idée de système : un robot dont la forme n’est jamais définitive. Restait à trouver un cas où se défaire serait une nécessité. Sur un volcan, ce qu’on laisse derrière soi, ce sont des instruments.',
+                  'MUÉ started from an idea of a system: a robot whose form is never final. What was missing was a case where coming apart would be a necessity. On a volcano, what you leave behind are instruments.'
+                )}
+              </p>
+              <p>
+                {t(
+                  'Les écrans, la carte, le hublot et le cratère en points sont calculés sur le relevé de 1980. Les rendus 3D, les planches et le film sont des images de concept, toujours nommées comme telles : elles mettent le robot en scène sans montrer une capacité démontrée. Aucun observatoire n’a vu ce projet.',
+                  'The screens, the map, the porthole and the crater in dots are computed from the 1980 survey. The 3D renders, the plates and the film are concept images, always named as such: they stage the robot without showing a proven capability. No observatory has seen this project.'
+                )}
+              </p>
+            </Why>
+          </div>
+          <ReadingLine className="text-black/60 md:col-span-3 md:col-start-10 md:text-right" />
+          <div className="order-first md:col-span-12 md:pb-[4vh]">
+            <p className="max-w-[48ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:ml-[calc(33.333%+2px)] md:text-[clamp(19px,1.5vw,26px)]">
+              {t(
+                'Sur un volcan actif, les instruments les plus utiles se posent là où personne ne peut rester. MUÉ y entre en portant quatre stations qui font partie de son corps, les pose une à une et repart. Depuis l’observatoire, un ingénieur prépare la marche sur le relief réel, tranche quand un emplacement ne tient pas, puis suit ce que voient les stations.',
+                'On an active volcano, the most useful instruments go where nobody can stay. MUÉ walks in wearing four stations that are part of its body, sets them down one by one and leaves. From the observatory, an engineer lays out the walk on the real relief, makes the call when a spot does not hold, then follows what the stations see.'
+              )}
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div className="relative z-10 bg-white px-2 md:px-3">
+        {/* 02 — THE PROBLEM: what the 2004 eruption asked of the people who monitor it, from their own reports */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[20vh]">
+          <p className={`${HX} max-w-[21ch] md:col-span-8 md:col-start-5 md:row-start-1`}>
+            {t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}
+          </p>
+          <Note label={t('Le problème', 'The problem')} more={t('Le contexte', 'The context')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <p>
+              {t(
+                'Quand le mont St. Helens se réveille en septembre 2004, le cratère est jugé trop dangereux pour y rester plus de quelques minutes. L’USGS y descend ses stations au bout d’une élingue d’hélicoptère, 29 fois entre septembre 2004 et décembre 2005.',
+                'When Mount St. Helens woke up in September 2004, the crater was judged too dangerous to stay in for more than a few minutes. The USGS lowered its stations into it on a helicopter sling, 29 times between September 2004 and December 2005.'
+              )}
+            </p>
+            <p>
+              {t(
+                'Une station classique demande plusieurs rotations d’hélicoptère et des heures de montage au sol. L’hélicoptère reste la méthode de référence ; MUÉ imagine la même station arrivée à pied.',
+                'A conventional station takes several helicopter sling loads and hours of assembly on the ground. The helicopter remains the reference method; MUÉ imagines the same station arriving on foot.'
+              )}
+            </p>
+          </Note>
+          <div className="md:col-span-8 md:col-start-5 md:mt-[4vh]">
+            <div className={`${FT}`}>
+              <div className={`hidden grid-cols-8 gap-x-3 border-t ${LINE} pb-2 pt-3 text-black/60 lg:grid`}>
+                <span className="col-span-2">{t('Source', 'Source')}</span>
+                <span className="col-span-3 col-start-3">{t('Ce qu’elle montre', 'What it shows')}</span>
+                <span className="col-span-3 col-start-6">{t('Ce que j’en ai fait', 'What I did with it')}</span>
+              </div>
+              {[
+                {
+                  src: t('USGS, Mount St. Helens 2004–2005', 'USGS, Mount St. Helens 2004–2005'),
+                  href: 'https://www.usgs.gov/volcanoes/mount-st.-helens/science/rapid-deployment-and-experimental-monitoring-methods-mount-st',
+                  f: t('Des stations portables posées par hélicoptère là où une équipe au sol ne pouvait pas travailler sans danger. Environ 70 kg chacune, faciles à reprendre pour les redéployer.', 'Portable stations set by helicopter sling where ground crews could not work safely. About 70 kg each, easy to retrieve for redeployment.'),
+                  r: t('Chaque pièce de MUÉ est une station qui tient seule et se reprend. Le corps la porte jusqu’à sa place.', 'Each piece of MUÉ is a station that stands alone and can be picked up again. The body carries it to its spot.'),
+                },
+                {
+                  src: 'LaHusen et al., 2008',
+                  href: 'https://www.usgs.gov/publications/instrumentation-remote-and-dangerous-settings-examples-using-data-gps-spider',
+                  f: t('29 descentes dans le cratère entre septembre 2004 et décembre 2005, quand il était trop dangereux d’y envoyer une équipe.', 'Slung into the crater 29 times from September 2004 to December 2005, when it was too dangerous for crews.'),
+                  r: t('Personne n’entre dans la zone : la marche se prépare et se suit depuis l’observatoire.', 'Nobody enters the zone: the walk is prepared and followed from the observatory.'),
+                },
+                {
+                  src: t('USGS, Volcano Watch, 2014', 'USGS, Volcano Watch, 2014'),
+                  href: 'https://www.usgs.gov/observatories/hvo/news/volcano-watch-portable-instrument-platforms-enable-rapid-deployment',
+                  f: t('Une station classique : panneaux solaires, batteries, mât d’antenne, abri, socle. Plusieurs rotations d’hélicoptère et des heures de montage par une équipe au sol.', 'A conventional station: solar panels, batteries, antenna mast, housing, base. Several sling loads and hours of assembly by a crew on the ground.'),
+                  r: t('Une pièce se déploie seule une fois posée : rien à monter sur place.', 'A piece deploys by itself once set down: nothing to assemble on site.'),
+                },
+              ].map((x) => (
+                <div key={x.href} className={`grid grid-cols-1 gap-x-3 gap-y-1 border-t ${LINE} py-3 lg:grid-cols-8`}>
+                  <a href={x.href} target="_blank" rel="noreferrer" className="underline underline-offset-2 lg:col-span-2">
+                    {x.src}
+                  </a>
+                  <span className="text-black/60 lg:col-span-3 lg:col-start-3 lg:pr-4">{x.f}</span>
+                  <span className="lg:col-span-3 lg:col-start-6">{x.r}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="relative z-10 bg-white px-2 md:px-3">
+        {/* 03 — THE MODEL: the mission written as a product, and the decisions everything else follows */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <Note label={t('Le modèle', 'The model')} lede={t('Une mission en quatre temps, et un corps qui se vide puis se remplit.', 'A mission in four stages, and a body that empties, then fills up again.')} more={t('La méthode', 'The method')} className="md:col-span-3 md:pt-[9px]">
+            <p>{t('Avant les écrans, j’ai écrit la mission comme un produit : qui décide, à quel moment, avec quelle information. Chaque écran du case en est un état.', 'Before the screens, I wrote the mission as a product: who decides, when, with what information. Every screen in the case is one of its states.')}</p>
+            <p>{t('Le même compte des pièces portées, sur quatre, revient partout : sur la page du robot, sur la carte et dans l’écran de mission.', 'The same count of pieces worn, out of four, comes back everywhere: on the robot’s page, on the map and in the mission screen.')}</p>
+          </Note>
+          <div className="md:col-span-8 md:col-start-5">
+            <p className={`${HX} max-w-[18ch]`}>{t('Préparer, déposer, veiller, récupérer.', 'Prepare, drop, watch, retrieve.')}</p>
+          </div>
+          <div className="md:col-span-12 md:mt-[7vh]">
+            <Phases t={t} />
+          </div>
+          <div className="md:col-span-8 md:col-start-5 md:mt-[12vh]">
+            <p className={`${H} mb-6 max-w-[24ch]`}>{t('Trois décisions, et ce qu’elles ont écarté.', 'Three decisions, and what they ruled out.')}</p>
+            <Decisions t={t} />
+          </div>
+        </section>
+
+        {/* 04 — THE GROUND: the real relief, in the hand, and the numbers it gives */}
+        <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
+          <p className={`${HX} max-w-[20ch] md:col-span-8 md:col-start-5 md:row-start-1`}>
+            {t('Un corps réparti en quatre pièces autour d’un dôme de lave.', 'One body spread in four pieces around a lava dome.')}
+          </p>
+          <Note label={t('Le terrain', 'The ground')} lede={t('Le mont St. Helens, sur le relevé du 6 septembre 1980.', 'Mount St. Helens, on the survey of 6 September 1980.')} more={t('Le relevé', 'The survey')} className="max-md:order-first md:col-span-3 md:col-start-1 md:row-start-1 md:pt-[9px]">
+            <p>{t('Un relevé topographique de l’USGS fait après l’éruption de 1980 : une altitude tous les 30 m. Il porte la carte, le hublot, le cratère en points et le film.', 'A USGS topographic survey made after the 1980 eruption: one height every 30 m. It carries the map, the porthole, the crater in dots and the film.')}</p>
+            <p>{t('Le relief a changé depuis. Une vraie mission partirait d’un relevé récent.', 'The relief has changed since. A real mission would start from a recent survey.')}</p>
+          </Note>
+          <div className="md:col-span-6 md:col-start-1 md:mt-[6vh]">
+            <Crater />
+            <Cap className="mx-auto text-center">{t('Le relief en points, un point tous les 30 m. Le pointillé est la marche, dans l’ordre des quatre déposes. Glissez pour tourner le cratère.', 'The relief in dots, one dot every 30 m. The dotted line is the walk, in the order of the four drops. Drag to turn the crater.')}</Cap>
+          </div>
+          <div className={`${FT} md:col-span-5 md:col-start-8 md:mt-[6vh] md:self-center`}>
+            {[
+              ['3 610 m', t('de marche, du bord de la zone fermée à la dernière dépose', 'of walking, from the edge of the closed zone to the last drop')],
+              [t('150 à 607 m', '150 to 607 m'), t('entre le dôme et chacune des quatre stations', 'between the dome and each of the four stations')],
+              ['29°', t('la pente la plus raide sur le chemin prévu', 'the steepest slope on the planned way')],
+            ].map(([v, d]) => (
+              <div key={v} className={`border-t ${LINE} py-4`}>
+                <span className="block text-[clamp(40px,4vw,80px)] font-medium leading-[0.9] tracking-[-0.05em] tabular-nums">{v}</span>
+                <span className="mt-3 block max-w-[34ch] text-black/70">{d}</span>
+              </div>
+            ))}
+            <p className={`border-t ${LINE} pt-3 text-black/55`}>{t('Calculé sur le relevé de 1980. La zone fermée, à 2,3 km autour du dôme, et les emplacements sont ceux du scénario.', 'Computed from the 1980 survey. The closed zone, 2.3 km around the dome, and the spots are the scenario’s.')}</p>
+          </div>
+
+          {/* the whole map, in the page */}
+          <div className="md:col-span-12 md:mt-[12vh]">
+            <div className="grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-12">
+              <p className={`${H} max-w-[22ch] md:col-span-6`}>{t('La même mission, sur une carte où l’on se déplace.', 'The same mission, on a map you can move around.')}</p>
+              <p className={`${FT} max-w-[440px] text-black/70 md:col-span-4 md:col-start-9 md:self-end`}>
+                {t('Maintenir le clic pour se déplacer, ⌘ ou Ctrl + molette pour zoomer. Près du sol, le relevé pâle devient un terrain texturé. Un clic sur une station la montre ; un clic sur MUÉ montre les pièces qui lui manquent. ', 'Hold and drag to move, ⌘ or Ctrl + scroll to zoom. Close to the ground, the pale survey turns into textured terrain. Click a station to see it; click MUÉ to see the pieces it is missing. ')}
+                <a href="/mue/carte/index.html" target="_blank" rel="noreferrer" className={LINK}>
+                  {t('Ouvrir en plein écran', 'Open full screen')} ↗
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="relative z-10 bg-white px-2 md:px-3">
         {/* 06 — THE BODY: the foot, the hood, the skin, and what the model does not say */}
         <section className="grid grid-cols-1 gap-x-3 gap-y-8 pt-24 md:grid-cols-12 md:pt-[22vh]">
           <p className={`${HX} max-w-[20ch] md:col-span-8 md:col-start-5 md:row-start-1`}>{t('Le pied change avec le sol.', 'The foot changes with the ground.')}</p>
@@ -723,6 +744,7 @@ function Case() {
             </p>
           </div>
         </section>
+      </div>
       </div>
 
       <div className="h-24 md:h-[16vh]" />

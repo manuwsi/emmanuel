@@ -279,6 +279,8 @@ function Case() {
     ['m-pause', t('Proxy sur téléphone : la pause', 'Proxy on a phone: the pause')],
     ['m-bilan', t('Proxy sur téléphone : le bilan de la semaine', 'Proxy on a phone: the weekly review')],
   ];
+  // one or two words under each phone of the row: which moment it is
+  const phoneNames = [t('Aujourd’hui', 'Today'), t('Premier jour', 'Day one'), t('La question', 'The question'), t('La demande', 'The request'), t('Le journal', 'The log'), t('La pause', 'The pause'), t('Le bilan', 'The review')];
 
   const bets = [
     {
@@ -745,12 +747,16 @@ function Case() {
           </WindowSeat>
         </section>
 
-        {/* ON A PHONE. Seven screens at the same height on one band, in a row that runs past the right edge of the window */}
+        {/* ON A PHONE. Seven screens on one band, each named in a word or two. On a wide screen the seven fit the window, so nothing
+            has to be scrolled with a mouse; on a touch screen the row is moved with the finger */}
         <Part chapter={t('Sur téléphone', 'On a phone')}>
           <div className="px-band py-10 lg:py-[8svh]" style={{ background: PALE }}>
-            <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] md:px-3 [&::-webkit-scrollbar]:hidden">
-              {phones.map(([id, label]) => (
-                <Phone key={id} id={id} label={label} className="w-[62vw] shrink-0 sm:w-[34vw] lg:w-[17.2vw]" />
+            <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] md:px-3 lg:grid lg:grid-cols-4 lg:gap-y-[6svh] lg:overflow-visible xl:grid-cols-7 [&::-webkit-scrollbar]:hidden">
+              {phones.map(([id, label], i) => (
+                <div key={id} className="w-[62vw] shrink-0 sm:w-[34vw] lg:w-auto">
+                  <Phone id={id} label={label} />
+                  <p className={`${FT} mt-3`}>{phoneNames[i]}</p>
+                </div>
               ))}
             </div>
           </div>

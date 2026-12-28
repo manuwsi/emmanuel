@@ -247,8 +247,8 @@ export function ProductStage({
 }: {
   labels: Record<Shown, string>;
   screens: Record<Shown, { id: ScreenId; phone: ScreenId; rect: Rect; name: string; label: string; says: string; to?: { id: string; time: string } }>;
-  note: ReactNode;
-  close: ReactNode;
+  note?: ReactNode;
+  close?: ReactNode;
   /** what the product is, in words: placed under the screen, on the left */
   children: ReactNode;
 }) {
@@ -316,7 +316,7 @@ export function ProductStage({
         }}
         className="px-quiet whitespace-nowrap text-[13px] leading-[1.6] text-black/60 underline decoration-black/25 underline-offset-[3px] hover:text-[#0a0a0a] hover:decoration-black"
       >
-        {t('Voir ce moment', 'See this moment')} · <span className="tabular-nums">{to.time}</span> ↓
+        {t('Voir ce moment', 'See this moment')}, <span className="tabular-nums">{to.time}</span>
       </a>
     );
   };
@@ -334,7 +334,7 @@ export function ProductStage({
         <div className="min-w-0 md:w-[var(--sw)] md:flex-none">
           <div className={`${FT} px-after-lift flex items-baseline justify-between gap-3 text-black/60`}>
             <span>
-              <span className="text-[#0a0a0a]">{t('Dans le produit', 'In the product')}</span> · {screens[st].name}
+              <span className="text-[#0a0a0a]">{screens[st].name}</span>
             </span>
             <span className="hidden whitespace-nowrap tabular-nums md:inline">
               {t('l’interface elle-même', 'the interface itself')}
@@ -358,8 +358,7 @@ export function ProductStage({
         <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
-            <span className="text-[#0a0a0a]">{t('À vous', 'Your turn')}</span>
-            <span className="hidden md:inline"> · {t('choisissez un état', 'pick a state')}</span>
+            <span className="text-[#0a0a0a]">{t('Choisissez un état', 'Pick a state')}</span>
           </p>
           {ORDER.map((s) => {
             const on = s === st;
@@ -414,10 +413,12 @@ export function ProductStage({
               </div>
             ))}
           </div>
-          <figcaption className={`${FT} mt-2 grid grid-cols-1 gap-x-3 gap-y-1 text-black/60 md:grid-cols-9`}>
-            <span className="md:col-span-4">{close}</span>
-            <span className="md:col-span-3 md:col-start-7">{note}</span>
-          </figcaption>
+          {(close || note) && (
+            <figcaption className={`${FT} mt-2 grid grid-cols-1 gap-x-3 gap-y-1 text-black/60 md:grid-cols-9`}>
+              <span className="md:col-span-4">{close}</span>
+              <span className="md:col-span-3 md:col-start-7">{note}</span>
+            </figcaption>
+          )}
         </figure>
       </div>
     </section>
@@ -488,7 +489,7 @@ export function OndePiece({ labels, says, children }: { labels: Record<Shown, st
               <p aria-live="polite" className="flex items-start gap-3">
                 <Points st={isLive ? st : 'work'} i={i} />
                 <span>
-                  <span className="text-[#0a0a0a]">{labels[isLive ? st : 'work']}</span> · {says[isLive ? st : 'work']}
+                  <span className="text-[#0a0a0a]">{labels[isLive ? st : 'work']}</span> {says[isLive ? st : 'work']}
                 </span>
               </p>
               {isLive && <States st={st} set={setSt} labels={labels} className="mt-3" />}

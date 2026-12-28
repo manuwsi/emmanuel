@@ -186,7 +186,7 @@ export function Request({ children }: { /** what the spread says, set at the top
                 </span>
               </div>
             </div>
-            <p className={`${FT} col-span-3 col-start-7 pl-4`} style={{ color: WARN, ...fade(900) }}>{t('Point de non-retour', 'Point of no return')}</p>
+            <p className={`${FT} col-span-3 col-start-7 pl-4`} style={{ color: WARN, ...fade(900) }}>{t('Après le paiement', 'After payment')}</p>
             <div className="col-span-3 col-start-10 text-white" style={fade(1000)}>{amount}</div>
           </div>
 
@@ -258,7 +258,7 @@ export function Request({ children }: { /** what the spread says, set at the top
 
           <div className="relative">
             <div aria-hidden className={`h-[2px] w-full ${going && step >= 2 ? 'px-seam-hit' : ''}`} style={{ background: WARN }} />
-            <span className={`${FT} absolute right-2 top-[-26px] md:right-3`} style={{ color: WARN }}>{t('Point de non-retour', 'Point of no return')}</span>
+            <span className={`${FT} absolute right-2 top-[-26px] md:right-3`} style={{ color: WARN }}>{t('Après le paiement', 'After payment')}</span>
           </div>
 
           <div className="px-2 pb-10 pt-7 text-white md:px-3" style={{ background: INK }}>

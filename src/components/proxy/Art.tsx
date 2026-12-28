@@ -133,7 +133,7 @@ export function TrustLine() {
       <div className="flex items-baseline justify-between leading-[1.3]">
         <span className="font-medium md:text-[1.45em] md:tracking-[-0.02em]">{t('Proxy demande tout', 'Proxy asks for everything')}</span>
         <span className="hidden tabular-nums text-black/60 md:inline">{late ? t('Trois semaines plus tard', 'Three weeks later') : t('Premier jour', 'Day one')}</span>
-        <span className="font-medium max-md:hidden md:text-[1.45em] md:tracking-[-0.02em]">{t('Proxy agit en silence', 'Proxy acts silently')}</span>
+        <span className="font-medium max-md:hidden md:text-[1.45em] md:tracking-[-0.02em]">{t('Proxy agit seul', 'Proxy acts alone')}</span>
       </div>
       <div ref={track} className="relative mt-5 h-[330px] md:mt-[1.7em] md:h-[8.2em]">
         <div className="absolute bg-black/25 max-md:bottom-0 max-md:left-[9px] max-md:top-0 max-md:w-px md:left-0 md:right-0 md:top-[0.73em] md:h-px" />
@@ -148,7 +148,7 @@ export function TrustLine() {
           </div>
         ))}
       </div>
-      <p className="mt-5 font-medium leading-[1.3] md:hidden">{t('Proxy agit en silence', 'Proxy acts silently')}</p>
+      <p className="mt-5 font-medium leading-[1.3] md:hidden">{t('Proxy agit seul', 'Proxy acts alone')}</p>
     </figure>
   );
 }

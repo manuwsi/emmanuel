@@ -54,10 +54,10 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
   };
 
   const levels = [
-    { name: t('Observer', 'Observe'), does: t('Proxy voit la facture arriver. Il n’y touche pas.', 'Proxy sees the invoice come in. It leaves it alone.'), gets: t('Rien ne bouge.', 'Nothing moves.'), sign: t('rien au journal', 'nothing in the log') },
+    { name: t('Observer', 'Observe'), does: t('Proxy voit la facture arriver et n’y touche pas.', 'Proxy sees the invoice come in and leaves it alone.'), gets: t('Rien n’est modifié.', 'Nothing is changed.'), sign: t('rien au journal', 'nothing in the log') },
     { name: t('Proposer', 'Propose'), does: t('Il prépare le classement, puis attend.', 'It prepares the filing, then waits.'), gets: t('Une demande : Léa valide ou refuse.', 'A request: Léa approves or declines.'), sign: t('proposé, puis validé', 'proposed, then approved') },
     { name: t('Agir, puis prévenir', 'Act, then tell'), does: t('Il classe, puis le dit à Léa.', 'It files, then tells Léa.'), gets: t('Une notification, et un délai pour annuler.', 'A notification, and a window to undo.'), sign: t('fait, puis prévenu', 'done, then told') },
-    { name: t('Agir seul', 'Act alone'), does: t('Il classe.', 'It files.'), gets: t('Aucune interruption : c’est écrit au journal.', 'No interruption: it is written in the log.'), sign: t('fait seul', 'done alone') },
+    { name: t('Agir seul', 'Act alone'), does: t('Il classe.', 'It files.'), gets: t('Aucune notification. L’action est inscrite au journal.', 'No notification. The action is written in the log.'), sign: t('fait seul', 'done alone') },
   ];
   const domains = [
     { name: t('Courriels', 'Email'), level: 2, rule: t('Proches et clients connus. Jamais d’envoi à un nouveau contact sans Léa.', 'Family and known clients. Never a message to a new contact without Léa.') },
@@ -86,13 +86,10 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
     <section ref={ref} aria-label={t('Les quatre niveaux d’autonomie et les réglages de Léa', 'The four autonomy levels and Léa’s settings')} className="px-moment relative w-full bg-white text-[#0a0a0a]">
       <div className="grid grid-cols-1 gap-x-3 gap-y-5 px-2 md:px-3 lg:grid-cols-12">
         {margin && <div className="max-lg:order-2 lg:col-span-3 lg:col-start-7 lg:row-start-1">{margin}</div>}
-        <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-[10%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
+        <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-[10%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus les points sont denses, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the dots, the more Proxy acts alone.')}</p>
         <div className="max-w-[440px] text-[14px] leading-[1.6] max-lg:order-3 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
-            <>
-              <p className="text-black/60">{t('Toujours vrai, quel que soit le niveau', 'Always true, whatever the level')}</p>
-              <p className="mt-1">{t('Une instruction trouvée dans un courriel ou une page web n’est jamais traitée comme un ordre de Léa.', 'An instruction found in an email or a web page is never treated as an order from Léa.')}</p>
-            </>
+            <p className="text-black/60">{t('Les cinq domaines de Léa sont placés au niveau qu’elle a choisi. Chacun peut être déplacé.', 'Léa’s five domains sit at the level she chose. Each one can be moved.')}</p>
           ) : (
             <div key={`${shown}-${at[shown]}`} className="px-read">
               <p className="text-black/60">{domains[shown].name}, <span style={GM}>0{at[shown]}</span> {levels[at[shown] - 1].name}</p>
@@ -186,7 +183,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
           })}
         </div>
         <p className="flex items-baseline gap-5 px-3 pt-5 text-[12.5px] text-black/40">
-          <span>{t('La même facture à classer, aux quatre niveaux. Chaque domaine se déplace le long de la trame.', 'The same invoice to file, at the four levels. Each domain can be moved along the ramp.')}</span>
+          <span>{t('Exemple : une facture à classer, aux quatre niveaux.', 'Example: an invoice to file, at the four levels.')}</span>
           {moved && (
             <button type="button" onClick={() => setAt(HOME)} className="px-read text-[#0a0a0a] underline underline-offset-[3px]">
               {t('Revenir aux réglages de Léa', 'Back to Léa’s settings')}

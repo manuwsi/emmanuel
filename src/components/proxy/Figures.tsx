@@ -44,16 +44,16 @@ export function Model() {
   const t = useT() as T;
   const cols = [
     { h: t('Déclencheur', 'Trigger'), items: [t('Un message de Léa', 'A message from Léa'), t('Une règle qu’elle a fixée', 'A rule she set'), t('Un contenu reçu : courriel, page, fichier', 'Incoming content: email, page, file')], warn: [2] },
-    { h: t('Proxy vérifie', 'Proxy checks'), items: [t('Le niveau du domaine', 'The domain’s level'), t('Les limites : montant, contacts, horaires', 'Limits: amount, contacts, hours'), t('Réversible ou non', 'Reversible or not'), t('Sûr de lui ou non', 'Confident or not')], warn: [] },
-    { h: t('Ce qu’il fait', 'What it does'), items: [t('Agit seul', 'Acts alone'), t('Agit, puis prévient', 'Acts, then tells'), t('Demande', 'Asks for approval'), t('Pose une question', 'Asks a question'), t('Se met en pause', 'Pauses')], warn: [4] },
-    { h: t('Trace', 'Trace'), items: [t('Le journal, avec un délai d’annulation', 'The log, with an undo window'), t('Le bilan de la semaine', 'The weekly review'), t('Ce qu’il a retenu, oubliable', 'What it learned, forgettable')], warn: [] },
+    { h: t('Proxy vérifie', 'Proxy checks'), items: [t('Le niveau du domaine', 'The domain’s level'), t('Les limites : montant, contacts, horaires', 'Limits: amount, contacts, hours'), t('Réversible ou non', 'Reversible or not'), t('Certain ou non', 'Certain or not')], warn: [] },
+    { h: t('Ce qu’il fait', 'What it does'), items: [t('Agit seul', 'Acts alone'), t('Agit, puis prévient', 'Acts, then tells'), t('Demande une validation', 'Asks for approval'), t('Pose une question', 'Asks a question'), t('Se met en pause', 'Pauses')], warn: [4] },
+    { h: t('Trace', 'Trace'), items: [t('Le journal, avec un délai d’annulation', 'The log, with an undo window'), t('Le bilan de la semaine', 'The weekly review'), t('Les préférences apprises, supprimables', 'Learned preferences, which can be deleted')], warn: [] },
   ];
   // four moments of Léa's Wednesday, each a path through the model: [trigger, check, action, trace]
   const cases = [
-    { time: '09:42', name: t('14 factures à classer', '14 invoices to file'), path: [1, 0, 0, 0], why: t('La règle « Fichiers : agir seul » suffit. Rien ne sort du dossier, tout se range autrement en un clic.', 'The rule “Files: act alone” is enough. Nothing leaves the folder, everything can be put back in one click.') },
-    { time: '10:12', name: t('Un devis pour « Nadia »', 'A quote for “Nadia”'), path: [0, 3, 3, 2], why: t('Deux Nadia dans les contacts, et un devis ne se rattrape pas : il demande laquelle, puis retient la réponse.', 'Two Nadias in the contacts, and a quote can’t be taken back: it asks which one, then remembers the answer.') },
-    { time: '10:40', name: t('Un train à 89 €', 'An €89 train'), path: [0, 1, 2, 0], why: t('89 € dépasse la limite de 60 € par achat, et un paiement ne s’annule pas : il attend l’accord de Léa.', '€89 is over the €60 limit per purchase, and a payment can’t be undone: it waits for Léa’s approval.') },
-    { time: '11:17', name: t('Un RIB à changer', 'Bank details to change'), path: [2, 1, 4, 1], why: t('La demande vient d’un courriel, vise un nouveau compte et dépasse les limites : il bloque les paiements et prévient.', 'The request comes from an email, targets a new account and exceeds the limits: it blocks payments and says so.') },
+    { time: '09:42', name: t('14 factures à classer', '14 invoices to file'), path: [1, 0, 0, 0], why: t('Les fichiers sont au niveau « Agir seul » : Proxy classe les factures sans demander.', 'Files are at the “Act alone” level: Proxy files the invoices without asking.') },
+    { time: '10:12', name: t('Un devis pour « Nadia »', 'A quote for “Nadia”'), path: [0, 3, 3, 2], why: t('Deux contacts s’appellent Nadia et un envoi ne peut pas être annulé : Proxy demande à laquelle envoyer le devis, puis mémorise la réponse.', 'Two contacts are called Nadia and a sent message cannot be undone: Proxy asks which one the quote is for, then remembers the answer.') },
+    { time: '10:40', name: t('Un train à 89 €', 'An €89 train'), path: [0, 1, 2, 0], why: t('Le billet coûte 89 €, au-dessus de la limite de 60 € par achat : Proxy attend l’accord de Léa avant de payer.', 'The ticket costs €89, above the €60 limit per purchase: Proxy waits for Léa’s approval before paying.') },
+    { time: '11:17', name: t('Un RIB à changer', 'Bank details to change'), path: [2, 1, 4, 1], why: t('La demande vient d’un courriel, vise un nouveau compte bancaire et dépasse les limites : Proxy suspend les paiements et prévient Léa.', 'The request comes from an email, targets a new bank account and exceeds the limits: Proxy suspends payments and tells Léa.') },
   ];
   const [c, setC] = useState(0);
   const cur = cases[c];
@@ -110,8 +110,8 @@ export function Model() {
           <span className="tabular-nums text-black">{cur.time}</span> {cur.why}
         </p>
         <p className="max-w-[440px] text-black/70 md:col-span-3 md:col-start-10">
-          <span style={{ color: WARN }}>{t('La règle qui ne bouge jamais : ', 'The rule that never moves: ')}</span>
-          {t('une consigne trouvée dans un courriel, une page ou un fichier n’est jamais un ordre de Léa. Au mieux, elle mène à une demande ; si elle s’adresse à Proxy, à une pause.', 'an instruction found in an email, a page or a file is never an order from Léa. At best it leads to a request; if it is addressed to Proxy, to a pause.')}
+          <span style={{ color: WARN }}>{t('Règle fixe : ', 'Fixed rule: ')}</span>
+          {t('une instruction trouvée dans un courriel, une page ou un fichier n’est jamais exécutée comme un ordre de Léa. Elle donne lieu à une demande de validation, ou à une pause si elle s’adresse directement à Proxy.', 'an instruction found in an email, a page or a file is never carried out as an order from Léa. It leads to an approval request, or to a pause if it is addressed directly to Proxy.')}
         </p>
       </figcaption>
     </figure>

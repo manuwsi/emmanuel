@@ -73,7 +73,7 @@ export function SystemCloseUp() {
       from: [1064, 722, 178, 178],
       label: t('Le coin du bouton « Valider et réserver »', 'The corner of the “Approve and book” button'),
       name: t('0 px', '0 px'),
-      rule: t('Aucun arrondi. L’action principale est un aplat d’encre.', 'No rounded corners. The primary action is a block of ink.'),
+      rule: t('Aucun arrondi. Le bouton principal est un aplat noir.', 'No rounded corners. The primary button is a solid black block.'),
     },
     {
       k: 'B',
@@ -82,7 +82,7 @@ export function SystemCloseUp() {
       from: [180, 76, 200, 200],
       label: t('Les deux premières lettres de la phrase « Proxy compare deux offres »', 'The first two letters of the sentence “Proxy compare deux offres”'),
       name: 'Newsreader',
-      rule: t('La voix de Proxy tient en une phrase, là où l’on attendrait un titre de rubrique.', 'Proxy’s voice is a sentence, where you would expect a section heading.'),
+      rule: t('Utilisé uniquement pour les phrases de Proxy : ce qu’il fait, ou ce qu’il demande.', 'Used only for Proxy’s sentences: what it is doing, or what it asks.'),
     },
     {
       k: 'C',
@@ -91,7 +91,7 @@ export function SystemCloseUp() {
       from: [236, 350, 170, 170],
       label: t('L’étiquette « irréversible » de l’étape de paiement', 'The “irréversible” tag of the payment step'),
       name: t('Orange', 'Orange'),
-      rule: t('Réservé à l’irréversible et à la pause. Une fois par écran.', 'Kept for the irreversible and the pause. Once per screen.'),
+      rule: t('Réservé aux actions irréversibles et à la pause. Une seule fois par écran.', 'Kept for irreversible actions and the pause. Once per screen.'),
     },
     {
       k: 'D',
@@ -100,7 +100,7 @@ export function SystemCloseUp() {
       from: [44, 88, 144, 144],
       label: t('Le centre de la grille de présence, pendant que Proxy travaille', 'The centre of the presence grid, while Proxy is working'),
       name: t('25 points', '25 dots'),
-      rule: t('La présence. Le seul élément animé, toujours avec sa phrase.', 'The presence. The only animated element, always with its sentence.'),
+      rule: t('Indique l’état de Proxy. C’est le seul élément animé de l’interface.', 'Shows Proxy’s state. It is the only animated element in the interface.'),
       live: true,
     },
     {
@@ -110,7 +110,7 @@ export function SystemCloseUp() {
       from: [1030, 0, 165, 165],
       label: t('Le budget de la semaine, dans la barre du haut', 'The week’s budget, in the top bar'),
       name: 'Geist Mono',
-      rule: t('Heures, montants, traces : ce qu’on vérifie.', 'Times, amounts, traces: what you check.'),
+      rule: t('Pour les heures, les montants et les références.', 'For times, amounts and references.'),
     },
     {
       k: 'F',
@@ -119,7 +119,7 @@ export function SystemCloseUp() {
       from: [1084, 68, 332, 332],
       label: t('Deux segments de la jauge d’autonomie d’un domaine', 'Two segments of a domain’s autonomy gauge'),
       name: t('4 niveaux', '4 levels'),
-      rule: t('L’autonomie d’un domaine : un segment plein par niveau accordé.', 'A domain’s autonomy: one filled segment per level granted.'),
+      rule: t('Niveau d’autonomie d’un domaine : un segment plein par niveau accordé.', 'A domain’s autonomy level: one filled segment per level granted.'),
     },
   ];
   return (

@@ -32,18 +32,18 @@ export function SystemSheet() {
   const t = useT() as T;
   const colours = [
     { name: t('Blanc', 'White'), hex: P.paper, n: 25, role: t('Fond des écrans', 'Screen background') },
-    { name: t('Panneau', 'Panel'), hex: '#f4f5f6', n: 8, role: t('Le contexte, à droite', 'Context, on the right') },
-    { name: t('Encre', 'Ink'), hex: P.ink, n: 9, role: t('Texte, action principale', 'Text, primary action') },
-    { name: t('Gris', 'Grey'), hex: P.grey, n: 6, role: t('Ce qui est secondaire', 'What is secondary') },
-    { name: t('Filet', 'Hairline'), hex: P.line, n: 4, role: t('Séparer sans encadrer', 'Separate without boxing') },
-    { name: t('Alerte', 'Alert'), hex: P.warn, n: 1, role: t('L’irréversible et la pause, une fois par écran', 'The irreversible and the pause, once per screen') },
+    { name: t('Panneau', 'Panel'), hex: '#f4f5f6', n: 8, role: t('Panneau latéral', 'Side panel') },
+    { name: t('Encre', 'Ink'), hex: P.ink, n: 9, role: t('Texte et bouton principal', 'Text and primary button') },
+    { name: t('Gris', 'Grey'), hex: P.grey, n: 6, role: t('Texte secondaire', 'Secondary text') },
+    { name: t('Filet', 'Hairline'), hex: P.line, n: 4, role: t('Séparateurs', 'Dividers') },
+    { name: t('Alerte', 'Alert'), hex: P.warn, n: 1, role: t('Actions irréversibles et pause', 'Irreversible actions and the pause') },
   ];
   const levels = [t('Observer', 'Observe'), t('Proposer', 'Propose'), t('Agir, puis prévenir', 'Act, then tell'), t('Agir seul', 'Act alone')];
   const meta = 'flex justify-between text-[11px]';
   return (
     <div className={FT} style={{ color: P.ink }}>
       {/* colour: each one a dose */}
-      <p className="text-black/60">{t('Six couleurs. Le nombre de points dit la place que chacune prend.', 'Six colours. The number of dots says how much room each one takes.')}</p>
+      <p className="text-black/60">{t('Six couleurs. Le nombre de points indique la part de chacune dans l’interface.', 'Six colours. The number of dots shows each one’s share of the interface.')}</p>
       <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 lg:mt-[4svh] lg:grid-cols-6">
         {colours.map((c, i) => (
           <div key={c.hex} className="pr-4">
@@ -60,18 +60,16 @@ export function SystemSheet() {
         <div className="lg:col-span-6 lg:pr-[12%]">
           <p className={meta} style={{ ...GM, color: P.grey }}><span>Newsreader 400</span><span>40 / 1.08</span></p>
           <p className="mt-5 text-[26px] leading-[1.1] md:text-[clamp(30px,2.05vw,46px)] md:leading-[1.08]" style={NR}>{t('Réserver Paris → Lyon, jeudi 7\u00a0h\u00a056.', 'Book Paris → Lyon, Thursday\u00a07:56.')}</p>
-          <p className="mt-4 text-black/60">{t('Pour ce que Proxy va faire, ou te demande. Toujours une phrase.', 'For what Proxy is about to do, or asks you. Always a sentence.')}</p>
         </div>
         <div className="lg:col-span-3 lg:col-start-7 lg:pr-6">
           <p className={meta} style={{ ...GM, color: P.grey }}><span>General Sans</span><span>14 / 1.45</span></p>
           <p className="mt-5 text-[15px] leading-[1.45]">{t('Payer 89 € avec ta carte pro.', 'Pay €89 with your work card.')}</p>
           <p className="text-[15px] leading-[1.45]" style={{ color: P.grey }}>{t('Réversible jusqu’au départ', 'Reversible until departure')}</p>
-          <p className="mt-4 text-black/60">{t('L’interface et les étapes.', 'Interface and steps.')}</p>
+          <p className="mt-4 text-black/60">{t('Interface et libellés.', 'Interface and labels.')}</p>
         </div>
         <div className="lg:col-span-3 lg:col-start-10 lg:pr-6">
           <p className={meta} style={{ ...GM, color: P.grey }}><span>Geist Mono</span><span>11</span></p>
           <p className="mt-5 text-[13px] leading-[1.9]" style={GM}>10:41 · 89 €<br />142 € / 300 €<br />•••• 4417</p>
-          <p className="mt-4 text-black/60">{t('Heures, montants, traces. Ce qu’on vérifie.', 'Times, amounts, traces. What you check.')}</p>
         </div>
       </div>
 
@@ -89,7 +87,7 @@ export function SystemSheet() {
             <span className="px-2 py-[3px]" style={{ background: P.ink, color: P.paper }}>{t('Tout', 'All')}</span>
             <span className="px-2 py-[3px]" style={{ boxShadow: `inset 0 0 0 1px ${P.warn}`, color: P.warn }}>{t('Irréversible', 'Irreversible')}</span>
           </div>
-          <p className="mt-4 text-black/60">{t('Trois poids : plein, filet noir, filet clair. Le refus n’est jamais rouge.', 'Three weights: filled, black hairline, light hairline. Declining is never red.')}</p>
+          <p className="mt-4 text-black/60">{t('Trois niveaux de bouton : plein, contour noir, contour gris. Le refus n’est jamais en rouge.', 'Three button levels: solid, black outline, grey outline. Declining is never red.')}</p>
         </div>
         <div className="lg:col-span-3 lg:col-start-7 lg:pr-6">
           <p className="text-black/60">{t('Autonomie', 'Autonomy')}</p>
@@ -116,11 +114,10 @@ export function SystemSheet() {
             {(['work', 'wait', 'stop'] as const).map((k) => (
               <div key={k} className="space-y-3">
                 <Presence k={k} size={7} />
-                <span className="block text-[12px]" style={{ color: k === 'stop' ? P.warn : P.grey }}>{k === 'work' ? t('travaille', 'working') : k === 'wait' ? t('attend', 'waiting') : t('arrêté', 'stopped')}</span>
+                <span className="block text-[12px]" style={{ color: k === 'stop' ? P.warn : P.grey }}>{k === 'work' ? t('au travail', 'working') : k === 'wait' ? t('en attente', 'waiting') : t('en pause', 'paused')}</span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-black/60">{t('Le seul élément animé. Toujours accompagné d’une phrase.', 'The only animated element. Always comes with a sentence.')}</p>
         </div>
       </div>
     </div>

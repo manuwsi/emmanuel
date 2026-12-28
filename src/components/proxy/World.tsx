@@ -316,7 +316,7 @@ export function ProductStage({
         }}
         className="px-quiet whitespace-nowrap text-[13px] leading-[1.6] text-black/60 underline decoration-black/25 underline-offset-[3px] hover:text-[#0a0a0a] hover:decoration-black"
       >
-        {t('Voir ce moment', 'See this moment')}, <span className="tabular-nums">{to.time}</span>
+        {t('Voir en détail', 'See in detail')}
       </a>
     );
   };
@@ -337,8 +337,7 @@ export function ProductStage({
               <span className="text-[#0a0a0a]">{screens[st].name}</span>
             </span>
             <span className="hidden whitespace-nowrap tabular-nums md:inline">
-              {t('l’interface elle-même', 'the interface itself')}
-              {pct > 0 && (pct >= 99 ? t(', à sa taille', ', at full size') : t(`, à ${pct} % de sa taille`, `, at ${pct}% of its size`))}
+              {pct > 0 && (pct >= 99 ? t('Affiché à taille réelle', 'Shown at full size') : t(`Affiché à ${pct} % de sa taille`, `Shown at ${pct}% of its size`))}
             </span>
           </div>
           <div ref={big} className="px-lifted relative mt-3 aspect-[390/844] bg-white md:aspect-[1440/900]">
@@ -358,7 +357,7 @@ export function ProductStage({
         <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:order-first md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
-            <span className="text-[#0a0a0a]">{t('Choisissez un état', 'Pick a state')}</span>
+            <span className="text-[#0a0a0a]">{t('Choisir un état', 'Pick a state')}</span>
           </p>
           {ORDER.map((s) => {
             const on = s === st;
@@ -484,7 +483,7 @@ export function OndePiece({ labels, says, children }: { labels: Record<Shown, st
             <Onde state={st} tick={i} view="close" alt={t('Les mêmes ronds dans l’eau, vus de très près.', 'The same rings on the water, seen from very close.')} />
           </div>
           <figcaption className="md:mt-5">
-            <Cartel title={t('L’onde', 'L’onde (the ripple)')} medium={<Concept how={isLive ? t('eau calculée en direct par cette page', 'water computed live by this page') : t('eau calculée par le code de cette page', 'water computed by this page’s code')} />}>
+            <Cartel title={t('Visuel de concept', 'Concept visual')} medium={<Concept how={isLive ? t('animation calculée en temps réel (WebGL)', 'animation computed in real time (WebGL)') : t('image calculée par le code de la page', 'image computed by the page’s code')} />}>
               {/* like the presence in the product, the picture never goes without its sentence. If the browser cannot draw, the still shows Proxy at work */}
               <p aria-live="polite" className="flex items-start gap-3">
                 <Points st={isLive ? st : 'work'} i={i} />

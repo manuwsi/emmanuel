@@ -5,8 +5,8 @@ import { preload } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { FT } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
-import { ProxySystem } from '@/components/project/DesignSystem';
 import { SystemCloseUp } from '@/components/proxy/Macro';
+import { SystemSheet } from '@/components/proxy/System';
 import { LivePresence } from '@/components/proxy/Live';
 import { TrustLine } from '@/components/proxy/Art';
 import { Model } from '@/components/proxy/Figures';
@@ -43,6 +43,8 @@ const ALL_TOP = 'lg:row-span-2 lg:row-start-1 lg:self-start';
 const ALL_BOT = 'lg:row-span-2 lg:row-start-1 lg:self-end';
 // a whole screen on its band never grows taller than the window allows: its width follows the height that is left
 const FIT = 'lg:w-full lg:max-w-[calc((100svh-16svh-56px)*1.6)]';
+// the same for a phone that is the large thing of its band
+const FIT_PHONE = 'lg:w-full lg:max-w-[calc((100svh-16svh-56px)*0.462)]';
 const BIG = 1.75;
 const PALE = '#f1f2f4';
 const LINK = 'px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black';
@@ -56,6 +58,7 @@ const R = {
   // framed on what is written, not on the whole column: the right half of these two blocks is empty
   errFacts: [40, 288, 600, 256],
   errFix: [1020, 84, 420, 320],
+  weekGrid: [40, 247, 960, 358],
   weekKept: [1040, 312, 400, 212],
   errNext: [40, 548, 600, 194],
   // the same two, framed on their text alone: on a phone they then fit the screen at reading size
@@ -291,7 +294,7 @@ function Case() {
     {
       h: t('Le journal et le délai d’annulation suffisent pour ce qui n’est pas demandé.', 'The log and the undo window are enough for what is not asked.'),
       o: t('Si le journal est ouvert sans y être invité, et si une action à annuler est repérée dans le délai.', 'Whether the log is opened unprompted, and whether an action worth undoing is spotted within the window.'),
-      w: t('Un journal ouvert seulement après un problème. Il faudrait que Proxy prévienne de lui-même.', 'A log only opened after something went wrong. Proxy would have to tell, unprompted.'),
+      w: t('Un journal ouvert seulement après un problème. Il faudrait que Proxy prévienne de lui-même.', 'A log only opened after something went wrong. Proxy would have to speak up on its own.'),
     },
     {
       h: t('On règle l’autonomie domaine par domaine.', 'People set autonomy domain by domain.'),
@@ -325,7 +328,7 @@ function Case() {
     <main ref={page} className="px-page relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="Proxy" />
 
-      <div className="relative">
+      <div className="px-body relative">
         {/* OPENING. The name and the promise at the top, the facts at the bottom, on the first guide; the object on the
             right, standing on the lower edge of the window. On a wide screen the photograph stays in place while the
             text leaves with the page; then the screen comes out of the picture and becomes the product itself */}
@@ -420,7 +423,7 @@ function Case() {
         </div>
       </div>
 
-      <div className="relative z-10 bg-white">
+      <div className="px-body relative z-10 bg-white">
         {/* THE ESSENTIALS. One paragraph at reading size on the axis; under it, small, what the case is made of */}
         <Part chapter={t('L’essentiel', 'The essentials')} top="pt-16 lg:pt-[22svh]">
           <div className={`${G} gap-y-8 px-2 md:px-3 lg:gap-y-[6svh]`}>
@@ -530,13 +533,13 @@ function Case() {
           </Words>
         </Part>
 
-        {/* 10:12. The whole screen on its band, the phone beside it */}
+        {/* 10:12. The question is read on the phone, large on the left of its band; the same moment on the desktop beside it */}
         <Part id="m1012" chapter={`${during}, 10:12`}>
           <Band>
-            <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-1 ${FIT}`}>
+            <Phone id="m-question" label={phones[2][1]} className={`max-lg:order-1 lg:col-span-3 lg:col-start-1 ${FIT_PHONE}`} />
+            <Slide className="max-lg:order-2 lg:col-span-8 lg:col-start-5">
               <Planche id="question" label={t('Proxy pose une question sur le destinataire', 'Proxy asks about the recipient')} />
             </Slide>
-            <Phone id="m-question" label={phones[2][1]} className="max-lg:order-1 lg:col-span-2 lg:col-start-11" />
           </Band>
           <Words>
             <Txt className={T7}>
@@ -715,11 +718,12 @@ function Case() {
           </div>
         </Part>
 
-        {/* AFTER, FRIDAY. The review and its phone, on one band */}
+        {/* AFTER, FRIDAY. The week as its dots, large: one dot per action. The whole review stands small beside it */}
         <Part id="v1800" chapter={`${after}, ${t('vendredi 28 novembre', 'Friday 28 November')}`}>
-          <Band>
-            <Phone id="m-bilan" label={phones[6][1]} className="max-lg:order-1 lg:col-span-2 lg:col-start-1" />
-            <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
+          <Band className="lg:items-start">
+            <Phone id="m-bilan" label={phones[6][1]} className="max-lg:order-1 lg:hidden" />
+            <Region id="bilan" rect={R.weekGrid} min={0.7} max={BIG} edge={false} label={t('Détail : la semaine, un point par action, par domaine et par jour', 'Detail: the week, one dot per action, by domain and by day')} className="max-lg:order-2 lg:col-span-8 lg:col-start-1" />
+            <Slide className="max-lg:order-3 lg:col-span-3 lg:col-start-10">
               <Planche id="bilan" label={t('Proxy, le bilan de la semaine', 'Proxy, the weekly review')} />
             </Slide>
           </Band>
@@ -767,20 +771,22 @@ function Case() {
           </Words>
         </Part>
 
-        {/* THE SYSTEM. First as a picture: six rules, each shown on the real interface, from very close. Then the specimen sheet */}
+        {/* THE SYSTEM. Six rules, each shown on the real interface from very close, in a row on one band; under it the system
+            itself, set on the page: six colours on the same six columns, then type and components on the axis */}
         <Part chapter={t('Le design system', 'The design system')}>
-          <div className={`${G} items-start gap-y-8 px-2 md:px-3`}>
-            <div className="max-lg:order-2 lg:col-span-9 lg:col-start-1">
-              <SystemCloseUp />
-            </div>
-            <Txt className={`max-lg:order-1 ${T10}`}>
+          <div className="px-band px-2 py-10 md:px-3 lg:py-[8svh]" style={{ background: PALE }}>
+            <SystemCloseUp />
+          </div>
+          <Words>
+            <Txt className={T7}>
               <p className="text-[#0a0a0a]">{t('Blanc, une encre, des gris froids, aucun arrondi, et l’orange réservé à l’irréversible.', 'White, one ink, cool greys, no rounded corners, and orange kept for the irreversible.')}</p>
             </Txt>
-          </div>
-          <div className={`${G} px-2 pt-10 md:px-3 lg:pt-[7svh]`}>
-            <div className="lg:col-span-9 lg:col-start-4">
-              <ProxySystem hung />
-            </div>
+            <Txt className={T10}>
+              <p>{t('Six détails des écrans du prototype, vus de très près. Rien n’est redessiné.', 'Six details of the prototype’s screens, seen from very close. Nothing is redrawn.')}</p>
+            </Txt>
+          </Words>
+          <div className="px-2 pt-16 md:px-3 lg:pt-[12svh]">
+            <SystemSheet />
           </div>
         </Part>
 

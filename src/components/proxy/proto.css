@@ -279,3 +279,10 @@ html.px-lift [data-hero-photo] {
 /* A screen set on its pale band needs no edge: the band is its ground. The edge comes back on hover, as the way in. */
 .px-band .px-edge { box-shadow: none; }
 .px-band a:hover > .px-edge, .px-band a:focus-visible > .px-edge { box-shadow: 0 0 0 1px #121212; }
+
+/* On a very large screen the pictures grow with the window while 13 px stays 13 px. The small text of the case follows
+   a little (the product's own screens are scaled as pictures and are not touched). */
+@media (min-width: 1900px) {
+  .px-body .text-\[13px\], .px-body .md\:text-\[13px\], .px-body .lg\:text-\[13px\] { font-size: clamp(13px, 0.66vw, 16px); }
+  .px-body .max-w-\[440px\] { max-width: clamp(440px, 22vw, 540px); }
+}

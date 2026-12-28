@@ -5,7 +5,7 @@ import { useT } from '@/components/i18n';
 import { FT } from '@/components/project/ProjectPage';
 import { Proto, Rect } from './Proto';
 import { ScreenId } from './screens';
-import { Key, usePresence } from './Show';
+import { usePresence } from './Show';
 import { SCREEN_HREF } from './Hang';
 import { useSeen } from './Figures';
 import { useSize } from './marks';
@@ -49,12 +49,6 @@ function PlateView({ p, on, i, cell }: { p: Plate; on: boolean; i: number; cell:
       <div className="px-plate-cam h-full w-full" data-on={on ? '' : undefined} style={{ ['--s' as string]: S, transformOrigin: `${ox}% ${oy}%`, transitionDelay: on && !arrived ? `${i * 110}ms` : undefined }}>
         <Proto id={p.id} region={p.from} label="" eager={p.live} className="h-full w-full" />
       </div>
-      <Key k={p.k} className="absolute left-2 top-2" />
-      {times > 0 && (
-        <span aria-hidden className={`${FT} px-plate-times absolute bottom-[6px] right-2 tabular-nums text-white mix-blend-difference`} data-on={arrived ? '' : undefined}>
-          × {times}
-        </span>
-      )}
     </a>
   );
 }
@@ -130,30 +124,18 @@ export function SystemCloseUp() {
   ];
   return (
     <figure ref={ref} data-world="system" className="px-moment">
-      {/* one sheet cut in six by hairlines: the product's own way of separating without boxing */}
-      <div ref={grid} className="grid grid-cols-2 gap-px bg-[#dcdfe2] p-px sm:grid-cols-3">
+      {/* six plates in a row, each named in a word and said in a line: the same six columns as the colours under them */}
+      <div ref={grid} className="grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">
         {plates.map((p, i) => (
-          <PlateView key={p.k} p={p} on={on} i={i} cell={cell} />
+          <div key={p.k}>
+            <PlateView p={p} on={on} i={i} cell={cell} />
+            <p className={`${FT} mt-3 pr-4`}>
+              <span className="block text-[#0a0a0a]">{p.name}</span>
+              <span className="block text-black/60">{p.rule}</span>
+            </p>
+          </div>
         ))}
       </div>
-      <figcaption className={`${FT} mt-4`}>
-        <ul className="grid grid-cols-1 gap-x-3 gap-y-3 text-black/60 sm:grid-cols-3">
-          {plates.map((p) => (
-            <li key={p.k} className="flex gap-2 pr-4">
-              <Key k={p.k} className="mt-[3px] shrink-0" />
-              <span>
-                <span className="text-[#0a0a0a]">{p.name}</span> · {p.rule}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 max-w-[440px] text-black/60">
-          <span className="text-[#0a0a0a]">{t('L’interface elle-même', 'The interface itself')}</span> ·{' '}
-          {t('six détails des écrans du prototype, vus de très près. Rien n’est redessiné. ', 'six details of the prototype’s screens, seen from very close. Nothing is redrawn. ')}
-          <span className="hidden [@media(hover:hover)]:inline">{t('Survolez une plaque : la caméra recule et montre d’où elle vient.', 'Hover a plate: the camera steps back and shows where it comes from.')}</span>
-          <span className="[@media(hover:hover)]:hidden">{t('Chaque plaque ouvre l’écran d’où elle vient.', 'Each plate opens the screen it comes from.')}</span>
-        </p>
-      </figcaption>
     </figure>
   );
 }

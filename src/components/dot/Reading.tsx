@@ -79,7 +79,8 @@ export function ChapterCrumb() {
       const line = window.innerHeight * 0.35;
       let cur = '';
       document.querySelectorAll<HTMLElement>('[data-chapter]').forEach((el) => {
-        if (el.getBoundingClientRect().top < line) cur = el.dataset.chapter ?? '';
+        // a chapter that is not displayed (a part kept for the other reading mode) has no place on the page
+        if (el.getClientRects().length && el.getBoundingClientRect().top < line) cur = el.dataset.chapter ?? '';
       });
       const zone = document.getElementById('next-zone');
       if (zone && zone.getBoundingClientRect().top < line) cur = '';

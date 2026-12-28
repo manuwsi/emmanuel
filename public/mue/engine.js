@@ -335,8 +335,8 @@ export function mountMoult(root, labels, opts = {}) {
     const m = G.measures, lv = levelsNow(), f = v => v < 0.995 ? Math.round(v * 100) + ' cm' : T.num(v, 2) + ' m';
     $('#levels').innerHTML = [[T.levels[0], lv.head], [T.levels[1], lv.back], [T.levels[2], lv.belly]].map(([n, v]) => `<dt>${n}</dt><dd>${f(v)}</dd>`).join('');
     const key = S.left.map(l => l.toFixed(2)).join(); if (key === G.drawn) return; G.drawn = key;
-    const side = $('#side'), d = dots(side, 0, 2, -1.36, 0, 2.34, 1.62, { pad: 9, step: 3, body: 'rgba(255,255,255,.6)', piece: '#fff', red: '#fff', ghost: 'rgba(255,255,255,.6)' });
-    if (d) { const x = side.getContext('2d'); x.fillStyle = '#fff'; for (const z of [lv.head, lv.back, lv.belly]) x.fillRect(side.clientWidth - 8, Math.round(d.oy - z * d.s), 8, 1); }
+    const side = $('#side'), d = dots(side, 0, 2, -1.36, 0, 2.34, 1.62, { pad: 9, step: 3, body: 'rgba(17,17,19,.38)', piece: '#111113', red: '#C22B1F', ghost: 'rgba(17,17,19,.38)' });
+    if (d) { const x = side.getContext('2d'); x.fillStyle = '#111113'; for (const z of [lv.head, lv.back, lv.belly]) x.fillRect(side.clientWidth - 8, Math.round(d.oy - z * d.s), 8, 1); }
   }
   function read() {                                                        // which chapter the page is at, and what that means for each piece
     const box = $('#shed').getBoundingClientRect(); S.c = clamp(-box.top / innerHeight, 0, SHOTS.length - 1);

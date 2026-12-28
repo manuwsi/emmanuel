@@ -116,9 +116,10 @@ export function Porthole({ aside }: { aside: ReactNode }) {
         <div id="marks" />
         <p className="aim glass" id="aim" />
       </div>
-      <div className="mt-8 grid grid-cols-1 gap-x-3 gap-y-8 md:mt-10 md:grid-cols-12">
-        <div className="md:col-span-5">{aside}</div>
-        <div className="md:col-span-4 md:col-start-9">
+      {/* under the view, on the axis of the page: what it is on the seventh column, the two spots and what each one sees on the tenth */}
+      <div className="mt-8 grid grid-cols-1 gap-x-3 gap-y-8 lg:mt-[5svh] lg:grid-cols-12">
+        <div className="lg:col-span-3 lg:col-start-7 lg:pr-6">{aside}</div>
+        <div className="lg:col-span-3 lg:col-start-10">
           <div className="seg" id="spots" role="radiogroup" aria-label={t('Où se tient la capuche', 'Where the hood stands')}>
             <i className="thumb" />
           </div>

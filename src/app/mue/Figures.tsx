@@ -4,9 +4,48 @@ import { FT } from '@/components/project/ProjectPage';
 
 type T = <V,>(fr: V, en: V) => V;
 
-const LINE = 'border-[#dcdfe2]';
-const HM = 'text-[21px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[clamp(22px,1.3vw,32px)] md:leading-[1.16]';
+/* The grammar of the page (see page.tsx): twelve columns, the running text on the seventh and the tenth, nothing ruled or boxed. */
+const G = 'grid grid-cols-1 gap-x-3 lg:grid-cols-12';
+const T7 = 'lg:col-span-3 lg:col-start-7';
+const T10 = 'lg:col-span-3 lg:col-start-10';
+const READ = 'text-[19px] font-medium leading-[1.3] tracking-[-0.02em] [text-wrap:pretty] md:text-[clamp(19px,1.5vw,26px)]';
 const RED = '#C22B1F';
+
+/**
+ * A table of the study, without rules: what is named stands on the left half at reading size, its two columns of text on
+ * the axis of the page. On a phone each cell carries the name of its column.
+ */
+export function Rows({ head, rows, sep, mute }: { head: [string, string, string]; rows: { k: React.ReactNode; a: React.ReactNode; b: React.ReactNode }[]; sep: string; mute?: 'a' | 'b' }) {
+  const tone = (c: 'a' | 'b') => (mute === c ? 'text-black/60' : mute ? 'text-[#0a0a0a]' : 'text-black/70');
+  return (
+    <div className={`${FT} pt-12 lg:pt-[8svh]`}>
+      <div className={`${G} hidden pb-3 text-black/60 lg:grid`}>
+        <span className="lg:col-span-6">{head[0]}</span>
+        <span className={T7}>{head[1]}</span>
+        <span className={T10}>{head[2]}</span>
+      </div>
+      {rows.map((r, i) => (
+        <div key={i} className={`${G} gap-y-2 py-5 lg:py-[2.4svh]`}>
+          <p className={`${READ} max-w-[26ch] text-[#0a0a0a] lg:col-span-6`}>{r.k}</p>
+          <p className={`max-w-[440px] lg:pr-6 ${tone('a')} ${T7}`}>
+            <span className="text-black/60 lg:hidden">
+              {head[1]}
+              {sep}
+            </span>
+            {r.a}
+          </p>
+          <p className={`max-w-[440px] lg:pr-6 ${tone('b')} ${T10}`}>
+            <span className="text-black/60 lg:hidden">
+              {head[2]}
+              {sep}
+            </span>
+            {r.b}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** The four pieces in drop order. Position is the only red one, on the body as on the screens. */
 const PIECES = ['Seismo', 'Gas', 'Position', 'Camera'];
@@ -18,18 +57,18 @@ const PIECES = ['Seismo', 'Gas', 'Position', 'Camera'];
 function Count({ worn, ground, t }: { worn: number; ground: number; t: T }) {
   const left = 4 - worn;
   return (
-    <div className="mx">
-      <div className="glass inline-flex h-[46px] items-center gap-[10px] rounded-full pl-[5px] pr-[12px]">
-        <b className="knob !h-[36px] !w-[36px] !text-[12.5px]">{worn}/4</b>
-        <span className="flex gap-[6px]" aria-hidden>
+    <div>
+      <p className="flex items-center gap-[12px] text-[13px] leading-none" aria-hidden>
+        <b className="font-semibold tabular-nums">{worn}/4</b>
+        <span className="flex gap-[6px]">
           {PIECES.map((p, i) => (
-            <i key={p} className="block h-[20px] w-[20px] rounded-full" style={i >= left ? { background: i === 2 ? RED : '#242428' } : { boxShadow: 'inset 0 0 0 1.5px rgba(11,11,12,.16)' }} />
+            <i key={p} className="block h-[11px] w-[11px] rounded-full" style={i >= left ? { background: i === 2 ? RED : '#111113' } : { boxShadow: 'inset 0 0 0 1px rgba(11,11,12,.3)' }} />
           ))}
         </span>
-      </div>
-      <div className="relative mt-5 h-[22px] w-[188px] border-b border-[#0a0a0a]/25" aria-hidden>
+      </p>
+      <div className="relative mt-6 h-[14px] w-[188px] border-b border-[#0a0a0a]/25" aria-hidden>
         {PIECES.map((p, i) =>
-          i < ground ? <i key={p} className="absolute bottom-[-6px] block h-[11px] w-[11px] rounded-full" style={{ left: 14 + i * 44, background: i === 2 ? RED : '#242428' }} /> : null
+          i < ground ? <i key={p} className="absolute bottom-[-6px] block h-[11px] w-[11px] rounded-full" style={{ left: 14 + i * 44, background: i === 2 ? RED : '#111113' }} /> : null
         )}
       </div>
       <p className="sr-only">
@@ -72,17 +111,15 @@ export function Phases({ t }: { t: T }) {
     },
   ];
   return (
-    <ol className={`grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 lg:grid-cols-4`}>
-      {rows.map((r, i) => (
-        <li key={r.n} className={`border-t ${LINE} pt-3`}>
-          <p className={`${FT} text-black/60`}>
-            <span className="tabular-nums text-[#0a0a0a]">0{i + 1}</span> · {r.where}
-          </p>
-          <p className={`${HM} mt-3`}>{r.n}</p>
-          <div className="mt-7">
+    <ol className="grid grid-cols-1 gap-x-3 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      {rows.map((r) => (
+        <li key={r.n}>
+          <p className={READ}>{r.n}</p>
+          <p className={`${FT} mt-1 text-black/60`}>{r.where}</p>
+          <div className="mt-8">
             <Count worn={r.worn} ground={r.ground} t={t} />
           </div>
-          <p className={`${FT} mt-7 max-w-[36ch] text-black/70`}>{r.x}</p>
+          <p className={`${FT} mt-8 max-w-[36ch] text-black/70 lg:pr-4`}>{r.x}</p>
         </li>
       ))}
     </ol>
@@ -109,41 +146,30 @@ export function Decisions({ t }: { t: T }) {
     ],
   ];
   return (
-    <div className={FT}>
-      <div className={`hidden grid-cols-8 gap-x-3 border-t ${LINE} pb-2 pt-3 text-black/60 lg:grid`}>
-        <span className="col-span-3">{t('Décision', 'Decision')}</span>
-        <span className="col-span-2 col-start-4">{t('Ce que j’ai écarté', 'What I ruled out')}</span>
-        <span className="col-span-3 col-start-6">{t('Pourquoi', 'Why')}</span>
-      </div>
-      {rows.map(([d, o, w], i) => (
-        <div key={i} className={`grid grid-cols-1 gap-x-3 gap-y-2 border-t ${LINE} py-4 lg:grid-cols-8 md:py-[2.2vh]`}>
-          <p className={`${HM} lg:col-span-3 lg:pr-[8%]`}>
-            <span className="tabular-nums text-black/60">{i + 1}</span> {d}
-          </p>
-          <p className="text-black/60 max-lg:mt-1 lg:col-span-2 lg:col-start-4 lg:pr-4">
-            <span className="lg:hidden">{t('Écarté : ', 'Ruled out: ')}</span>
-            {o}
-          </p>
-          <p className="lg:col-span-3 lg:col-start-6 md:max-w-[46ch]">{w}</p>
-        </div>
-      ))}
-    </div>
+    <Rows
+      sep={t(' : ', ': ')}
+      head={[t('Décision', 'Decision'), t('Ce que j’ai écarté', 'What I ruled out'), t('Pourquoi', 'Why')]}
+      mute="a"
+      rows={rows.map(([d, o, w]) => ({ k: d, a: o, b: w }))}
+    />
   );
 }
 
 /**
  * Each tone with the share of the surface it covers, measured pixel by pixel (every pixel counts for the nearest tone):
- * the light ground on the launch page with its images, films and 3D hidden, the dark ground on the four mission screens.
+ * the light ground on this page in gallery reading, screen by screen at 1440 × 900, with its images, films, 3D views and the
+ * grounds they sit on hidden; the dark ground on the four mission screens. The light shares follow the page: measure them
+ * again whenever its composition or its text changes.
  */
 type Tone = readonly [hex: string, name: { fr: string; en: string }, share: number];
 const LIGHT: readonly Tone[] = [
-  ['#FFFFFF', t2('Page', 'Page'), 89.36],
-  ['#F1F1F3', t2('Puce', 'Chip'), 9.08],
-  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.66],
-  ['#7B7B7F', t2('Gris', 'Grey'), 0.34],
-  ['#373739', t2('Texte', 'Text'), 0.18],
-  ['#111113', t2('Encre', 'Ink'), 0.36],
-  ['#C22B1F', t2('Rouge', 'Red'), 0.01],
+  ['#FFFFFF', t2('Page', 'Page'), 98.67],
+  ['#F1F1F3', t2('Gris pâle', 'Pale grey'), 0.39],
+  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.36],
+  ['#7B7B7F', t2('Gris', 'Grey'), 0.29],
+  ['#373739', t2('Texte', 'Text'), 0.12],
+  ['#111113', t2('Encre', 'Ink'), 0.17],
+  ['#C22B1F', t2('Rouge', 'Red'), 0.002],
 ];
 const DARK: readonly Tone[] = [
   ['#0B0B0D', t2('Fond', 'Ground'), 29.01],
@@ -242,53 +268,47 @@ function Strip({ list, dark, source, t }: { list: readonly Tone[]; dark?: boolea
  * with its own styles. The mission screen's parts are shown as they are on the screen.
  */
 export function System({ t, panel }: { t: T; panel: React.ReactNode }) {
+  const word = { fontFamily: 'var(--sans)' } as const;
   return (
-    <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
-      {/* the light ground: the launch page, its greys and its glass */}
-      <div className="mx relative overflow-hidden rounded-[28px] bg-[#f4f5f5] p-5 md:p-8 lg:col-span-7">
-        <p className="text-[12.5px] text-[#7B7B7F]" style={{ fontFamily: 'var(--sans)' }}>
-          {t('Le fond clair · la page de lancement, la carte, les planches', 'The light ground · the launch page, the map, the plates')}
-        </p>
-        <p className="mt-6 text-[clamp(56px,7vw,112px)] leading-[0.9] text-[#111113]" style={{ fontFamily: 'var(--sans)', fontWeight: 800, fontStretch: '116%', letterSpacing: '.06em' }}>
+    <div className={`${G} items-stretch gap-y-10`}>
+      {/* the light ground: the page itself, its type, its greys and the three things it writes over the body */}
+      <div className="mx lg:col-span-6 lg:pr-[10%]">
+        <p className="text-[clamp(56px,7vw,112px)] leading-[0.9] text-[#111113]" style={{ ...word, fontWeight: 800, fontStretch: '116%', letterSpacing: '.06em' }}>
           MUÉ
         </p>
-        <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.5] text-[#373739]" style={{ fontFamily: 'var(--sans)' }}>
+        <p className={`${FT} mt-5 max-w-[40ch] text-black/70`}>
           {t('Archivo, une seule famille : le nom en 800, élargi ; l’interface entre 400 et 600.', 'Archivo, a single family: the name in 800, widened; the interface between 400 and 600.')}
         </p>
-        <div className="mt-9">
+        <div className="mt-10 lg:mt-[7svh]">
           <Strip list={LIGHT} t={t} source={t('Part de chaque teinte, mesurée sur la page de lancement sans ses images', 'Share of each tone, measured on the launch page without its images')} />
         </div>
-        <div className="mt-9 flex flex-wrap items-center gap-3" style={{ fontFamily: 'var(--sans)' }} aria-hidden>
-          <span className="glass inline-flex h-[56px] items-center rounded-full px-[6px]">
-            <b className="knob">1/4</b>
-            <span className="px-3 text-[13px] text-[#B1B1B3]">{t('sur le corps', 'on the body')}</span>
-            <i className="mr-[6px] block h-[44px] w-[44px] rounded-full" style={{ boxShadow: 'inset 0 0 0 1px rgba(11,11,12,.1)' }} />
+        <div className="mt-8 flex flex-wrap items-center gap-x-9 gap-y-4 text-[13px] leading-none text-[#111113]" style={word} aria-hidden>
+          <span className="inline-flex items-center gap-[7px]">
+            <b className="font-semibold tabular-nums">1/4</b>
+            <span className="text-[#7B7B7F]">{t('sur le corps', 'on the body')}</span>
           </span>
-          <span className="glass inline-flex h-[36px] items-center gap-[10px] rounded-full pl-[5px] pr-[15px] text-[13px]">
-            <b className="grid h-[26px] min-w-[44px] place-items-center rounded-full bg-white px-[9px] font-semibold tabular-nums shadow-[0_0_0_1px_rgba(11,11,12,.07),0_4px_10px_-3px_rgba(11,11,12,.3)]">34 cm</b>
+          <span className="inline-flex items-center gap-[8px]">
+            <b className="font-semibold tabular-nums">34 cm</b>
             {t('Le tambour du ventre, au-dessus du sol', 'Belly drum, above the ground')}
           </span>
-          <span className="chip">{t('Dépose 1 sur 4 · Seismo', 'Drop 1 of 4 · Seismo')}</span>
-          <span className="chip red">Position</span>
-        </div>
-        <div className="mt-4 flex max-w-[420px] rounded-full bg-[#F1F1F3] p-1 text-[13px] font-[550]" style={{ fontFamily: 'var(--sans)' }} aria-hidden>
-          <span className="flex h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-white text-[#111113] shadow-[0_0_0_1px_rgba(11,11,12,.07),0_4px_10px_-3px_rgba(11,11,12,.3)]">
-            {t('Prévu', 'Planned')}
-            <span className="font-normal opacity-60">{t('pente 36°', '36° slope')}</span>
-          </span>
-          <span className="flex h-[40px] flex-1 items-center justify-center gap-2 text-[#7B7B7F]">
-            {t('Proposé', 'Proposed')}
-            <span className="font-normal opacity-60">{t('pente 13°', '13° slope')}</span>
+          <span className="inline-flex items-center gap-[22px] font-[550]">
+            <span className="inline-flex items-center gap-2">
+              <i className="block h-[7px] w-[7px] rounded-full bg-[#111113]" />
+              {t('Prévu', 'Planned')}
+              <span className="font-normal opacity-60">{t('pente 36°', '36° slope')}</span>
+            </span>
+            <span className="inline-flex items-center gap-2 text-[#7B7B7F]">
+              <i className="block h-[7px] w-[7px] rounded-full" style={{ boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.3)' }} />
+              {t('Proposé', 'Proposed')}
+              <span className="font-normal opacity-60">{t('pente 13°', '13° slope')}</span>
+            </span>
           </span>
         </div>
       </div>
 
       {/* the dark ground: the mission screen, as it is */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0b0b0d] p-5 md:p-8 lg:col-span-5">
-        <p className="text-[12.5px] text-white/50">{t('Le fond sombre · l’écran de mission', 'The dark ground · the mission screen')}</p>
-        <div className="mt-6">
-          <Strip list={DARK} dark t={t} source={t('Part de chaque teinte, mesurée sur les quatre écrans de mission', 'Share of each tone, measured on the four mission screens')} />
-        </div>
+      <div className="bg-[#0b0b0d] p-5 md:p-8 lg:col-span-6 lg:col-start-7">
+        <Strip list={DARK} dark t={t} source={t('Part de chaque teinte, mesurée sur les quatre écrans de mission', 'Share of each tone, measured on the four mission screens')} />
         <div className="mt-8 lg:mt-12">{panel}</div>
       </div>
     </div>

@@ -86,7 +86,7 @@ export function Moult({ chapters }: { chapters: ReactNode[] }) {
               <canvas id="side" aria-hidden />
             </aside>
             <p className="hint" id="hint">
-              {t('Passez la loupe sur le corps · maintenez le clic pour le tourner · faites défiler pour le voir se défaire', 'Move the lens over the body · hold and drag to turn it · scroll to watch it shed')}
+              {t('Survolez le robot avec la loupe, cliquez-glissez pour le tourner, faites défiler pour le voir déposer ses pièces.', 'Move the lens over the robot, click and drag to turn it, scroll to watch it set its pieces down.')}
             </p>
           </div>
           <p id="load">{t('Chargement de MUÉ…', 'Loading MUÉ…')}</p>
@@ -251,7 +251,7 @@ export function MapFrame() {
           </button>
         )}
         <span aria-hidden className={`pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 whitespace-nowrap transition-opacity duration-300 ${pill} ${hint ? 'opacity-100' : 'opacity-0'}`}>
-          {mac ? t('⌘ + molette pour zoomer · maintenir le clic pour se déplacer', '⌘ + scroll to zoom · hold and drag to move') : t('Ctrl + molette pour zoomer · maintenir le clic pour se déplacer', 'Ctrl + scroll to zoom · hold and drag to move')}
+          {mac ? t('⌘ + molette pour zoomer, cliquer-glisser pour se déplacer', '⌘ + scroll to zoom, click and drag to move') : t('Ctrl + molette pour zoomer, cliquer-glisser pour se déplacer', 'Ctrl + scroll to zoom, click and drag to move')}
         </span>
       </div>
     </div>

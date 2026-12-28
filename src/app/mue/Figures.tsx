@@ -72,7 +72,7 @@ function Count({ worn, ground, t }: { worn: number; ground: number; t: T }) {
         )}
       </div>
       <p className="sr-only">
-        {t(`${worn} pièces sur le corps, ${ground} posées au sol`, `${worn} pieces on the body, ${ground} set down on the ground`)}
+        {t(`${worn} pièce${worn > 1 ? 's' : ''} sur le corps, ${ground} posée${ground > 1 ? 's' : ''} au sol`, `${worn} piece${worn === 1 ? '' : 's'} on the body, ${ground} set down on the ground`)}
       </p>
     </div>
   );
@@ -86,28 +86,28 @@ export function Phases({ t }: { t: T }) {
       where: t('À l’observatoire', 'At the observatory'),
       worn: 4,
       ground: 0,
-      x: t('L’ingénieur pose quatre stations sur la carte. MUÉ calcule une marche sur le relief et la soumet.', 'The engineer places four stations on the map. MUÉ computes a walk over the relief and submits it.'),
+      x: t('L’ingénieur place quatre stations sur la carte. MUÉ calcule la marche sur le relief et la soumet à validation.', 'The engineer places four stations on the map. MUÉ computes the walk over the relief and submits it for approval.'),
     },
     {
       n: t('Déposer', 'Drop'),
       where: t('Dans la zone fermée', 'Inside the closed zone'),
       worn: 1,
       ground: 3,
-      x: t('MUÉ marche et laisse ses pièces une à une. Quand un emplacement ne tient pas, il en propose un autre et attend la réponse.', 'MUÉ walks and leaves its pieces one by one. When a spot does not hold, it proposes another and waits for the answer.'),
+      x: t('MUÉ dépose ses pièces une à une. Si un emplacement pose problème, il en propose un autre et attend la décision.', 'MUÉ sets its pieces down one by one. If a spot is a problem, it proposes another and waits for the decision.'),
     },
     {
       n: t('Veiller', 'Watch'),
-      where: t('Les stations, seules', 'The stations, alone'),
+      where: t('Stations en place', 'Stations in place'),
       worn: 0,
       ground: 4,
-      x: t('Le corps est reparti. L’écran passe à ce que voient les quatre stations.', 'The body has left. The screen turns to what the four stations see.'),
+      x: t('MUÉ est reparti. L’ingénieur suit les quatre stations depuis l’observatoire.', 'MUÉ has left. The engineer follows the four stations from the observatory.'),
     },
     {
       n: t('Récupérer', 'Retrieve'),
       where: t('Plus tard', 'Later'),
       worn: 4,
       ground: 0,
-      x: t('MUÉ revient chercher ses pièces. Il propose un ordre de reprise, la caméra d’abord, et l’ingénieur tranche.', 'MUÉ comes back for its pieces. It proposes a pick-up order, the camera first, and the engineer decides.'),
+      x: t('MUÉ revient reprendre ses pièces. Il propose un ordre de reprise et l’ingénieur décide.', 'MUÉ comes back for its pieces. It proposes a pick-up order and the engineer decides.'),
     },
   ];
   return (
@@ -130,25 +130,25 @@ export function Phases({ t }: { t: T }) {
 export function Decisions({ t }: { t: T }) {
   const rows = [
     [
-      t('Les instruments sont des parties du corps.', 'The instruments are parts of the body.'),
+      t('Intégrer les instruments au corps.', 'Build the instruments into the body.'),
       t('Un robot porteur, avec une soute et un bras pour poser.', 'A carrier robot, with a cargo bay and an arm to set things down.'),
-      t('Une pièce portée fait partie de la coque : elle couvre le ventre, le dos ou la tête pendant la marche, et le corps s’allège à chaque dépose. Un bras ajouterait un mécanisme de plus à protéger de la cendre.', 'A worn piece is part of the shell: it covers the belly, the back or the head on the walk, and the body gets lighter with each drop. An arm would add one more mechanism to protect from the ash.'),
+      t('Une pièce portée fait partie de la coque : elle couvre le ventre, le dos ou la tête pendant la marche, et le robot s’allège à chaque dépose. Un bras ajouterait un mécanisme à protéger de la cendre.', 'A worn piece is part of the shell: it covers the belly, the back or the head during the walk, and the robot gets lighter with each drop. An arm would add a mechanism to protect from the ash.'),
     ],
     [
-      t('MUÉ propose, l’ingénieur décide.', 'MUÉ proposes, the engineer decides.'),
+      t('Laisser la décision à l’ingénieur.', 'Leave the decision to the engineer.'),
       t('Un robot qui choisit seul ses emplacements, ou un pilotage pas à pas.', 'A robot that picks its own spots, or step-by-step remote control.'),
-      t('Une station mal placée coûte une marche entière. Le choix revient à quelqu’un qui sait ce qu’elle doit voir ; MUÉ apporte la pente, la distance et ce qui reste en vue depuis chaque option.', 'A badly placed station costs a whole walk. The choice belongs to someone who knows what it must see; MUÉ brings the slope, the distance and what stays in sight from each option.'),
+      t('Une station mal placée oblige à refaire une marche entière. Le choix revient à la personne qui sait ce que la station doit observer. MUÉ fournit la pente, la distance et la visibilité de chaque option.', 'A badly placed station means walking a whole route again. The choice belongs to the person who knows what the station has to observe. MUÉ provides the slope, the distance and the visibility of each option.'),
     ],
     [
-      t('Une seule carte, de la préparation à la veille.', 'One map, from preparation to watch.'),
+      t('Garder une seule carte, de la préparation à la veille.', 'Keep a single map, from preparation to watch.'),
       t('Un outil pour préparer la mission, un autre pour la suivre.', 'One tool to prepare the mission, another to follow it.'),
-      t('L’ingénieur garde les mêmes repères du début à la fin : le relief, la zone fermée, les quatre emplacements. Seul ce que l’écran met en avant change avec l’étape.', 'The engineer keeps the same landmarks from start to finish: the relief, the closed zone, the four spots. Only what the screen brings forward changes with the stage.'),
+      t('L’ingénieur garde les mêmes repères pendant toute la mission : le relief, la zone fermée et les quatre emplacements. Seules les informations mises en avant changent selon l’étape.', 'The engineer keeps the same landmarks throughout the mission: the relief, the closed zone and the four spots. Only the information brought forward changes with the stage.'),
     ],
   ];
   return (
     <Rows
       sep={t(' : ', ': ')}
-      head={[t('Décision', 'Decision'), t('Ce que j’ai écarté', 'What I ruled out'), t('Pourquoi', 'Why')]}
+      head={[t('Décision', 'Decision'), t('Option écartée', 'Option ruled out'), t('Raison', 'Reason')]}
       mute="a"
       rows={rows.map(([d, o, w]) => ({ k: d, a: o, b: w }))}
     />
@@ -163,10 +163,10 @@ export function Decisions({ t }: { t: T }) {
  */
 type Tone = readonly [hex: string, name: { fr: string; en: string }, share: number];
 const LIGHT: readonly Tone[] = [
-  ['#FFFFFF', t2('Page', 'Page'), 98.65],
+  ['#FFFFFF', t2('Page', 'Page'), 98.67],
   ['#F1F1F3', t2('Gris pâle', 'Pale grey'), 0.39],
-  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.37],
-  ['#7B7B7F', t2('Gris', 'Grey'), 0.3],
+  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.36],
+  ['#7B7B7F', t2('Gris', 'Grey'), 0.29],
   ['#373739', t2('Texte', 'Text'), 0.12],
   ['#111113', t2('Encre', 'Ink'), 0.17],
   ['#C22B1F', t2('Rouge', 'Red'), 0.002],
@@ -277,10 +277,10 @@ export function System({ t, panel }: { t: T; panel: React.ReactNode }) {
           MUÉ
         </p>
         <p className={`${FT} mt-5 max-w-[40ch] text-black/70`}>
-          {t('Archivo, une seule famille : le nom en 800, élargi ; l’interface entre 400 et 600.', 'Archivo, a single family: the name in 800, widened; the interface between 400 and 600.')}
+          {t('Archivo, une seule famille. Le nom est composé en graisse 800, élargi ; l’interface utilise les graisses 400 à 600.', 'Archivo, a single family. The name is set in weight 800, widened; the interface uses weights 400 to 600.')}
         </p>
         <div className="mt-10 lg:mt-[7svh]">
-          <Strip list={LIGHT} t={t} source={t('Part de chaque teinte, mesurée sur la page de lancement sans ses images', 'Share of each tone, measured on the launch page without its images')} />
+          <Strip list={LIGHT} t={t} source={t('Part de chaque teinte sur cette page, hors images', 'Share of each tone on this page, images excluded')} />
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-x-9 gap-y-4 text-[13px] leading-none text-[#111113]" style={word} aria-hidden>
           <span className="inline-flex items-center gap-[7px]">
@@ -308,7 +308,7 @@ export function System({ t, panel }: { t: T; panel: React.ReactNode }) {
 
       {/* the dark ground: the mission screen, as it is */}
       <div className="bg-[#0b0b0d] p-5 md:p-8 lg:col-span-6 lg:col-start-7">
-        <Strip list={DARK} dark t={t} source={t('Part de chaque teinte, mesurée sur les quatre écrans de mission', 'Share of each tone, measured on the four mission screens')} />
+        <Strip list={DARK} dark t={t} source={t('Part de chaque teinte sur les quatre écrans de mission', 'Share of each tone on the four mission screens')} />
         <div className="mt-8 lg:mt-12">{panel}</div>
       </div>
     </div>

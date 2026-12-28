@@ -55,7 +55,7 @@ export function Organs({ t }: { t: T }) {
     ],
   ];
   return (
-    <Part chapter={t('Les organes', 'The organs')}>
+    <Part chapter={t('Les quatre stations', 'The four stations')}>
       <ul className="grid grid-cols-2 gap-x-3 lg:grid-cols-4">
         {pieces.map(([k, alt]) => (
           <li key={k}>
@@ -72,7 +72,7 @@ export function Organs({ t }: { t: T }) {
       </ul>
       <div className={`${G} gap-y-5 pt-8 lg:pt-[5svh]`}>
         <div className={`${TXT} ${T7}`}>
-          <p>{t('Posée, chaque pièce garde sur sa fiche le nom de l’endroit du corps qu’elle occupait.', 'Once set down, each piece keeps on its sheet the name of the place it held on the body.')}</p>
+          <p>{t('Sur la carte, la fiche de chaque station rappelle la place qu’elle occupait sur le corps.', 'On the map, each station’s sheet recalls the place it held on the body.')}</p>
         </div>
       </div>
     </Part>
@@ -82,7 +82,7 @@ export function Organs({ t }: { t: T }) {
 /** The body in line, drawn from the same geometry the page turns in 3D: the clearance before and after the first drop, as a double page; then everything at one scale. */
 export function Line({ t }: { t: T }) {
   return (
-    <Part chapter={t('Au trait', 'In line')}>
+    <Part chapter={t('Dessins au trait', 'Line drawings')}>
       <div className={`${G} gap-y-8`}>
         <figure className="lg:col-span-6">
           <Image src="/mue/s/geste-marche.jpg" alt={t('MUÉ de profil, au trait, le tambour sous le ventre', 'MUÉ in profile, in line, the drum under its belly')} width={1400} height={800} sizes="(min-width: 1024px) 50vw, 100vw" className="block h-auto w-full" />
@@ -93,7 +93,7 @@ export function Line({ t }: { t: T }) {
         <figure className="lg:col-span-6">
           <Image src="/mue/s/geste-reparti.jpg" alt={t('MUÉ de profil, au trait, le tambour posé derrière lui', 'MUÉ in profile, in line, the drum set down behind it')} width={1400} height={800} sizes="(min-width: 1024px) 50vw, 100vw" className="block h-auto w-full" />
           <figcaption className={`${FT} mt-3 text-black/60`}>
-            <span className="tabular-nums text-[#0a0a0a]">65 cm</span> {t('sous le ventre, tambour parti', 'under the belly, drum gone')}
+            <span className="tabular-nums text-[#0a0a0a]">65 cm</span> {t('sous le ventre, tambour posé', 'under the belly, drum set down')}
           </figcaption>
         </figure>
       </div>
@@ -102,10 +102,10 @@ export function Line({ t }: { t: T }) {
       </figure>
       <div className={`${G} gap-y-5 pt-8 lg:pt-[5svh]`}>
         <div className={`${TXT} ${T7}`}>
-          <p>{t('Les cotes sont lues sur le modèle 3D, puis dessinées au trait depuis la même géométrie.', 'The dimensions are read on the 3D model, then drawn in line from the same geometry.')}</p>
+          <p>{t('Les cotes sont mesurées sur le modèle 3D. Les dessins au trait sont tirés de la même géométrie.', 'Dimensions are measured on the 3D model. The line drawings come from the same geometry.')}</p>
         </div>
         <div className={`${TXT} ${T10}`}>
-          <p>{t('Les quatre instruments, le corps nu et une silhouette de 1,75 m, à la même échelle.', 'The four instruments, the bare body and a 1.75 m figure, at one scale.')}</p>
+          <p>{t('Les quatre instruments, le corps sans ses pièces et une silhouette de 1,75 m, à la même échelle.', 'The four instruments, the body without its pieces and a 1.75 m figure, at the same scale.')}</p>
         </div>
       </div>
     </Part>
@@ -126,10 +126,10 @@ export function Rouge({ t }: { t: T }) {
       </div>
       <div className={`${G} gap-y-5 pt-8 lg:pt-[5svh]`}>
         <div className={`${TXT} ${T7}`}>
-          <p>{t('Une seule pièce du corps est rouge. À l’écran, le rouge marque ce qui engage la mission : la zone fermée, la marche, ce qui attend une décision, le bouton d’envoi.', 'Only one piece of the body is red. On screen, red marks what commits the mission: the closed zone, the walk, what awaits a decision, the send button.')}</p>
+          <p>{t('Une seule pièce du corps est rouge. À l’écran, le rouge est réservé à ce qui engage la mission : la zone fermée, la marche, les décisions en attente et le bouton d’envoi.', 'Only one piece of the body is red. On screen, red is reserved for what commits the mission: the closed zone, the walk, pending decisions and the send button.')}</p>
         </div>
         <div className={`${TXT} ${T10}`}>
-          <p>{t('Le même écran, gris sauf le rouge. Mesuré sur les quatre écrans : 0,5 % de la surface.', 'The same screen, grey except the red. Measured over the four screens: 0.5% of the surface.')}</p>
+          <p>{t('Ici, l’écran de décision est passé en gris, à l’exception du rouge. Sur les quatre écrans de mission, le rouge couvre en moyenne 0,5 % de la surface.', 'Here, the decision screen is turned grey, except for the red. Across the four mission screens, red covers 0.5% of the surface on average.')}</p>
         </div>
       </div>
     </Part>
@@ -139,8 +139,8 @@ export function Rouge({ t }: { t: T }) {
 /** What is computed, what is staged, and where the facts come from. */
 export function Colophon({ t }: { t: T }) {
   const cols: [string, string][] = [
-    [t('Calculé', 'Computed'), t('Les cotes du robot sont lues sur le modèle 3D. Les pentes, les distances et la visibilité sont calculées sur le relevé USGS du 6 septembre 1980 (MSH-M80), maille de 30 m.', 'The robot’s dimensions are read on the 3D model. Slopes, distances and visibility are computed on the USGS survey of 6 September 1980 (MSH-M80), on a 30 m grid.')],
-    [t('Mis en scène', 'Staged'), t('MUÉ, la mission, les emplacements et les heures sont un scénario. Les rendus et le film mettent le robot en scène ; aucun observatoire n’a vu ce projet.', 'MUÉ, the mission, the spots and the times are a scenario. The renders and the film stage the robot; no observatory has seen this project.')],
+    [t('Données calculées', 'Computed data'), t('Les cotes du robot sont mesurées sur le modèle 3D. Les pentes, les distances et la visibilité sont calculées sur le relevé USGS du 6 septembre 1980 (MSH-M80), maille de 30 m.', 'The robot’s dimensions are measured on the 3D model. Slopes, distances and visibility are computed on the USGS survey of 6 September 1980 (MSH-M80), on a 30 m grid.')],
+    [t('Scénario', 'Scenario'), t('MUÉ, la mission, les emplacements et les heures relèvent d’un scénario. Les rendus et le film sont des images de synthèse. Le projet n’a été présenté à aucun observatoire.', 'MUÉ, the mission, the spots and the times are a scenario. The renders and the film are computer-generated images. The project has not been shown to any observatory.')],
   ];
   const sources: [string, string][] = [
     ['https://www.usgs.gov/volcanoes/mount-st.-helens/science/rapid-deployment-and-experimental-monitoring-methods-mount-st', 'USGS, Rapid Deployment and Experimental Monitoring Methods at Mount St. Helens'],

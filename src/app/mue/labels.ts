@@ -28,7 +28,7 @@ export function labels(lang: Lang) {
     noGLshort: fr ? 'Cette vue demande WebGL 2, que ce navigateur ne propose pas.' : 'This view needs WebGL 2, which this browser does not offer.',
     failed: fr ? 'MUÉ n’a pas pu se charger. Rechargez la page pour réessayer.' : 'MUÉ could not be loaded. Reload the page to try again.',
     drawFailed: fr ? 'La vue 3D n’a pas pu s’afficher.' : 'The 3D view could not be drawn.',
-    ground: fr ? 'Le sol sous elle' : 'Ground under it',
+    ground: fr ? 'Sol sous la caméra' : 'Ground under the camera',
     slopeUp: (s: number, up: string) => (fr ? `pente ${s}° · ${up} m d’altitude` : `${s}° slope · ${up} m up`),
     proposed: (m: number) =>
       fr ? `MUÉ propose cet emplacement, à ${m} m, parce que celui prévu est trop raide pour y tenir.` : `MUÉ proposes this spot, ${m} m away, because the planned one is too steep to stand on.`,
@@ -40,7 +40,7 @@ export function labels(lang: Lang) {
     hidden: fr ? 'caché' : 'hidden',
     spots: fr ? ['Prévu', 'Proposé'] : ['Planned spot', 'Proposed spot'],
     slope: (s: number) => (fr ? `pente ${s}°` : `${s}° slope`),
-    looking: fr ? 'Elle regarde par ici' : 'Looking this way',
+    looking: fr ? 'Direction de la caméra' : 'Camera direction',
     pins: fr ? ['Seismo', 'Gas', 'Position', 'Camera', 'Entrée'] : ['Seismo', 'Gas', 'Position', 'Camera', 'Way in'],
   };
 }

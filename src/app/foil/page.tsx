@@ -23,6 +23,11 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const PHONE = 'lg:max-w-[calc((100svh-26svh)*0.462)]';
 /** A photograph, four by five, never taller than the window either. */
 const PHOTO = 'lg:max-w-[calc((100svh-16svh)*0.8)]';
+/**
+ * The counter is the night of the page: everything that happens under the shop's lamp stands on the black of the app.
+ * Words and diagrams drawn in ink for the white page are simply turned over; screens and photographs are left as they are.
+ */
+const NIGHT = 'invert';
 
 /** A screen of the app, flat on the page, without a phone round it. */
 function Screen({ src, alt, w = 1170, h = 2532 }: { src: string; alt: string; w?: number; h?: number }) {
@@ -33,11 +38,11 @@ function Screen({ src, alt, w = 1170, h = 2532 }: { src: string; alt: string; w?
  * One screen and what it says: the sentence on the left half, the screen on the seventh column, its text on the tenth,
  * at the foot of the screen.
  */
-function Trio({ say, screen, children }: { say: string; screen: ReactNode; children: ReactNode }) {
+function Trio({ say, screen, children, night }: { say: string; screen: ReactNode; children: ReactNode; night?: boolean }) {
   return (
     <div className={`${G} gap-y-8`}>
-      <p className={`${SAY} max-w-[22ch] lg:col-span-6 lg:row-start-1`}>{say}</p>
-      <Txt className={`${T10} lg:row-start-1 lg:self-end`}>{children}</Txt>
+      <p className={`${SAY} max-w-[22ch] lg:col-span-6 lg:row-start-1 ${night ? 'text-white' : ''}`}>{say}</p>
+      <Txt className={`${T10} lg:row-start-1 lg:self-end ${night ? NIGHT : ''}`}>{children}</Txt>
       <div className={`max-lg:w-[72%] lg:col-span-3 lg:col-start-7 lg:row-start-1 ${PHONE}`}>{screen}</div>
     </div>
   );
@@ -135,10 +140,13 @@ function Case() {
       </noscript>
 
       {/* the opening: a real card under a single lamp */}
-      <Specimen title={title} />
+      <Specimen title={title} fade="#040608" />
 
+      {/* THE NIGHT: the thirty-second read, then everything that happens at the counter, on the black of the app */}
+      <div data-top-dark className="bg-[#040608] pb-24 lg:pb-[19svh]">
       {/* the thirty-second read */}
-      <Part chapter={t('L’essentiel', 'The essentials')}>
+      <Part night chapter={t('L’essentiel', 'The essentials')}>
+        <div className={NIGHT}>
         <Head
           size={READ}
           wide
@@ -159,10 +167,12 @@ function Case() {
           }
           b={<ReadingLine className="text-black/60" />}
         />
+        </div>
       </Part>
 
       {/* ACQUIRE: at the counter */}
-      <Part chapter={t('Acquérir', 'Acquire')}>
+      <Part night chapter={t('Acquérir', 'Acquire')}>
+        <div className={NIGHT}>
         <Head
           say={t('Au comptoir, ce que la carte peut valoir, et à quel point c’est sûr.', 'At the counter, what the card may be worth, and how sure that is.')}
           a={
@@ -175,6 +185,7 @@ function Case() {
             </Why>
           }
         />
+        </div>
         <div className={`${G} items-end gap-y-8 pt-14 lg:pt-[10svh]`}>
           <figure className="lg:col-span-5">
             <Image src="/foil/v3/inspection.jpg" alt={t('Une main gantée incline Reshiram ex sous une lampe pour vérifier sa surface, une loupe floue au premier plan', 'A gloved hand tilts Reshiram ex under a lamp to check its surface, a blurred loupe in the foreground')} width={1920} height={2400} sizes="(max-width: 1024px) 100vw, 42vw" quality={90} className={`block h-auto w-full ${PHOTO}`} />
@@ -186,16 +197,16 @@ function Case() {
 
         {/* the range alone: twelve sales, twelve dots */}
         <div className={`${G} items-end gap-y-6 pt-24 lg:pt-[16svh]`}>
-          <div className="lg:col-span-9">
+          <div className={`lg:col-span-9 ${NIGHT}`}>
             <Band />
           </div>
-          <Txt className={T10}>
+          <Txt className={`${T10} ${NIGHT}`}>
             <p>{t('Douze ventes en trente jours, un point chacune.', 'Twelve sales in thirty days, one dot each.')}</p>
           </Txt>
         </div>
 
         {/* the same component, four states */}
-        <div className="pt-24 lg:pt-[16svh]">
+        <div className={`pt-24 lg:pt-[16svh] ${NIGHT}`}>
           <Head size={READ} say={t('Le même composant, quatre niveaux d’incertitude.', 'The same component, four levels of uncertainty.')} a={<p>{t('Seuils de conception, à calibrer sur de vraies ventes.', 'Design thresholds, to be calibrated on real sales.')}</p>} />
           <div className="pt-10 lg:pt-[6svh]">
             <States />
@@ -204,12 +215,14 @@ function Case() {
       </Part>
 
       {/* IN THE SHOP: the doubt at the scan, then the condition, which can be tried */}
-      <Part chapter={t('En boutique', 'In the shop')}>
+      <Part night chapter={t('En boutique', 'In the shop')}>
+        <div className={NIGHT}>
         <Head
           say={t('Deux versions d’une même carte peuvent valoir du simple au triple.', 'Two versions of the same card can differ threefold in value.')}
           a={<p>{t('Le scan montre où regarder et laisse la décision.', 'The scan shows where to look and leaves the decision.')}</p>}
           b={<p>{t('Chaque défaut constaté fait descendre la fourchette. Le seuil de rentabilité ne bouge pas.', 'Each flaw observed brings the range down. The break-even line does not move.')}</p>}
         />
+        </div>
         <div className={`${G} items-start gap-y-12 pt-14 lg:pt-[10svh]`}>
           <div className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 [scrollbar-width:none] lg:col-span-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
             <div className={`shrink-0 basis-[72%] snap-start lg:col-span-3 lg:basis-auto ${PHONE}`}>
@@ -219,15 +232,16 @@ function Case() {
               <Screen src={t('/foil/v3/etat.webp', '/foil/v3/etat-en.webp')} alt={t('Écran État : coins et bords nets, une rayure fine en surface, état constaté B+, fourchette de 262 à 331 €', 'Condition screen: clean corners and edges, one fine surface scratch, grade observed B+, range €262 to €331')} />
             </div>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7 lg:pr-6">
+          <div className={`lg:col-span-6 lg:col-start-7 lg:pr-6 ${NIGHT}`}>
             <Etat />
           </div>
         </div>
       </Part>
 
       {/* AT THE COUNTER: two cards, one allowance */}
-      <Part chapter={t('Au comptoir', 'At the counter')}>
+      <Part night chapter={t('Au comptoir', 'At the counter')}>
         <Trio
+          night
           say={t('Deux cartes sur le comptoir, seize euros de trop.', 'Two cards on the counter, sixteen euros over.')}
           screen={<Screen src={t('/foil/v3/panier.webp', '/foil/v3/panier-en.webp')} alt={t('Écran Comptoir : deux cartes pour 82 600 ¥, soit 446 € pour une franchise de 430 € ; déclarer Gol D. Roger coûterait 31 €', 'Counter screen: two cards for ¥82,600, i.e. €446 against a €430 allowance; declaring Gol D. Roger would cost €31')} />}
         >
@@ -241,7 +255,9 @@ function Case() {
         </Trio>
       </Part>
 
-      {/* COLLECT: the app opens on the collection */}
+      </div>
+
+      {/* COLLECT: the app opens on the collection, and the page turns white */}
       <Part chapter={t('Collectionner', 'Collect')}>
         <Head
           say={t('L’app s’ouvre sur la collection.', 'The app opens on the collection.')}

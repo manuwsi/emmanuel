@@ -14,10 +14,10 @@ export const T10 = 'lg:col-span-3 lg:col-start-10';
 export const FIT = 'w-full lg:max-w-[calc((100svh-16svh-56px)*1.7778)]';
 
 /** One part of the case. Its name goes to the breadcrumb; in the page it only shows on a phone. */
-export function Part({ chapter, children, top = 'pt-24 lg:pt-[19svh]', className = '' }: { chapter: string; children: ReactNode; top?: string; className?: string }) {
+export function Part({ chapter, children, top = 'pt-24 lg:pt-[19svh]', className = '', night }: { chapter: string; children: ReactNode; top?: string; className?: string; night?: boolean }) {
   return (
     <section data-chapter={chapter} className={`relative scroll-mt-16 px-2 md:px-3 ${top} ${className}`}>
-      <p className={`${FT} pb-6 text-black/60 lg:hidden`}>{chapter}</p>
+      <p className={`${FT} pb-6 lg:hidden ${night ? 'text-white/60' : 'text-black/60'}`}>{chapter}</p>
       {children}
     </section>
   );

@@ -35,7 +35,7 @@ function rotate(v: [number, number, number], ax: number, ay: number): [number, n
   return [x1, y2, z2];
 }
 
-export default function Specimen({ title }: { title?: ReactNode }) {
+export default function Specimen({ title, fade }: { title?: ReactNode; fade?: string }) {
   const titled = !!title;
   const [card, setCard] = useState(0);
   const cardRef = useRef(0);
@@ -320,6 +320,8 @@ export default function Specimen({ title }: { title?: ReactNode }) {
       ) : (
         <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-pan-y" />
       )}
+      {/* when the page goes on in black, the table dissolves into it */}
+      {fade && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[24%]" style={{ background: `linear-gradient(to bottom, transparent, ${fade})` }} />}
       {title && <div className="pointer-events-none absolute inset-x-0 top-0 px-2 pt-16 md:px-3 md:pt-24">{title}</div>}
       <div className="pointer-events-none absolute inset-x-0 bottom-14 flex items-end justify-between gap-6 px-2 text-[13px] md:bottom-16 md:px-3">
         <p className={`leading-[1.45] ${titled ? 'max-md:hidden' : ''}`}>

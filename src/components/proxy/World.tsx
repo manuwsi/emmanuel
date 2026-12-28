@@ -503,6 +503,32 @@ export function OndePiece({ labels, says, children }: { labels: Record<Shown, st
 }
 
 /**
+ * The presence with no object at all, as two pictures: the lake from afar and, on the tenth column, its rings from very close.
+ * Nothing moves here: on this page the movement is the product's.
+ */
+export function OndeStill({ children }: { children?: ReactNode }) {
+  const t = useT() as T;
+  const alt = t(
+    'Un lac immobile à l’aube, sous la brume. Une pluie y tombe en grille : vingt-cinq gouttes, chacune au centre de ses ronds dans l’eau.',
+    'A still lake at dawn, under mist. Rain falls on it in a grid: twenty-five drops, each at the centre of its rings.'
+  );
+  return (
+    <figure data-world="onde" className="grid grid-cols-1 gap-x-3 gap-y-6 md:grid-cols-12 md:items-end">
+      <div data-top-dark className="relative aspect-[4/5] overflow-hidden bg-[#22252a] md:col-span-8 md:aspect-[16/10]">
+        <Image src="/proxy/world/onde.jpg" alt={alt} fill quality={84} sizes="(min-width: 768px) 66vw, 100vw" className="hidden object-cover md:block" />
+        <Image src="/proxy/world/onde-portrait.jpg" alt={alt} fill quality={84} sizes="100vw" className="object-cover md:hidden" />
+      </div>
+      <div className="px-2 md:col-span-3 md:col-start-10 md:px-0">
+        <div data-drift style={{ ['--drift' as string]: -34 }} className="relative hidden aspect-square overflow-hidden bg-[#22252a] md:block">
+          <Image src="/proxy/world/onde-detail.jpg" alt={t('Les mêmes ronds dans l’eau, vus de très près.', 'The same rings on the water, seen from very close.')} fill quality={84} sizes="25vw" className="object-cover" />
+        </div>
+        {children && <figcaption className="md:mt-5">{children}</figcaption>}
+      </div>
+    </figure>
+  );
+}
+
+/**
  * 11:17, the one very close shot of the page: the printed email, wide as the window, the light stopped on the sentence
  * that was written for the assistant. Under it, set over the picture's lower edge, the same sentence in the product.
  */

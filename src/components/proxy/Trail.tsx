@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { useSeen } from './Figures';
+import { useInView } from './Loops';
 import { EASE, GM, INK, Kind, Mark, MUT, NR, OFF, T, Tail, useSize } from './marks';
 import './proto.css';
 
@@ -122,6 +123,24 @@ export function Trail() {
   const t = useT() as T;
   const [ref, on] = useSeen<HTMLElement>(0.25);
   const [active, setActive] = useState(0);
+  // the morning reads itself, one note after the other, until the reader picks a note
+  const [loop, seen] = useInView<HTMLDivElement>(0.5);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!seen || held) return;
+    let id: ReturnType<typeof setInterval> | undefined;
+    const wait = setTimeout(() => {
+      id = setInterval(() => setActive((a) => (a + 1) % 6), 2900);
+    }, 2600);
+    return () => {
+      clearTimeout(wait);
+      if (id) clearInterval(id);
+    };
+  }, [seen, held]);
+  const pick = (i: number) => {
+    setHeld(true);
+    setActive(i);
+  };
   const lanes = [t('Courriels', 'Email'), t('Agenda', 'Calendar'), t('Achats et voyages', 'Purchases and travel'), t('Fichiers', 'Files')];
   const info = [
     { time: '08:58', what: t('Point avec Nadia décalé de 10 h à 11 h.', 'Catch-up with Nadia moved from 10 to 11.'), cause: t('Déclencheur : courriel de Nadia, 08:51, « on peut décaler à 11 h ? »', 'Trigger: email from Nadia, 08:51, “can we move it to 11?”'), kind: 'told' as Kind, state: t('fait, puis prévenu', 'done, then told'), undo: t('annulable jusqu’à 10:58', 'undoable until 10:58') },
@@ -132,26 +151,28 @@ export function Trail() {
     { time: '10:41', what: t('Trajet ajouté à l’agenda, billet rangé.', 'Trip added to the calendar, ticket filed.'), cause: t('Déclencheur : la suite de la validation de Léa', 'Trigger: follows Léa’s approval'), kind: 'told' as Kind, state: t('fait, puis prévenu', 'done, then told'), undo: t('annulable jusqu’à 11:11', 'undoable until 11:11') },
   ];
   const cur = info[active];
-  const chart = (vertical: boolean) => <Chart vertical={vertical} on={on} active={active} pick={setActive} lanes={lanes} nowLabel={t('Maintenant 10:45', 'Now 10:45')} undoLabel={t('annulable jusqu’à', 'undoable until')} />;
+  const chart = (vertical: boolean) => <Chart vertical={vertical} on={on} active={active} pick={pick} lanes={lanes} nowLabel={t('Maintenant 10:45', 'Now 10:45')} undoLabel={t('annulable jusqu’à', 'undoable until')} />;
   const legend: [Kind, string][] = [['alone', t('fait seul', 'done alone')], ['told', t('fait, puis prévenu', 'done, then told')], ['approved', t('validé par Léa', 'approved by Léa')], ['proposed', t('proposé, en attente', 'proposed, waiting')]];
   return (
     <section ref={ref} aria-label={t('Le journal de Proxy : la matinée du mercredi, action par action', 'Proxy’s log: Wednesday morning, action by action')} className="px-moment relative w-full bg-white" style={{ color: INK }}>
-      <div className="hidden md:block">{chart(false)}</div>
-      <div className="md:hidden">{chart(true)}</div>
+      <div ref={loop}>
+        <div className="hidden md:block">{chart(false)}</div>
+        <div className="md:hidden">{chart(true)}</div>
+      </div>
 
       {/* the note under the pointer, read in full: what, why, and what can still be undone */}
-      <div className="border-t px-3 pb-2 pt-5 md:pt-6" style={{ borderColor: INK }} aria-live="polite">
-        <div key={active} className="px-read grid grid-cols-1 gap-x-3 gap-y-3 md:grid-cols-12 md:items-end">
-          <p className="text-[40px] leading-none tracking-[-0.02em] md:col-span-2 md:text-[54px] xl:text-[64px]" style={GM}>{cur.time}</p>
-          <p className="text-[30px] leading-[1.06] md:col-span-6 md:col-start-4 md:text-[40px] xl:text-[46px]" style={{ ...NR, textWrap: 'balance' }}>{cur.what}</p>
-          <div className="text-[13px] leading-[1.5] md:col-span-3 md:col-start-10">
-            <p className="flex items-center gap-2 font-medium"><Mark kind={cur.kind} d={12} />{cur.state} · {cur.undo}</p>
+      <div className="px-2 pb-2 pt-6 md:px-3 md:pt-8" aria-live={held ? 'polite' : 'off'}>
+        <div key={active} className="px-read grid grid-cols-1 gap-x-3 gap-y-3 md:grid-cols-12 md:items-start">
+          <p className="text-[24px] leading-[1.14] tracking-[-0.02em] md:col-span-3 md:text-[clamp(30px,1.9vw,44px)] md:leading-[1.1]" style={GM}>{cur.time}</p>
+          <p className="text-[26px] leading-[1.12] md:col-span-6 md:col-start-4 md:text-[clamp(32px,2.05vw,48px)] md:leading-[1.08]" style={{ ...NR, textWrap: 'balance' }}>{cur.what}</p>
+          <div className="text-[13px] leading-[1.6] md:col-span-3 md:col-start-10">
+            <p className="flex items-center gap-2 font-medium"><Mark kind={cur.kind} d={12} />{cur.state}, {cur.undo}</p>
             <p className="mt-1 text-black/60">{cur.cause}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-3 pt-6 text-[12.5px] text-black/60 md:pt-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-2 pt-6 text-[12.5px] text-black/60 md:px-3 md:pt-8">
         {legend.map(([k, n]) => (
           <span key={k} className="flex items-center gap-2"><Mark kind={k} d={11} />{n}</span>
         ))}

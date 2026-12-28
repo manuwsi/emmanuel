@@ -6,7 +6,8 @@ import { useSeen } from './Figures';
 import { GM, INK, Kind, Mark, T, Tail, useSize } from './marks';
 import './proto.css';
 
-const HX = 'text-[26px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[30px] lg:text-[clamp(38px,2.6vw,64px)] lg:leading-[1.06] lg:tracking-[-0.035em]';
+/** The same size as every sentence said larger on the case. */
+const HX = 'text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(30px,1.9vw,44px)] md:leading-[1.1]';
 
 /** How high each domain's name sits above the ramp: one line each, so names never collide wherever the pins are moved. */
 const UP = [152, 68, 124, 96, 40];
@@ -84,9 +85,9 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
   return (
     <section ref={ref} aria-label={t('Les quatre niveaux d’autonomie et les réglages de Léa', 'The four autonomy levels and Léa’s settings')} className="px-moment relative w-full bg-white text-[#0a0a0a]">
       <div className="grid grid-cols-1 gap-x-3 gap-y-5 px-2 md:px-3 lg:grid-cols-12">
-        {margin && <div className="lg:col-span-3 lg:row-start-1 lg:pt-[9px]">{margin}</div>}
-        <p className={`${HX} max-w-[22em] lg:col-span-5 lg:col-start-5 lg:row-start-1 lg:pr-[5%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
-        <div className="max-w-[440px] text-[14px] leading-[1.5] lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:pt-[9px] lg:text-[13px]" aria-live="polite">
+        {margin && <div className="max-lg:order-2 lg:col-span-3 lg:row-start-1">{margin}</div>}
+        <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-4 lg:row-start-1 lg:pr-[8%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
+        <div className="max-w-[440px] text-[14px] leading-[1.6] max-lg:order-3 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
             <>
               <p className="text-black/60">{t('Toujours vrai, quel que soit le niveau', 'Always true, whatever the level')}</p>
@@ -94,7 +95,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
             </>
           ) : (
             <div key={`${shown}-${at[shown]}`} className="px-read">
-              <p className="text-black/60">{domains[shown].name} · <span style={GM}>0{at[shown]}</span> {levels[at[shown] - 1].name}</p>
+              <p className="text-black/60">{domains[shown].name}, <span style={GM}>0{at[shown]}</span> {levels[at[shown] - 1].name}</p>
               {at[shown] === HOME[shown] ? (
                 <p className="mt-1">{domains[shown].rule}</p>
               ) : (
@@ -164,17 +165,17 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
                     style={{ cursor: drag === i ? 'grabbing' : 'grab' }}
                   >
                     {d.name}
-                    {hint && <span className="font-normal text-black/60"> · {t('suggestion en attente', 'suggestion pending')} → <span style={GM}>03</span></span>}
+                    {hint && <span className="font-normal text-black/60">, {t('suggestion en attente', 'suggestion pending')} <span style={GM}>03</span></span>}
                   </button>
                 </div>
               );
             })}
         </div>
-        <div className="grid grid-cols-4 px-3 pt-4 text-[13px] leading-[1.45]" onPointerLeave={() => setLv(null)}>
+        <div className="grid grid-cols-12 gap-x-3 px-3 pt-4 text-[13px] leading-[1.45]" onPointerLeave={() => setLv(null)}>
           {levels.map((l, i) => {
             const dim = focus !== null && focus !== i + 1;
             return (
-              <button key={l.name} type="button" onPointerMove={(e) => e.pointerType === 'mouse' && lv !== i + 1 && setLv(i + 1)} onFocus={() => setLv(i + 1)} onBlur={() => setLv(null)} onClick={() => setLv(lv === i + 1 ? null : i + 1)} aria-pressed={lv === i + 1} className="block pr-8 text-left transition-opacity duration-300" style={{ opacity: dim ? 0.3 : 1 }}>
+              <button key={l.name} type="button" onPointerMove={(e) => e.pointerType === 'mouse' && lv !== i + 1 && setLv(i + 1)} onFocus={() => setLv(i + 1)} onBlur={() => setLv(null)} onClick={() => setLv(lv === i + 1 ? null : i + 1)} aria-pressed={lv === i + 1} className="col-span-3 block pr-6 text-left transition-opacity duration-300" style={{ opacity: dim ? 0.3 : 1 }}>
                 <span className="block text-black/60" style={GM}>0{i + 1}</span>
                 <span className="block font-medium">{l.name}</span>
                 <span className="mt-2 block text-black/60">{l.does}</span>
@@ -214,7 +215,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
                       {here.map((d) => (
                         <li key={d.name} className="border-b border-[#dcdfe2] py-[9px]">
                           <span className="font-medium">{d.name}</span>
-                          {d.next && <span className="text-black/60"> · {t('suggestion en attente', 'suggestion pending')} → <span style={GM}>03</span></span>}
+                          {d.next && <span className="text-black/60">, {t('suggestion en attente', 'suggestion pending')} <span style={GM}>03</span></span>}
                           <span className="block text-[13px] text-black/60">{d.rule}</span>
                         </li>
                       ))}

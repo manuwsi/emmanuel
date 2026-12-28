@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, ReactNode, useEffect, useRef } from 'react';
+import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { FT } from '@/components/project/ProjectPage';
@@ -10,7 +10,7 @@ import { SystemCloseUp } from '@/components/proxy/Macro';
 import { LivePresence } from '@/components/proxy/Live';
 import { TrustLine } from '@/components/proxy/Art';
 import { Model } from '@/components/proxy/Figures';
-import { LaptopPhoto, LockScreen, Photo, Region } from '@/components/proxy/Show';
+import { LaptopPhoto, LockScreen, NotifPhoto, Photo, Region } from '@/components/proxy/Show';
 import { Planche, SCREEN_HREF } from '@/components/proxy/Hang';
 import { Proto } from '@/components/proxy/Proto';
 import { ReadingProvider } from '@/components/proxy/Reading';
@@ -18,7 +18,8 @@ import { Autonomy } from '@/components/proxy/Autonomy';
 import { Request } from '@/components/proxy/Request';
 import { Timetable } from '@/components/proxy/Timetable';
 import { Trail } from '@/components/proxy/Trail';
-import { OndePiece, ProductStage, Sentence, WindowSeat } from '@/components/proxy/World';
+import { OndeStill, ProductStage, Sentence, WindowSeat } from '@/components/proxy/World';
+import { LevelsLoop } from '@/components/proxy/Loops';
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 
@@ -133,6 +134,32 @@ function Phone({ id, label, className = '' }: { id: ScreenId; label: string; cla
         </div>
       </a>
     </figure>
+  );
+}
+
+/**
+ * Three weeks in one loop, on the product's own screen: every domain starts on "Propose", then finds its level.
+ * Its two moments are named beside it; the one that shows is in ink.
+ */
+function Levels({ t, chapter }: { t: T; chapter: string }) {
+  const [late, setLate] = useState(true);
+  return (
+    <Spread chapter={chapter} tall={false} pale top="pt-10 lg:pt-[9svh]">
+      <p aria-hidden className={`${FT} max-lg:order-1 ${T1} ${TOP}`}>
+        <span className="block transition-colors duration-500" style={{ color: late ? 'rgba(0,0,0,.32)' : '#0a0a0a' }}>{t('Premier jour', 'Day one')}</span>
+        <span className="block transition-colors duration-500" style={{ color: late ? '#0a0a0a' : 'rgba(0,0,0,.32)' }}>{t('Trois semaines plus tard', 'Three weeks later')}</span>
+      </p>
+      <LevelsLoop onMoment={setLate} className={`max-lg:order-2 lg:col-span-8 lg:col-start-5 ${ALL_TOP}`}>
+        <Region id="autonomie" rect={R.levels} min={0.66} max={1.5} label={t('Proxy, les niveaux d’autonomie par domaine : tous sur « Proposer » le premier jour, puis chacun à son niveau', 'Proxy, autonomy levels per domain: all on “Propose” on day one, then each at its own level')} />
+      </LevelsLoop>
+      <Txt className={`max-lg:order-3 ${T1} ${ALL_BOT}`}>
+        <p>
+          <a href="/proxy/prototype/04-autonomie.html" className={LINK}>
+            {t('Ouvrir l’écran dans le prototype', 'Open the screen in the prototype')}
+          </a>
+        </p>
+      </Txt>
+    </Spread>
   );
 }
 
@@ -425,29 +452,15 @@ function Case() {
           />
         </div>
         <div aria-hidden className="h-14 lg:h-[12svh]" />
-        <Spread chapter={`${before}, ${t('trois semaines plus tard', 'three weeks later')}`} tall={false} pale top="pt-10 lg:pt-[9svh]">
-          <Region id="autonomie" rect={R.levels} min={0.66} max={1.5} label={t('Proxy, les niveaux d’autonomie par domaine', 'Proxy, autonomy levels per domain')} className={`lg:col-span-8 lg:col-start-5 ${ALL_TOP}`} />
-          <Txt className={`${T1} ${ALL_BOT}`}>
-            <p>
-              <a href="/proxy/prototype/04-autonomie.html" className={LINK}>
-                {t('Ouvrir l’écran dans le prototype', 'Open the screen in the prototype')}
-              </a>
-            </p>
-          </Txt>
-        </Spread>
+        <Levels t={t} chapter={`${before}, ${t('trois semaines plus tard', 'three weeks later')}`} />
 
-        {/* the one picture of the page with no object in it: the presence, as water. Its three states are the three the Wednesday goes through */}
+        {/* the one picture of the page with no object in it: the presence, as rain on still water */}
         <section data-chapter={t('La présence', 'The presence')} className="pt-24 md:px-3 lg:pt-[20svh]">
-          <OndePiece
-            labels={stateLabel}
-            says={{
-              work: t('« Proxy compare deux offres de coworking pour janvier. »', '“Proxy is comparing two coworking offers for January.”'),
-              wait: t('« Réserver Paris → Lyon, jeudi 4 décembre, 7 h 56. »', '“Book Paris → Lyon, Thursday 4 December, 7:56.”'),
-              stop: t('« Un courriel demande de changer le RIB d’un fournisseur. »', '“An email asks to change a supplier’s bank details.”'),
-            }}
-          >
-            {t('La grille de présence, en pluie sur une eau immobile. Elle suit les trois états de l’interface.', 'The presence grid, as rain on still water. It follows the interface’s three states.')}
-          </OndePiece>
+          <OndeStill>
+            <Txt>
+              <p>{t('La présence de Proxy, sans l’interface : vingt-cinq gouttes tombées en grille sur une eau immobile.', 'Proxy’s presence, without the interface: twenty-five drops fallen in a grid on still water.')}</p>
+            </Txt>
+          </OndeStill>
         </section>
 
         {/* DURING, WEDNESDAY. The sentence at the top, the model across the page, one note at the bottom */}
@@ -492,7 +505,7 @@ function Case() {
             notification itself at its real size; the request opened, small */}
         <Spread id="m1040" chapter={`${during}, 10:40`}>
           <figure className={`max-lg:order-2 max-lg:-mx-2 lg:col-span-6 lg:col-start-1 ${ALL_BOT} lg:-mb-[7svh]`}>
-            <Photo src="/proxy/photo-notif-v4.jpg" alt={t('La notification de Proxy sur l’écran verrouillé', 'Proxy’s notification on the lock screen')} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <NotifPhoto alt={t('Une main tient le téléphone verrouillé : la notification de Proxy arrive et pousse la précédente', 'A hand holds the locked phone: Proxy’s notification arrives and pushes the earlier one down')} sizes="(min-width: 1024px) 50vw, 100vw" />
           </figure>
           <figure className="max-lg:order-3 max-lg:w-[76%] max-lg:max-w-[330px] lg:col-span-3 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-center" data-drift style={{ ['--drift' as string]: -24 }}>
             {/* the interface stays in French, like every screen of the prototype */}
@@ -513,20 +526,19 @@ function Case() {
           </Txt>
         </Spread>
 
-        {/* 10:40, THE REQUEST. The screen itself, to play with, from one edge of the window to the other */}
-        <section data-chapter={`${during}, 10:40`} className="pt-8 lg:pt-[11svh]">
-          <div className={`${G} px-2 md:px-3`}>
-            <p className={`${SAY} lg:col-span-7`}>{t('Une seule étape ne s’annule pas.', 'One step cannot be undone.')}</p>
-          </div>
-          <div className="mt-8 lg:mt-[6svh]">
-            <Request />
-          </div>
-          <div className={`${G} gap-y-6 px-2 pb-20 pt-6 md:px-3 lg:pb-[7svh] lg:pt-[4svh]`}>
+        {/* 10:40, THE REQUEST. A double page: white while everything can be taken back, ink once the money has left. It plays by itself */}
+        <section data-chapter={`${during}, 10:40`}>
+          <p className={`${FT} px-2 pt-8 text-black/60 md:px-3 lg:hidden`}>{`${during}, 10:40`}</p>
+          <Request>{t('Une seule étape ne s’annule pas.', 'One step cannot be undone.')}</Request>
+          <div className={`${G} gap-y-6 px-2 pb-20 pt-8 md:px-3 lg:pb-[7svh] lg:pt-[5svh]`}>
             <Txt className={T1}>
-              <p>{t('À vous : validez, puis annulez l’ajout à l’agenda ou demandez le remboursement. Ou refusez : l’autre côté de la page s’en va.', 'Your turn: approve, then undo the calendar entry or request the refund. Or decline: the other side of the page goes away.')}</p>
+              <p>{t('Réserver, ranger le billet, prévenir le client : tout s’annule. Le paiement est la seule étape définitive, et rien n’est payé avant que Léa valide.', 'Booking, filing the ticket, telling the client: all of it can be undone. Payment is the only final step, and nothing is paid before Léa approves.')}</p>
             </Txt>
             <Txt className={T4}>
-              <p>{t('Réserver, ranger le billet, prévenir le client : tout s’annule. Le paiement est la seule étape définitive, et rien n’est payé avant que Léa valide.', 'Booking, filing the ticket, telling the client: all of it can be undone. Payment is the only final step, and nothing is paid before Léa approves.')}</p>
+              <p>{t('Si Léa refuse, rien n’est réservé ni payé, et la demande reste écrite au journal avec son refus.', 'If Léa declines, nothing is booked or paid, and the request stays in the log with her refusal.')}</p>
+            </Txt>
+            <Txt className={T7}>
+              <p>{t('Le paiement ne se défait pas. Ce billet reste remboursable sans frais, et Proxy lance le remboursement si elle le demande.', 'A payment can’t be undone. This ticket stays refundable at no cost, and Proxy starts the refund if she asks.')}</p>
             </Txt>
           </div>
         </section>

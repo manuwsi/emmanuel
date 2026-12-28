@@ -81,6 +81,11 @@
   .px-photo.dot-in { -webkit-mask-image: none; mask-image: none; }
 }
 
+/* a line written while one watches (the log of the request): it comes up into place */
+@keyframes px-rise { from { opacity: 0; transform: translateY(5px); } }
+.px-rise { animation: px-rise 460ms cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .px-rise { animation: none; } }
+
 /* The request: the cut answers when Proxy crosses it. */
 @keyframes px-seam-hit { 0% { box-shadow: 0 0 0 0 #c9461f; } 35% { box-shadow: 0 0 0 5px #c9461f; } 100% { box-shadow: 0 0 0 0 #c9461f; } }
 .px-seam-hit { animation: px-seam-hit 900ms cubic-bezier(.65, 0, .2, 1) 1; }

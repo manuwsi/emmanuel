@@ -138,21 +138,10 @@ function Case() {
 
   // the chapters that pass over the body while it sheds its pieces: the opening, the principle, the four drops, the way back
   const chapters: ReactNode[] = [
-    <div key="open" className="md:flex md:min-h-[calc(100svh-118px)] md:flex-col md:max-w-[calc((100vw-156px)/12*4+60px)] md:pt-[calc(11svh-78px)] md:pr-6">
-      <Mark />
-      <h1 className={`${SAY} mt-7`}>MUÉ</h1>
-      <p className={`${SAY} max-w-[17ch] text-black/50`}>{t('Robot de terrain et logiciel de mission, pour un volcan actif', 'A field robot and its mission software, for an active volcano')}</p>
-      <p className={`${FT} mt-6 max-w-[38ch] text-black/70 md:mt-[4svh]`}>
+    <div key="open">
+      <p className={`${READ} max-md:mt-5`}>
         {t('Entrer dans une zone volcanique fermée, y laisser quatre instruments qui sont des parties de son corps, et ressortir plus léger.', 'Walk into a closed volcanic zone, leave four instruments that are parts of its own body, and walk back out lighter.')}
       </p>
-      <dl className={`${FT} mt-8 grid max-w-[440px] grid-cols-[92px_minmax(0,1fr)] gap-x-3 md:mt-auto`}>
-        {facts.map(([k, v]) => (
-          <Fragment key={k}>
-            <dt className="text-black/60">{k}</dt>
-            <dd>{v}</dd>
-          </Fragment>
-        ))}
-      </dl>
     </div>,
     <div key="product">
       <Note label={t('Le produit', 'The product')} />
@@ -237,6 +226,28 @@ function Case() {
       </noscript>
 
       {/* OPENING and 01 — THE PRODUCT: the body in black beside its name, then in its ivory shell, shedding one piece per chapter */}
+      {/* THE OPENING — the name and the film: the whole mission in 52 seconds, from the first screen. The body comes right under it */}
+      <section className="relative z-10 bg-white px-2 pt-[76px] md:px-3 lg:grid lg:min-h-[100svh] lg:grid-cols-12 lg:grid-rows-[1fr_auto] lg:gap-x-3 lg:pb-[44px] lg:pt-[11svh]">
+        <div className="lg:col-span-3 lg:pr-6">
+          <Mark />
+          <h1 className={`${SAY} mt-7`}>MUÉ</h1>
+          <p className={`${SAY} max-w-[17ch] text-black/50`}>{t('Robot de terrain et logiciel de mission, pour un volcan actif', 'A field robot and its mission software, for an active volcano')}</p>
+        </div>
+        {/* the film is never taller than the window allows; it keeps to the right margin, its words under its left edge */}
+        <figure className="pt-9 lg:col-span-9 lg:col-start-4 lg:row-span-2 lg:row-start-1 lg:ml-auto lg:w-full lg:max-w-[calc((100svh-11svh-190px)*1.7778)] lg:pt-0">
+          <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
+          <figcaption className={`${FT} mt-3 max-w-[440px] text-black/70 [text-wrap:pretty]`}>{t('Film · la mission en 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.', 'Film · the mission in 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.')}</figcaption>
+        </figure>
+        <dl className={`${FT} mt-9 grid max-w-[440px] grid-cols-[92px_minmax(0,1fr)] gap-x-3 pb-10 lg:col-span-3 lg:row-start-2 lg:mt-0 lg:self-end lg:pb-0 lg:pr-6`}>
+          {facts.map(([k, v]) => (
+            <Fragment key={k}>
+              <dt className="text-black/60">{k}</dt>
+              <dd>{v}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </section>
+
       <Moult chapters={chapters} />
 
       {/* THE MISSION — one walk, screen by screen. Each screen is shown whole, no taller than the window; what it cannot say by itself is set under it, on the axis of the page */}
@@ -379,18 +390,6 @@ function Case() {
               </Why>
             </div>
           </div>
-        </Part>
-
-        {/* THE FILM — the whole mission in 52 seconds, at the width that keeps the 1080p sharp */}
-        <Part chapter={t('Le film', 'The film')}>
-          <figure className="w-full lg:max-w-[min(1280px,calc((100svh-16svh-56px)*1.7778))]">
-            <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
-          </figure>
-          <Words>
-            <Txt className={`${T7} lg:col-span-6`}>
-              <p>{t('Film · la mission en 52 s, sans texte ni son. Le cratère est rendu d’après le relevé de 1980, avec des ravines simulées et le grain d’un film 16 mm : ce sont des images de synthèse. Les heures à l’écran appartiennent au scénario.', 'Film · the mission in 52 s, no text, no sound. The crater is rendered from the 1980 survey, with simulated gullies and the grain of 16 mm film: these are computer-generated images. Times on screen belong to the scenario.')}</p>
-            </Txt>
-          </Words>
         </Part>
       </div>
 

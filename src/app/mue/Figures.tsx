@@ -163,12 +163,12 @@ export function Decisions({ t }: { t: T }) {
  */
 type Tone = readonly [hex: string, name: { fr: string; en: string }, share: number];
 const LIGHT: readonly Tone[] = [
-  ['#FFFFFF', t2('Page', 'Page'), 98.67],
-  ['#F1F1F3', t2('Gris pâle', 'Pale grey'), 0.39],
-  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.36],
-  ['#7B7B7F', t2('Gris', 'Grey'), 0.29],
+  ['#FFFFFF', t2('Page', 'Page'), 98.72],
+  ['#F1F1F3', t2('Gris pâle', 'Pale grey'), 0.38],
+  ['#B1B1B3', t2('Gris clair', 'Light grey'), 0.35],
+  ['#7B7B7F', t2('Gris', 'Grey'), 0.28],
   ['#373739', t2('Texte', 'Text'), 0.12],
-  ['#111113', t2('Encre', 'Ink'), 0.17],
+  ['#111113', t2('Encre', 'Ink'), 0.15],
   ['#C22B1F', t2('Rouge', 'Red'), 0.002],
 ];
 const DARK: readonly Tone[] = [

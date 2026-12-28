@@ -143,6 +143,11 @@
 .mx .ch .hublot{width:clamp(120px,10.5vw,190px);height:clamp(120px,10.5vw,190px);margin:26px 0 0;box-shadow:0 0 0 1px var(--edge)}
 .mx .nums{margin:18px 0 0;border-top:0;gap:0 14px}
 .mx .nums dt,.mx .nums dd{padding:5px 0;border-bottom:0}
+/* the first chapter is no longer the page's opening (the name stands beside the film, above): it is set like the others */
+@media (min-width:821px){
+  .mx .ch.open{align-items:center;padding:96px 12px}
+  .mx .ch.open>div{width:auto;max-width:max(280px,calc((100vw - 156px) / 4 + 24px))}
+}
 /* a label on the body: a dot, a stem, and its words */
 .mx .tag span{height:auto;padding:0;border-radius:0;background:none;box-shadow:none;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}
 .mx .tag.hid span{background:none;box-shadow:none}

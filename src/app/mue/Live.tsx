@@ -74,6 +74,7 @@ export function Moult({ chapters }: { chapters: ReactNode[] }) {
               <div className="slots" id="slots" />
             </div>
             <div id="cells" />
+            <div id="tags" aria-hidden />
             <aside className="card" id="card" aria-label={t('Trois hauteurs du corps, lues sur le modèle', 'Three heights of the body, read on the model')}>
               <div>
                 <p className="card-t">

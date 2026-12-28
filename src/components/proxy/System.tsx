@@ -120,7 +120,6 @@ export function SystemSheet() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-black/60">{t('Le seul élément animé. Toujours accompagné d’une phrase.', 'The only animated element. Always comes with a sentence.')}</p>
         </div>
       </div>
     </div>

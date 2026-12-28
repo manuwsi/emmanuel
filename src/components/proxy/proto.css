@@ -96,6 +96,9 @@
 .px-read { animation: px-read 380ms cubic-bezier(.2, .7, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .px-read { animation: none; } }
 
+/* The presence, printed: a point swells and shrinks on the beat of the piece. */
+.px-point { transform-origin: center; transition: transform 700ms cubic-bezier(.45, 0, .2, 1), background-color 400ms ease; }
+
 /* The ramp: each dot is printed in turn, from the first level to the last. */
 .px-dot { transform-box: fill-box; transform-origin: center; transition: transform 520ms cubic-bezier(.2, .8, .2, 1); }
 

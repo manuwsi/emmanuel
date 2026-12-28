@@ -7,9 +7,9 @@ import { FT } from '@/components/project/ProjectPage';
 import { Proto, Rect } from './Proto';
 import { ScreenId } from './screens';
 import { HAIR, T, WARN } from './marks';
-import { Cartel, EDGE } from './Hang';
-import { Onde, Shown } from './Onde';
-import { STOP, WAIT, WORK } from './ondeShader';
+import { EDGE } from './Hang';
+import type { Shown } from './Onde';
+import { WORK } from './ondeShader';
 
 export type { Shown };
 
@@ -30,24 +30,6 @@ export function Concept({ children, className = '', light = false }: { how?: str
 const ORDER: Shown[] = ['work', 'wait', 'stop'];
 /** On a phone, the strip shows the top of each phone screen: where the presence and its sentence are. */
 const PHONE_TOP: Rect = [0, 44, 390, 392];
-
-/** Proxy's three states as words: the quiet switch that sits next to the picture. */
-function States({ st, set, labels, className = '' }: { st: Shown; set: (s: Shown) => void; labels: Record<Shown, string>; className?: string }) {
-  const t = useT() as T;
-  return (
-    <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} className={`${FT} flex flex-col items-start ${className}`}>
-      {ORDER.map((k) => {
-        const on = st === k;
-        return (
-          <button key={k} type="button" aria-pressed={on} onClick={() => set(k)} className={`flex items-center gap-2 py-[3px] transition-colors duration-300 ${on ? 'text-[#0a0a0a]' : 'text-black/40 hover:text-black/70'}`} style={on && k === 'stop' ? { color: WARN } : undefined}>
-            <i aria-hidden className="block h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: on ? (k === 'stop' ? WARN : '#121212') : 'transparent', boxShadow: on ? undefined : 'inset 0 0 0 1px rgba(0,0,0,.3)' }} />
-            {labels[k]}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /** 0 → 1, eased at both ends. */
 const inOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -354,8 +336,8 @@ export function ProductStage({
             ))}
           </div>
         </div>
-        {/* the strip: three screens seen from afar. Choosing one is choosing the state. It travels a touch slower than the screen */}
-        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:order-first md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
+        {/* the strip: three screens seen from afar. Choosing one is choosing the state */}
+        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} className="px-after-lift flex flex-col gap-4 max-md:hidden md:order-first md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
             <span className="text-[#0a0a0a]">{t('Choisissez un état', 'Pick a state')}</span>
@@ -422,109 +404,6 @@ export function ProductStage({
         </figure>
       </div>
     </section>
-  );
-}
-
-/** The presence itself, small, on the water's own beat: the twenty-five points next to their twenty-five rings. */
-function Points({ st, i }: { st: Shown; i: number }) {
-  const f = st === 'work' ? WORK[i % WORK.length] : st === 'wait' ? WAIT : STOP;
-  return (
-    <span aria-hidden className="mt-[3px] grid shrink-0 grid-cols-5 gap-[3px]">
-      {f.split('').map((c, k) => (
-        <i key={k} className="block h-1 w-1 rounded-full transition-colors duration-200" style={{ background: c === '.' ? '#d8dbde' : st === 'stop' ? WARN : c === 'h' ? '#868b90' : '#121212' }} />
-      ))}
-    </span>
-  );
-}
-
-/**
- * The same presence with no object at all, once the product is known: a lake seen from afar and, next to it, its rings
- * from very close. Water computed live by the page; the three states of the interface drive it.
- */
-export function OndePiece({ labels, says, children }: { labels: Record<Shown, string>; says: Record<Shown, string>; children?: ReactNode }) {
-  const t = useT() as T;
-  const [st, setSt] = useState<Shown>('work');
-  const [i, setI] = useState(0);
-  const [isLive, setIsLive] = useState(false);
-  const root = useRef<HTMLElement>(null);
-  // the rain keeps the interface's beat, and only falls while someone can see it
-  useEffect(() => {
-    const el = root.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let id: ReturnType<typeof setInterval> | undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !id) id = setInterval(() => setI((x) => x + 1), 520);
-      else if (!e.isIntersecting && id) {
-        clearInterval(id);
-        id = undefined;
-      }
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      if (id) clearInterval(id);
-    };
-  }, []);
-  return (
-    <figure ref={root} data-world="onde" className="px-moment relative">
-      <div className="grid grid-cols-1 gap-x-3 md:grid-cols-12 md:items-end">
-        <div data-top-dark className="relative mx-[7vw] aspect-[4/5] overflow-hidden bg-[#22252a] md:col-span-8 md:mx-0 md:aspect-[16/10]">
-          <Onde
-            state={st}
-            tick={i}
-            onLive={setIsLive}
-            alt={t(
-              'Un lac immobile à l’aube, sous la brume. Une pluie y tombe en grille : vingt-cinq gouttes, chacune au centre de ses ronds dans l’eau.',
-              'A still lake at dawn, under mist. Rain falls on it in a grid: twenty-five drops, each at the centre of its rings.'
-            )}
-          />
-        </div>
-        <div className="mx-[7vw] mt-5 md:col-span-3 md:col-start-10 md:mx-0 md:mt-0">
-          <div data-drift style={{ ['--drift' as string]: -34 }} className="relative hidden aspect-square overflow-hidden bg-[#22252a] md:block">
-            <Onde state={st} tick={i} view="close" alt={t('Les mêmes ronds dans l’eau, vus de très près.', 'The same rings on the water, seen from very close.')} />
-          </div>
-          <figcaption className="md:mt-5">
-            <Cartel title={t('L’onde', 'L’onde (the ripple)')} medium={<Concept how={isLive ? t('eau calculée en direct par cette page', 'water computed live by this page') : t('eau calculée par le code de cette page', 'water computed by this page’s code')} />}>
-              {/* like the presence in the product, the picture never goes without its sentence. If the browser cannot draw, the still shows Proxy at work */}
-              <p aria-live="polite" className="flex items-start gap-3">
-                <Points st={isLive ? st : 'work'} i={i} />
-                <span>
-                  <span className="text-[#0a0a0a]">{labels[isLive ? st : 'work']}</span> {says[isLive ? st : 'work']}
-                </span>
-              </p>
-              {isLive && <States st={st} set={setSt} labels={labels} className="mt-3" />}
-              {children && <p className="mt-4">{children}</p>}
-            </Cartel>
-          </figcaption>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-/**
- * The presence with no object at all, as two pictures: the lake from afar and, on the tenth column, its rings from very close.
- * Nothing moves here: on this page the movement is the product's.
- */
-export function OndeStill({ children }: { children?: ReactNode }) {
-  const t = useT() as T;
-  const alt = t(
-    'Un lac immobile à l’aube, sous la brume. Une pluie y tombe en grille : vingt-cinq gouttes, chacune au centre de ses ronds dans l’eau.',
-    'A still lake at dawn, under mist. Rain falls on it in a grid: twenty-five drops, each at the centre of its rings.'
-  );
-  return (
-    <figure data-world="onde" className="grid grid-cols-1 gap-x-3 gap-y-6 md:grid-cols-12 md:items-end">
-      <div data-top-dark className="relative aspect-[4/5] overflow-hidden bg-[#22252a] md:col-span-8 md:aspect-[16/10]">
-        <Image src="/proxy/world/onde.jpg" alt={alt} fill quality={84} sizes="(min-width: 768px) 66vw, 100vw" className="hidden object-cover md:block" />
-        <Image src="/proxy/world/onde-portrait.jpg" alt={alt} fill quality={84} sizes="100vw" className="object-cover md:hidden" />
-      </div>
-      <div className="px-2 md:col-span-3 md:col-start-10 md:px-0">
-        <div data-drift style={{ ['--drift' as string]: -34 }} className="relative hidden aspect-square overflow-hidden bg-[#22252a] md:block">
-          <Image src="/proxy/world/onde-detail.jpg" alt={t('Les mêmes ronds dans l’eau, vus de très près.', 'The same rings on the water, seen from very close.')} fill quality={84} sizes="25vw" className="object-cover" />
-        </div>
-        {children && <figcaption className="md:mt-5">{children}</figcaption>}
-      </div>
-    </figure>
   );
 }
 

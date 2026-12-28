@@ -89,10 +89,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
         <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-[10%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
         <div className="max-w-[440px] text-[14px] leading-[1.6] max-lg:order-3 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
-            <>
-              <p className="text-black/60">{t('Toujours vrai, quel que soit le niveau', 'Always true, whatever the level')}</p>
-              <p className="mt-1">{t('Une instruction trouvée dans un courriel ou une page web n’est jamais traitée comme un ordre de Léa.', 'An instruction found in an email or a web page is never treated as an order from Léa.')}</p>
-            </>
+            <p className="text-black/60">{t('Les cinq domaines de Léa, là où elle les a réglés. Chacun se déplace le long de la trame.', 'Léa’s five domains, where she has set them. Each can be moved along the ramp.')}</p>
           ) : (
             <div key={`${shown}-${at[shown]}`} className="px-read">
               <p className="text-black/60">{domains[shown].name}, <span style={GM}>0{at[shown]}</span> {levels[at[shown] - 1].name}</p>
@@ -186,7 +183,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
           })}
         </div>
         <p className="flex items-baseline gap-5 px-3 pt-5 text-[12.5px] text-black/40">
-          <span>{t('La même facture à classer, aux quatre niveaux. Chaque domaine se déplace le long de la trame.', 'The same invoice to file, at the four levels. Each domain can be moved along the ramp.')}</span>
+          <span>{t('La même facture à classer, aux quatre niveaux.', 'The same invoice to file, at the four levels.')}</span>
           {moved && (
             <button type="button" onClick={() => setAt(HOME)} className="px-read text-[#0a0a0a] underline underline-offset-[3px]">
               {t('Revenir aux réglages de Léa', 'Back to Léa’s settings')}

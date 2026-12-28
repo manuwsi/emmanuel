@@ -609,10 +609,10 @@ function Case() {
         </div>
 
         <div className={`${G} gap-y-3 pt-24 lg:pt-[16svh]`}>
-          <figure className="max-w-[1248px] bg-black lg:col-span-7">
-              <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 768px) 100vw, 58vw" quality={92} className="block h-auto w-full" />
+          <figure className="bg-black lg:col-span-5 lg:self-end">
+              <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 1024px) 100vw, 42vw" quality={92} className="block h-auto w-full" />
           </figure>
-          <figure className="lg:col-span-4 lg:col-start-9 lg:self-end">
+          <figure className="lg:col-span-4 lg:col-start-7 lg:self-end">
               <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 100vw, 32vw" quality={90} className="block h-auto w-full" />
           </figure>
         </div>
@@ -670,15 +670,10 @@ function Case() {
           </Phase>
 
           <Phase tone="effort" air="tight" lap={4} lapLabel={t('Quatrième répétition sur huit', 'Fourth repetition of eight')} word={t('Effort', 'Effort')} figure="320" unit="m" title={t('En plein effort, un seul chiffre.', 'Mid-effort, a single figure.')} text={<><p>{t('Le chiffre est la distance restante. La piste avance avec la répétition.', 'The figure is the distance left. The track advances with the repetition.')}</p><Why className="mt-3"><p>{t('« GPS faible » est le seul écran qui retire une information : quand l’allure n’est plus fiable, la trame disparaît et le chiffre devient un temps.', '“Weak GPS” is the one screen that removes a piece of information: when the pace is no longer reliable, the pattern disappears and the figure becomes a time.')}</p></Why></>}>
-            <div className={styles.effortRow}>
-              <div className={styles.watchRow}>
-                <Watch f="stage-effort" name={W['04-effort']} t={t} size="l" />
-              </div>
-              <div className={styles.watchRow}>
-                {['07-fin', '12-derniere', '14-gps'].map((f) => (
-                  <Watch key={f} f={f} name={W[f]} t={t} size="s" />
-                ))}
-              </div>
+            <div className={styles.watchRow}>
+              {['04-effort', '07-fin', '12-derniere', '14-gps'].map((f) => (
+                <Watch key={f} f={f} name={W[f]} t={t} size="s" />
+              ))}
             </div>
           </Phase>
 

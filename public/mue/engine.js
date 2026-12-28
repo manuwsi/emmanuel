@@ -309,6 +309,15 @@ export function mountMoult(root, labels, opts = {}) {
       el.classList.toggle('now', l > 0 && l < 1); el.classList.toggle('out', !narrow && t > 0.75); G.slotEls[i].classList.toggle('gone', l > 0.3);
       const sm = G.stems[i]; sm.setAttribute('x1', base[0]); sm.setAttribute('y1', base[1]); sm.setAttribute('x2', a[0]); sm.setAttribute('y2', a[1] + 16); sm.style.opacity = l >= 1 ? 1 : 0;
     });
+    PIECES.forEach((p, i) => {                                             // a tag stands over its organ (under it for the belly drum): the stem draws first, the pill follows
+      const m = G.pieces[p.on], el = G.tags[i], sm = G.tstems[i], under = p.k === 'Seismo', rise = [92, 64, 78, 58][i];
+      const a = cam.at([m.lo[0] + m.size[0] / 2, m.lo[1] + m.size[1] / 2, under ? m.lo[2] : m.hi[2]]);
+      const k = REDUCE ? (S.c > 0.5 ? 1 : 0) : clamp((S.c - 0.3 - i * 0.07) / 0.34, 0, 1), on = 1 - step(0, 0.08, S.left[i]);
+      const ks = step(0, 0.6, k), kp = step(0.4, 1, k), o = narrow || !el.isConnected ? 0 : on, y2 = a[1] + (under ? rise : -rise) * ks;
+      sm.setAttribute('x1', a[0]); sm.setAttribute('y1', a[1]); sm.setAttribute('x2', a[0]); sm.setAttribute('y2', y2); sm.style.opacity = ks > 0.01 ? o : 0;
+      el.style.transform = `translate(${(a[0] - 15).toFixed(1)}px,${(a[1] + (under ? rise + (1 - kp) * -8 : -rise - el.offsetHeight + (1 - kp) * 8)).toFixed(1)}px)`;
+      el.style.opacity = (kp * o).toFixed(3); el.style.visibility = kp * o > 0.004 ? 'visible' : 'hidden';
+    });
   }
   function dots(cv, across, down, x0, y0, wide, tall, look) {              // a view of the body in dots, from the same scan: across and down say which two axes are looked at
     const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
@@ -400,6 +409,9 @@ export function mountMoult(root, labels, opts = {}) {
       b.addEventListener('click', () => { const y = $('#shed').getBoundingClientRect().top + scrollY + (i + 2) * innerHeight, l = window.__lenis; if (l) l.scrollTo(y, { immediate: REDUCE }); else scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' }); }); $('#cells').append(b); return b;
     });
     G.stems = PIECES.map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); $('#stems').append(l); return l; });
+    // the tags: each piece named on the body with the organ it is, from the first scroll until it leaves
+    G.tags = PIECES.map((p, i) => { const d = document.createElement('div'); d.className = 'otag'; d.innerHTML = `<b>${p.k}${p.k === 'Position' ? '<i></i>' : ''}</b><span>${T.organ?.[i] || ''}</span>`; $('#tags')?.append(d); return d; });
+    G.tstems = PIECES.map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('class', 'ts'); $('#stems').append(l); return l; });
     bind(); read();
     if (STILL) { const still = () => { draw(); if (!S.ptr) Object.assign(S.lens, S.anchor); draw(); layout(); layout(); }; window.mue = Object.assign(window.mue || {}, { S, read, shot: still }); still(); return; }
     if (alive) requestAnimationFrame(frame);
@@ -409,6 +421,7 @@ export function mountMoult(root, labels, opts = {}) {
   return {
     setLang(next) {
       T = next; S.under = -1; G.drawn = null; G.outW = null;
+      (G.tags || []).forEach((d, i) => { d.querySelector('span').textContent = T.organ?.[i] || ''; });
       (G.cells || []).forEach((b, i) => { const p = PIECES[i]; b.setAttribute('aria-label', T.goTo(p.k)); const em = b.querySelector('em'); if (em) em.textContent = T.stands(G.tall[i]); });
       const w = $('#worn'); if (w && G.measures) w.textContent = S.worn === 4 ? T.whole : S.worn ? T.worn(S.worn) : T.bare;
       if (G.measures) { levels(); S.dirty = true; }

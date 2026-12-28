@@ -12,6 +12,7 @@ export function labels(lang: Lang) {
     under: fr
       ? ['', 'Le corps', 'Le tambour du ventre', 'Le manchon de la croupe', 'La bosse rouge', 'La capuche', 'Seismo, posé', 'Gas, posé', 'Position, posée', 'Camera, posée']
       : ['', 'Body', 'Belly drum', 'Rump sleeve', 'Red hump', 'Hood', 'Seismo, set down', 'Gas, set down', 'Position, set down', 'Camera, set down'],
+    organ: fr ? ['Tambour du ventre', 'Manchon de la croupe', 'Bosse rouge', 'Capuche'] : ['Belly drum', 'Rump sleeve', 'Red hump', 'Hood'],
     above: fr ? ', au-dessus du sol' : ', above the ground',
     moveLens: fr ? 'Passez la loupe sur le corps' : 'Move the lens over the body',
     across: (n: string) => (fr ? `${n} m de large` : `${n} m across`),

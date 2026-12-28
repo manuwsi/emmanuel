@@ -218,8 +218,8 @@ function useLift(big: React.RefObject<HTMLDivElement | null>, root: React.RefObj
 
 /**
  * The product, large, straight after the opening: the screen that was in the photograph, now at reading size, with its
- * three states next to it as a contact strip (the strip is the switch), and under it the presence and its sentence
- * at their real size. The group is set on the middle of the window, a little to the left: the eye lands on the screen.
+ * three states on its left as a contact strip (the strip is the switch: one chooses, then looks), and under it the
+ * presence and its sentence at their real size. The group is set on the middle of the window.
  */
 /** A long way down the page, taken in one breath: it leaves slowly, travels, and lands slowly on the moment. */
 function travel(id: string) {
@@ -355,7 +355,7 @@ export function ProductStage({
           </div>
         </div>
         {/* the strip: three screens seen from afar. Choosing one is choosing the state. It travels a touch slower than the screen */}
-        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
+        <div role="group" aria-label={t('L’état de Proxy', 'Proxy’s state')} data-drift style={{ ['--drift' as string]: 26 }} className="px-after-lift flex flex-col gap-4 max-md:hidden md:order-first md:w-[calc(var(--sw)*0.244)] md:flex-none md:gap-5">
           {/* the invitation sits where the hand goes: on the same line as the screen's own label */}
           <p className={`${FT} -mb-1 whitespace-nowrap text-black/60 md:-mb-2`}>
             <span className="text-[#0a0a0a]">{t('Choisissez un état', 'Pick a state')}</span>

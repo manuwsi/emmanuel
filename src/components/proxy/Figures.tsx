@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/i18n';
 import { LivePresence } from './Live';
+import { useInView } from './Loops';
 import { Presence } from '@/components/project/DesignSystem';
 
 type T = <V,>(fr: V, en: V) => V;
@@ -54,46 +55,61 @@ export function Model() {
     { time: '10:40', name: t('Un train à 89 €', 'An €89 train'), path: [0, 1, 2, 0], why: t('89 € dépasse la limite de 60 € par achat, et un paiement ne s’annule pas : il attend l’accord de Léa.', '€89 is over the €60 limit per purchase, and a payment can’t be undone: it waits for Léa’s approval.') },
     { time: '11:17', name: t('Un RIB à changer', 'Bank details to change'), path: [2, 1, 4, 1], why: t('La demande vient d’un courriel, vise un nouveau compte et dépasse les limites : il bloque les paiements et prévient.', 'The request comes from an email, targets a new account and exceeds the limits: it blocks payments and says so.') },
   ];
-  const [c, setC] = useState(2);
+  const [c, setC] = useState(0);
   const cur = cases[c];
+  // the four moments follow one another, each lighting its own way through the four columns, until the reader picks one
+  const [loop, seen] = useInView<HTMLElement>(0.5);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!seen || held) return;
+    const id = setInterval(() => setC((x) => (x + 1) % 4), 3400);
+    return () => clearInterval(id);
+  }, [seen, held]);
+  const pick = (i: number) => {
+    setHeld(true);
+    setC(i);
+  };
+  const G = 'grid grid-cols-1 gap-x-3 md:grid-cols-12';
   return (
-    <figure className={FT}>
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-0 md:gap-y-2" role="tablist" aria-label={t('Quatre moments du mercredi de Léa', 'Four moments of Léa’s Wednesday')}>
+    <figure ref={loop} className={FT}>
+      {/* the four moments, on the page's four guides */}
+      <div className={`${G} gap-y-0`} role="tablist" aria-label={t('Quatre moments du mercredi de Léa', 'Four moments of Léa’s Wednesday')}>
         {cases.map((k, i) => (
-          <button key={k.time} type="button" role="tab" aria-selected={i === c} onClick={() => setC(i)} className="group flex items-baseline gap-2 py-[6px] text-left transition-colors duration-300 md:py-0" style={{ color: i === c ? INK : 'rgba(0,0,0,.45)' }}>
-            <span className="h-[7px] w-[7px] shrink-0 translate-y-[-1px] rounded-full transition-colors duration-300" style={{ background: i === c ? (k.path[2] === 4 ? WARN : INK) : 'transparent', boxShadow: i === c ? undefined : 'inset 0 0 0 1px rgba(0,0,0,.4)' }} />
+          <button key={k.time} type="button" role="tab" aria-selected={i === c} onClick={() => pick(i)} className="flex items-baseline gap-2 py-[6px] text-left transition-colors duration-500 md:col-span-3 md:py-0" style={{ color: i === c ? INK : 'rgba(0,0,0,.4)' }}>
+            <span className="h-[7px] w-[7px] shrink-0 translate-y-[-1px] rounded-full transition-colors duration-500" style={{ background: i === c ? (k.path[2] === 4 ? WARN : INK) : 'transparent', boxShadow: i === c ? undefined : 'inset 0 0 0 1px rgba(0,0,0,.4)' }} />
             <span className="tabular-nums">{k.time}</span>
-            <span className={i === c ? 'font-medium' : 'underline decoration-black/25 underline-offset-[3px]'}>{k.name}</span>
+            <span className={i === c ? 'font-medium' : ''}>{k.name}</span>
           </button>
         ))}
       </div>
-      <div className="mt-6 grid grid-cols-1 border-t border-[#dcdfe2] md:grid-cols-4">
-        {cols.map((col, ci) => (
-          <div key={col.h} className={`grid grid-cols-[120px_1fr] items-baseline py-[10px] md:block md:py-4 md:pr-5 ${ci > 0 ? 'border-t border-black/10 md:border-t-0' : ''}`}>
-            <p className="text-black/60">
-              {col.h}
-            </p>
-            <ul className="space-y-[7px] md:mt-3">
-              {col.items.map((it, k) => {
-                const hit = cur.path[ci] === k;
-                const warn = col.warn.includes(k);
-                return (
-                  <li key={it} className={`items-start gap-[10px] transition-colors duration-300 ${hit ? 'flex' : 'hidden md:flex'}`} style={{ color: hit ? (warn ? WARN : INK) : 'rgba(0,0,0,.34)' }}>
-                    <span className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-full transition-[background-color,box-shadow] duration-300" style={{ background: hit ? (warn ? WARN : INK) : 'transparent', boxShadow: hit ? undefined : 'inset 0 0 0 1px rgba(0,0,0,.28)' }} />
-                    <span className={hit ? 'font-medium' : ''}>{it}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <div className={`${G} mt-8 md:mt-[5svh]`}>
+        {cols.map((col) => {
+          const ci = cols.indexOf(col);
+          return (
+            <div key={col.h} className="grid grid-cols-[120px_1fr] items-baseline py-[10px] md:col-span-3 md:block md:py-0 md:pr-5">
+              <p className="text-black/60">{col.h}</p>
+              <ul className="space-y-[7px] md:mt-3">
+                {col.items.map((it, k) => {
+                  const hit = cur.path[ci] === k;
+                  const warn = col.warn.includes(k);
+                  return (
+                    <li key={it} className={`items-start gap-[10px] transition-colors duration-500 ${hit ? 'flex' : 'hidden md:flex'}`} style={{ color: hit ? (warn ? WARN : INK) : 'rgba(0,0,0,.36)' }}>
+                      <span className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-full transition-[background-color,box-shadow] duration-500" style={{ background: hit ? (warn ? WARN : INK) : 'transparent', boxShadow: hit ? undefined : 'inset 0 0 0 1px rgba(0,0,0,.28)' }} />
+                      <span className={hit ? 'font-medium' : ''}>{it}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </div>
-      {/* under the figure: what the chosen moment gives, and next to it the rule that never moves */}
-      <figcaption className="grid grid-cols-1 gap-y-6 border-t border-[#dcdfe2] pt-3 md:grid-cols-4">
-        <p className="max-w-[520px] text-black/70 md:col-span-2 md:pr-5" aria-live="polite">
-          <span className="tabular-nums text-black">{cur.time}</span> · {cur.why}
+      {/* under the figure, on the axis of the page: what the moment gives, and the rule that never moves */}
+      <figcaption className={`${G} gap-y-5 pt-8 md:pt-[5svh]`}>
+        <p key={c} className="px-read max-w-[440px] text-black/70 md:col-span-3 md:col-start-7 md:min-h-[6.4em]" aria-live={held ? 'polite' : 'off'}>
+          <span className="tabular-nums text-black">{cur.time}</span> {cur.why}
         </p>
-        <p className="max-w-[520px] md:col-span-2 md:pr-5">
+        <p className="max-w-[440px] text-black/70 md:col-span-3 md:col-start-10">
           <span style={{ color: WARN }}>{t('La règle qui ne bouge jamais : ', 'The rule that never moves: ')}</span>
           {t('une consigne trouvée dans un courriel, une page ou un fichier n’est jamais un ordre de Léa. Au mieux, elle mène à une demande ; si elle s’adresse à Proxy, à une pause.', 'an instruction found in an email, a page or a file is never an order from Léa. At best it leads to a request; if it is addressed to Proxy, to a pause.')}
         </p>

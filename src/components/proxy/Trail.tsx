@@ -177,8 +177,6 @@ export function Trail() {
           <span key={k} className="flex items-center gap-2"><Mark kind={k} d={11} />{n}</span>
         ))}
         <span className="flex items-center gap-2"><Tail n={5} />{t('encore annulable', 'still undoable')}</span>
-        <span className="ml-auto hidden text-black/40 md:block">{t('Survoler une action pour la lire', 'Hover an action to read it')}</span>
-        <span className="w-full text-black/40 md:hidden">{t('Toucher une action pour la lire', 'Tap an action to read it')}</span>
       </div>
       <span className="hidden">{EASE}</span>
     </section>

@@ -85,8 +85,8 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
   return (
     <section ref={ref} aria-label={t('Les quatre niveaux d’autonomie et les réglages de Léa', 'The four autonomy levels and Léa’s settings')} className="px-moment relative w-full bg-white text-[#0a0a0a]">
       <div className="grid grid-cols-1 gap-x-3 gap-y-5 px-2 md:px-3 lg:grid-cols-12">
-        {margin && <div className="max-lg:order-2 lg:col-span-3 lg:row-start-1">{margin}</div>}
-        <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-4 lg:row-start-1 lg:pr-[8%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
+        {margin && <div className="max-lg:order-2 lg:col-span-3 lg:col-start-7 lg:row-start-1">{margin}</div>}
+        <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-[10%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus la trame est dense, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the screen, the more Proxy acts alone.')}</p>
         <div className="max-w-[440px] text-[14px] leading-[1.6] max-lg:order-3 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
             <>
@@ -186,7 +186,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
           })}
         </div>
         <p className="flex items-baseline gap-5 px-3 pt-5 text-[12.5px] text-black/40">
-          <span>{t('La même facture à classer, aux quatre niveaux. Survoler pour isoler, faire glisser un domaine pour changer son niveau.', 'The same invoice to file, at the four levels. Hover to isolate, drag a domain to change its level.')}</span>
+          <span>{t('La même facture à classer, aux quatre niveaux. Chaque domaine se déplace le long de la trame.', 'The same invoice to file, at the four levels. Each domain can be moved along the ramp.')}</span>
           {moved && (
             <button type="button" onClick={() => setAt(HOME)} className="px-read text-[#0a0a0a] underline underline-offset-[3px]">
               {t('Revenir aux réglages de Léa', 'Back to Léa’s settings')}

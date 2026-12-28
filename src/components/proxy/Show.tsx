@@ -36,7 +36,7 @@ export function Ticks({ small = false }: { small?: boolean }) {
  * the larger parts of the same screen around it. On a phone a part too wide for the screen keeps `min` × its pixels
  * and is moved sideways with the finger: plain native scrolling, nothing driven by script.
  */
-export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, className = '', eager = false, children }: { id: ScreenId; rect: Rect; label: string; k?: string; min?: number; max?: number; fit?: string; className?: string; eager?: boolean; children?: ReactNode }) {
+export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, className = '', eager = false, edge = true, children }: { id: ScreenId; rect: Rect; label: string; k?: string; min?: number; max?: number; fit?: string; className?: string; eager?: boolean; /** the hairline that says where a white part ends on a white page; on a pale ground it is not needed */ edge?: boolean; children?: ReactNode }) {
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
@@ -52,7 +52,7 @@ export function Region({ id, rect, label, k, min = 0.86, max = 1.12, fit, classN
   }, []);
   return (
     <figure data-k={k} className={className}>
-      <div ref={wrap} className={`relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${over ? 'max-md:-mr-2' : ''}`} style={{ maxWidth: fit ? `min(${fit}, ${w * max}px)` : w * max, boxShadow: `0 0 0 1px ${HAIR}` }}>
+      <div ref={wrap} className={`relative overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${over ? 'max-md:-mr-2' : ''}`} style={{ maxWidth: fit ? `min(${fit}, ${w * max}px)` : w * max, boxShadow: edge ? `0 0 0 1px ${HAIR}` : undefined }}>
         <div style={{ width: `max(100%, ${w * min}px)` }}>
           <Proto id={id} region={rect} label={label} eager={eager} className="w-full bg-white" />
         </div>
@@ -233,7 +233,7 @@ export function LockScreen({ label, date, now, first, second, compact = false }:
   useScaleFallback(ref, 390);
   const E = ARRIVE;
   return (
-    <div ref={ref} role="img" aria-label={label} className="px-frame w-full" style={{ aspectRatio: `390 / ${H}`, ['--pw' as string]: 390, boxShadow: `0 0 0 1px ${HAIR}` }}>
+    <div ref={ref} role="img" aria-label={label} className="px-frame w-full" style={{ aspectRatio: `390 / ${H}`, ['--pw' as string]: 390 }}>
       <div className="px-cam">
         <div className="px" style={{ width: 390, height: H, background: '#e3e6e9', backgroundImage: 'radial-gradient(circle, #d3d7db 4.5px, transparent 5px)', backgroundSize: '41px 44px', backgroundPosition: '4px 14px' }}>
           {!compact && <div style={{ position: 'absolute', left: 0, right: 0, top: 38, textAlign: 'center', fontSize: 17, fontWeight: 500 }}>{date}</div>}

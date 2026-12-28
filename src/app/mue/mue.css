@@ -184,3 +184,16 @@
   .mx .ch.open>div{padding:0;background:none}
   .mx .ch .hublot{width:96px;height:96px;margin:14px 0 0}
 }
+
+/* ---- a mission screen and its words. A screen is never taller than the window, so a window wider than 5:3 leaves it short
+   of the right margin: there its words stand beside it, on the last three columns, from its top edge. In any other window
+   they stay under it, on the axis of the page. ---- */
+@media (min-width:1280px) and (min-aspect-ratio:5/3){
+  .mue-pair{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:12px;align-items:start}
+  .mue-pair>figure{grid-column:1 / span 9}
+  .mue-pair>.mue-words{grid-column:10 / span 3;display:block;padding-top:0}
+  .mue-pair>.mue-words>*{max-width:440px;padding-right:0}
+  .mue-pair>.mue-words>*+*{margin-top:14px}
+}
+/* the porthole takes the width the window's height allows, like the screens, so its words fall under it */
+@media (min-width:821px){.mx .port{max-width:min(100%,calc((100svh - 16svh - 56px) * 2.1))}}

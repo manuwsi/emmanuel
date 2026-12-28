@@ -250,6 +250,70 @@ function Case() {
 
       <Moult chapters={chapters} />
 
+      {/* THE PIECES — right after the body has shed them: the four stations at one scale with their sheets, then the body in line */}
+      <Organs t={t} />
+      <Line t={t} />
+
+      {/* THE PROBLEM — why the body exists, between the body and its mission: what the 2004 eruption asked of the people who monitor it, from their own reports. The table of sources unfolds with the study */}
+      <div className="relative z-10 bg-white">
+        <Part chapter={t('Le problème', 'The problem')}>
+          <Head
+            say={t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}
+            a={
+            <p>
+              {t(
+                'Quand le mont St. Helens se réveille en septembre 2004, le cratère est jugé trop dangereux pour y rester plus de quelques minutes. L’USGS y descend ses stations au bout d’une élingue d’hélicoptère, 29 fois entre septembre 2004 et décembre 2005.',
+                'When Mount St. Helens woke up in September 2004, the crater was judged too dangerous to stay in for more than a few minutes. The USGS lowered its stations into it on a helicopter sling, 29 times between September 2004 and December 2005.'
+              )}
+            </p>
+            }
+            b={
+            <p>
+              {t(
+                'Une station classique demande plusieurs rotations d’hélicoptère et des heures de montage au sol. L’hélicoptère reste la méthode de référence ; MUÉ imagine la même station arrivée à pied.',
+                'A conventional station takes several helicopter sling loads and hours of assembly on the ground. The helicopter remains the reference method; MUÉ imagines the same station arriving on foot.'
+              )}
+            </p>
+            }
+          />
+          <div className="px-study">
+          <Rows
+            sep={t(' : ', ': ')}
+            head={[t('Source', 'Source'), t('Ce qu’elle montre', 'What it shows'), t('Ce que j’en ai fait', 'What I did with it')]}
+            mute="a"
+            rows={[
+                {
+                  src: t('USGS, Mount St. Helens 2004–2005', 'USGS, Mount St. Helens 2004–2005'),
+                  href: 'https://www.usgs.gov/volcanoes/mount-st.-helens/science/rapid-deployment-and-experimental-monitoring-methods-mount-st',
+                  f: t('Des stations portables posées par hélicoptère là où une équipe au sol ne pouvait pas travailler sans danger. Environ 70 kg chacune, faciles à reprendre pour les redéployer.', 'Portable stations set by helicopter sling where ground crews could not work safely. About 70 kg each, easy to retrieve for redeployment.'),
+                  r: t('Chaque pièce de MUÉ est une station qui tient seule et se reprend. Le corps la porte jusqu’à sa place.', 'Each piece of MUÉ is a station that stands alone and can be picked up again. The body carries it to its spot.'),
+                },
+                {
+                  src: 'LaHusen et al., 2008',
+                  href: 'https://www.usgs.gov/publications/instrumentation-remote-and-dangerous-settings-examples-using-data-gps-spider',
+                  f: t('29 descentes dans le cratère entre septembre 2004 et décembre 2005, quand il était trop dangereux d’y envoyer une équipe.', 'Slung into the crater 29 times from September 2004 to December 2005, when it was too dangerous for crews.'),
+                  r: t('Personne n’entre dans la zone : la marche se prépare et se suit depuis l’observatoire.', 'Nobody enters the zone: the walk is prepared and followed from the observatory.'),
+                },
+                {
+                  src: t('USGS, Volcano Watch, 2014', 'USGS, Volcano Watch, 2014'),
+                  href: 'https://www.usgs.gov/observatories/hvo/news/volcano-watch-portable-instrument-platforms-enable-rapid-deployment',
+                  f: t('Une station classique : panneaux solaires, batteries, mât d’antenne, abri, socle. Plusieurs rotations d’hélicoptère et des heures de montage par une équipe au sol.', 'A conventional station: solar panels, batteries, antenna mast, housing, base. Several sling loads and hours of assembly by a crew on the ground.'),
+                  r: t('Une pièce se déploie seule une fois posée : rien à monter sur place.', 'A piece deploys by itself once set down: nothing to assemble on site.'),
+                },
+            ].map((x) => ({
+              k: (
+                <a href={x.href} target="_blank" rel="noreferrer" className="underline decoration-black/25 underline-offset-[4px] hover:decoration-black">
+                  {x.src}
+                </a>
+              ),
+              a: x.f,
+              b: x.r,
+            }))}
+          />
+          </div>
+        </Part>
+      </div>
+
       {/* THE MISSION — one walk, screen by screen. Each screen is shown whole, no taller than the window; what it cannot say by itself is set under it, on the axis of the page */}
       <div className="relative z-10 bg-white">
         <Part chapter={t('La mission', 'The mission')} top="pt-24 lg:pt-[22svh]">
@@ -258,15 +322,17 @@ function Case() {
 
         {/* PREPARE */}
         <Part chapter={`${t('Préparer', 'Prepare')}, 13:24`} top="pt-0">
-          <figure className={FIT}>
-            <Image src="/mue/v/screen-prepare-hd.jpg" alt={t('L’écran Préparer : le cratère en points avec la zone fermée en rouge, la marche prévue et ses quatre stations, la carte du corps et le bouton Send MUÉ', 'The Prepare screen: the crater in dots with the closed zone in red, the planned walk and its four stations, the body card and the Send MUÉ button')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
-          </figure>
-          <Words>
-            <Txt className={T7}>
-              <p className="text-[#0a0a0a]">{t('La marche est prête.', 'The walk is ready.')}</p>
-              <p>{t('Quatre déposes sur une marche de 3 610 m, depuis le bord de la zone fermée. Depuis son emplacement prévu, la capuche verra les trois autres stations et 9 des 17 points testés au sommet du dôme. Le bouton rouge envoie MUÉ.', 'Four drops on one walk of 3,610 m, from the edge of the closed zone. From its planned spot, the hood will see the three other stations and 9 of the 17 points tested on top of the dome. The red button sends MUÉ.')}</p>
-            </Txt>
-          </Words>
+          <div className="mue-pair">
+            <figure className={FIT}>
+              <Image src="/mue/v/screen-prepare-hd.jpg" alt={t('L’écran Préparer : le cratère en points avec la zone fermée en rouge, la marche prévue et ses quatre stations, la carte du corps et le bouton Send MUÉ', 'The Prepare screen: the crater in dots with the closed zone in red, the planned walk and its four stations, the body card and the Send MUÉ button')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <Words className="mue-words">
+              <Txt className={T7}>
+                <p className="text-[#0a0a0a]">{t('La marche est prête.', 'The walk is ready.')}</p>
+                <p>{t('Quatre déposes sur une marche de 3 610 m, depuis le bord de la zone fermée. Depuis son emplacement prévu, la capuche verra les trois autres stations et 9 des 17 points testés au sommet du dôme. Le bouton rouge envoie MUÉ.', 'Four drops on one walk of 3,610 m, from the edge of the closed zone. From its planned spot, the hood will see the three other stations and 9 of the 17 points tested on top of the dome. The red button sends MUÉ.')}</p>
+              </Txt>
+            </Words>
+          </div>
           <div className={`${G} items-end gap-y-6 pt-16 lg:pt-[12svh]`}>
             <figure className="lg:col-span-7">
               <Image src="/mue/v/observatory-hd.jpg" alt={t('L’écran de mission sur un bureau dans une pièce sombre, avec le cratère au crépuscule et les lumières rouges des stations derrière la vitre', 'The mission screen on a desk in a dark room, with the crater at dusk and the red lights of the stations through the window behind it')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 58vw" quality={88} className="block h-auto w-full" />
@@ -282,11 +348,6 @@ function Case() {
           </Words>
         </Part>
       </div>
-
-      {/* the pieces set down and their sheets, the body in line, the red */}
-      <Organs t={t} />
-      <Line t={t} />
-      <Rouge t={t} />
 
       {/* THE MAP — live, across the page, where the ground comes in */}
       <div className="relative bg-white pt-24 lg:pt-[19svh]" data-chapter={t('La carte', 'The map')}>
@@ -313,14 +374,16 @@ function Case() {
         {/* THE CALL — the one decision of the walk, its two options, and the porthole to check it */}
         <Part chapter={`${t('Déposer', 'Drop')}, 14:31`}>
           <Say>{t('L’emplacement de la caméra est trop raide.', 'The camera spot is too steep.')}</Say>
-          <figure className={FIT}>
-            <Image src="/mue/v/screen-call.jpg" alt={t('L’écran de mission au moment de la décision : la marche sur le relief, l’alerte de pente sur l’emplacement de la caméra, et à droite les deux options avec ce que chacune voit', 'The mission screen at the moment of the call: the walk on the relief, the slope alert on the camera spot, and on the right the two options with what each one sees')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
-          </figure>
-          <Words>
-            <Txt className={`${T7} lg:col-span-6`}>
-              <p>{t('Avant la dernière dépose, MUÉ s’arrête : l’emplacement prévu pour la caméra est sur une pente de 36°. Il propose un sol plus doux, à 150 m au sud-ouest, à 13°. De là, la capuche ne verrait plus que 2 des 17 points du sommet du dôme, et plus du tout Position. Les deux options sont posées côte à côte, avec ce que chacune voit ; l’ingénieur garde l’emplacement prévu.', 'Before the last drop, MUÉ stops: the planned camera spot sits on a 36° slope. It proposes gentler ground, 150 m south-west, at 13°. From there, the hood would only see 2 of the 17 points on top of the dome, and no longer Position. The two options sit side by side, with what each one sees; the engineer keeps the planned spot.')}</p>
-            </Txt>
-          </Words>
+          <div className="mue-pair">
+            <figure className={FIT}>
+              <Image src="/mue/v/screen-call.jpg" alt={t('L’écran de mission au moment de la décision : la marche sur le relief, l’alerte de pente sur l’emplacement de la caméra, et à droite les deux options avec ce que chacune voit', 'The mission screen at the moment of the call: the walk on the relief, the slope alert on the camera spot, and on the right the two options with what each one sees')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <Words className="mue-words">
+              <Txt className={`${T7} lg:col-span-6`}>
+                <p>{t('Avant la dernière dépose, MUÉ s’arrête : l’emplacement prévu pour la caméra est sur une pente de 36°. Il propose un sol plus doux, à 150 m au sud-ouest, à 13°. De là, la capuche ne verrait plus que 2 des 17 points du sommet du dôme, et plus du tout Position. Les deux options sont posées côte à côte, avec ce que chacune voit ; l’ingénieur garde l’emplacement prévu.', 'Before the last drop, MUÉ stops: the planned camera spot sits on a 36° slope. It proposes gentler ground, 150 m south-west, at 13°. From there, the hood would only see 2 of the 17 points on top of the dome, and no longer Position. The two options sit side by side, with what each one sees; the engineer keeps the planned spot.')}</p>
+              </Txt>
+            </Words>
+          </div>
           <div className={`${G} items-start gap-y-8 pt-16 lg:pt-[14svh]`}>
             <figure className="max-lg:max-w-[420px] lg:col-span-3">
               <Image src="/mue/v/call-panel.jpg" alt={t('Détail : ce que la capuche verrait depuis l’emplacement proposé, le profil de la ligne de visée jusqu’au dôme, puis les deux options et leurs boutons', 'Detail: what the hood would see from the proposed spot, the profile of the sightline to the dome, then the two options and their buttons')} width={905} height={2040} sizes="(max-width: 768px) 100vw, 33vw" quality={92} className="block h-auto w-full rounded-[14px]" />
@@ -350,32 +413,36 @@ function Case() {
 
         {/* WATCH */}
         <Part chapter={`${t('Veiller', 'Watch')}, 14:48`}>
-          <figure className={FIT}>
-            <Image src="/mue/v/screen-watch-v2.jpg" alt={t('L’écran Veiller : les quatre stations autour du dôme, l’anneau de la caméra en rouge avec ses lignes de visée vers les trois autres stations et vers le dôme', 'The Watch screen: the four stations around the dome, the camera ring in red with its sightlines to the three other stations and to the dome')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
-          </figure>
-          <Words>
-            <Txt className={T7}>
-              <p className="text-[#0a0a0a]">{t('Le corps est reparti. Les stations restent.', 'The body has left. The stations stay.')}</p>
-            </Txt>
-            <Txt className={T10}>
-              <p>{t('Une fois la dernière pièce posée, l’écran passe à ce que voient les stations. Depuis la paroi du cratère, la caméra a les trois autres stations en vue, et 9 des 17 points du sommet du dôme.', 'Once the last piece is down, the screen turns to what the stations see. From the crater wall, the camera has the three other stations in sight, and 9 of the 17 points on top of the dome.')}</p>
-            </Txt>
-          </Words>
+          <div className="mue-pair">
+            <figure className={FIT}>
+              <Image src="/mue/v/screen-watch-v2.jpg" alt={t('L’écran Veiller : les quatre stations autour du dôme, l’anneau de la caméra en rouge avec ses lignes de visée vers les trois autres stations et vers le dôme', 'The Watch screen: the four stations around the dome, the camera ring in red with its sightlines to the three other stations and to the dome')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <Words className="mue-words">
+              <Txt className={T7}>
+                <p className="text-[#0a0a0a]">{t('Le corps est reparti. Les stations restent.', 'The body has left. The stations stay.')}</p>
+              </Txt>
+              <Txt className={T10}>
+                <p>{t('Une fois la dernière pièce posée, l’écran passe à ce que voient les stations. Depuis la paroi du cratère, la caméra a les trois autres stations en vue, et 9 des 17 points du sommet du dôme.', 'Once the last piece is down, the screen turns to what the stations see. From the crater wall, the camera has the three other stations in sight, and 9 of the 17 points on top of the dome.')}</p>
+              </Txt>
+            </Words>
+          </div>
         </Part>
 
         {/* RETRIEVE — the way out, planned on the same survey: both orders walk the same distance, so the screen weighs them by what the body wears on the steepest spot */}
         <Part chapter={`${t('Récupérer', 'Retrieve')}, 08:40`}>
-          <figure className={FIT}>
-            <Image src="/mue/v/screen-retrieve.jpg" alt={t('L’écran Récupérer : le cratère en relief, la boucle de reprise en pointillé depuis le bord de la zone, les quatre stations dans l’ordre de reprise avec la caméra en premier, et à droite les deux ordres possibles avec ce que le corps porte à 36°', 'The Retrieve screen: the crater in relief, the pick-up loop dotted from the edge of the zone, the four stations in pick-up order with the camera first, and on the right the two possible orders with what the body wears at 36°')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
-          </figure>
-          <Words>
-            <Txt className={T7}>
-              <p className="text-[#0a0a0a]">{t('La caméra d’abord, tant que le corps est léger.', 'The camera first, while the body is light.')}</p>
-            </Txt>
-            <Txt className={T10}>
-              <p>{t('Pour reprendre ses pièces, MUÉ refait une boucle de 5 848 m calculée sur le relevé, de même longueur dans un sens comme dans l’autre. Il propose de commencer par la caméra, laissée sur la pente de 36°, puis de reprendre Position, Gas et Seismo sur le chemin du retour.', 'To take its pieces back, MUÉ walks a loop of 5,848 m computed on the survey, the same length either way round. It proposes to start with the camera, left on the 36° slope, then to pick up Position, Gas and Seismo on the way out.')}</p>
-            </Txt>
-          </Words>
+          <div className="mue-pair">
+            <figure className={FIT}>
+              <Image src="/mue/v/screen-retrieve.jpg" alt={t('L’écran Récupérer : le cratère en relief, la boucle de reprise en pointillé depuis le bord de la zone, les quatre stations dans l’ordre de reprise avec la caméra en premier, et à droite les deux ordres possibles avec ce que le corps porte à 36°', 'The Retrieve screen: the crater in relief, the pick-up loop dotted from the edge of the zone, the four stations in pick-up order with the camera first, and on the right the two possible orders with what the body wears at 36°')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <Words className="mue-words">
+              <Txt className={T7}>
+                <p className="text-[#0a0a0a]">{t('La caméra d’abord, tant que le corps est léger.', 'The camera first, while the body is light.')}</p>
+              </Txt>
+              <Txt className={T10}>
+                <p>{t('Pour reprendre ses pièces, MUÉ refait une boucle de 5 848 m calculée sur le relevé, de même longueur dans un sens comme dans l’autre. Il propose de commencer par la caméra, laissée sur la pente de 36°, puis de reprendre Position, Gas et Seismo sur le chemin du retour.', 'To take its pieces back, MUÉ walks a loop of 5,848 m computed on the survey, the same length either way round. It proposes to start with the camera, left on the 36° slope, then to pick up Position, Gas and Seismo on the way out.')}</p>
+              </Txt>
+            </Words>
+          </div>
           <div className={`${G} items-end gap-y-8 pt-16 lg:pt-[14svh]`}>
             <figure className="lg:col-span-5">
               <Image src="/mue/v/retrieve-plan-hd.jpg" alt={t('Détail : les deux ordres de reprise, la caméra d’abord avec 0 pièce sur 4 portée à 36°, ou l’ordre de l’aller avec 3 sur 4, puis les boutons Check the route et Send MUÉ', 'Detail: the two pick-up orders, camera first with 0 of 4 pieces worn at 36°, or the order of the way in with 3 of 4, then the Check the route and Send MUÉ buttons')} width={1356} height={684} sizes="(max-width: 768px) 100vw, 33vw" quality={92} className="block h-auto w-full rounded-[17px] md:rounded-[21px]" />
@@ -392,6 +459,9 @@ function Case() {
           </div>
         </Part>
       </div>
+
+      {/* THE RED — after the mission: the one colour that commits it, alone on the decision screen */}
+      <Rouge t={t} />
 
       {/* THE STUDY — what the gallery leaves out, set on the same grid: the essentials, the problem, the model, the ground, the body, the system, the name, the step back */}
       <div className="px-study relative z-10 bg-white">
@@ -436,62 +506,6 @@ function Case() {
                 <ReadingLine className="text-black/60" />
               </>
             }
-          />
-        </Part>
-
-        {/* THE PROBLEM: what the 2004 eruption asked of the people who monitor it, from their own reports */}
-        <Part chapter={t('Le problème', 'The problem')}>
-          <Head
-            say={t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}
-            a={
-            <p>
-              {t(
-                'Quand le mont St. Helens se réveille en septembre 2004, le cratère est jugé trop dangereux pour y rester plus de quelques minutes. L’USGS y descend ses stations au bout d’une élingue d’hélicoptère, 29 fois entre septembre 2004 et décembre 2005.',
-                'When Mount St. Helens woke up in September 2004, the crater was judged too dangerous to stay in for more than a few minutes. The USGS lowered its stations into it on a helicopter sling, 29 times between September 2004 and December 2005.'
-              )}
-            </p>
-            }
-            b={
-            <p>
-              {t(
-                'Une station classique demande plusieurs rotations d’hélicoptère et des heures de montage au sol. L’hélicoptère reste la méthode de référence ; MUÉ imagine la même station arrivée à pied.',
-                'A conventional station takes several helicopter sling loads and hours of assembly on the ground. The helicopter remains the reference method; MUÉ imagines the same station arriving on foot.'
-              )}
-            </p>
-            }
-          />
-          <Rows
-            sep={t(' : ', ': ')}
-            head={[t('Source', 'Source'), t('Ce qu’elle montre', 'What it shows'), t('Ce que j’en ai fait', 'What I did with it')]}
-            mute="a"
-            rows={[
-                {
-                  src: t('USGS, Mount St. Helens 2004–2005', 'USGS, Mount St. Helens 2004–2005'),
-                  href: 'https://www.usgs.gov/volcanoes/mount-st.-helens/science/rapid-deployment-and-experimental-monitoring-methods-mount-st',
-                  f: t('Des stations portables posées par hélicoptère là où une équipe au sol ne pouvait pas travailler sans danger. Environ 70 kg chacune, faciles à reprendre pour les redéployer.', 'Portable stations set by helicopter sling where ground crews could not work safely. About 70 kg each, easy to retrieve for redeployment.'),
-                  r: t('Chaque pièce de MUÉ est une station qui tient seule et se reprend. Le corps la porte jusqu’à sa place.', 'Each piece of MUÉ is a station that stands alone and can be picked up again. The body carries it to its spot.'),
-                },
-                {
-                  src: 'LaHusen et al., 2008',
-                  href: 'https://www.usgs.gov/publications/instrumentation-remote-and-dangerous-settings-examples-using-data-gps-spider',
-                  f: t('29 descentes dans le cratère entre septembre 2004 et décembre 2005, quand il était trop dangereux d’y envoyer une équipe.', 'Slung into the crater 29 times from September 2004 to December 2005, when it was too dangerous for crews.'),
-                  r: t('Personne n’entre dans la zone : la marche se prépare et se suit depuis l’observatoire.', 'Nobody enters the zone: the walk is prepared and followed from the observatory.'),
-                },
-                {
-                  src: t('USGS, Volcano Watch, 2014', 'USGS, Volcano Watch, 2014'),
-                  href: 'https://www.usgs.gov/observatories/hvo/news/volcano-watch-portable-instrument-platforms-enable-rapid-deployment',
-                  f: t('Une station classique : panneaux solaires, batteries, mât d’antenne, abri, socle. Plusieurs rotations d’hélicoptère et des heures de montage par une équipe au sol.', 'A conventional station: solar panels, batteries, antenna mast, housing, base. Several sling loads and hours of assembly by a crew on the ground.'),
-                  r: t('Une pièce se déploie seule une fois posée : rien à monter sur place.', 'A piece deploys by itself once set down: nothing to assemble on site.'),
-                },
-            ].map((x) => ({
-              k: (
-                <a href={x.href} target="_blank" rel="noreferrer" className="underline decoration-black/25 underline-offset-[4px] hover:decoration-black">
-                  {x.src}
-                </a>
-              ),
-              a: x.f,
-              b: x.r,
-            }))}
           />
         </Part>
 

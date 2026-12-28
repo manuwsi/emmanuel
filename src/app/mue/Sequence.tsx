@@ -27,35 +27,50 @@ export function Hublot({ k, alt }: { k: 'seismo' | 'gas' | 'position' | 'camera'
   return <img className="hublot" src={`/mue/s/rond-${k}.jpg`} alt={alt} width={600} height={600} loading="lazy" decoding="async" />;
 }
 
-/** The four pieces standing on the ground, across the page; under them, small, the head of the sheet the map keeps for each. */
+/**
+ * The four stations in the order they are set down, each rendered alone from the 3D model at one scale and on one ground line,
+ * a quarter of the page each; under each, the head of the sheet the map keeps for it.
+ */
 export function Organs({ t }: { t: T }) {
-  const sheets: [string, string][] = [
-    ['gas', t('Fiche Gas : « Was the rump sleeve », prélève depuis 14:19', 'Gas sheet: “Was the rump sleeve”, sampling since 14:19')],
-    ['seismo', t('Fiche Seismo : « Was the belly drum », écoute depuis 14:02', 'Seismo sheet: “Was the belly drum”, listening since 14:02')],
-    ['position', t('Fiche Position : « Was the red hump », attend son premier point', 'Position sheet: “Was the red hump”, waiting for its first fix')],
-    ['camera', t('Fiche Camera : « Is still the hood », encore sur MUÉ, posée en dernier', 'Camera sheet: “Is still the hood”, still on MUÉ, dropped last')],
+  const pieces: [string, string, string][] = [
+    [
+      'seismo',
+      t('Seismo, posé : un tambour ivoire cerclé de deux sangles noires, dessus sombre, sur trois pointes', 'Seismo, set down: an ivory drum ringed by two black straps, dark top, on three spikes'),
+      t('Fiche Seismo : « Was the belly drum », écoute depuis 14:02', 'Seismo sheet: “Was the belly drum”, listening since 14:02'),
+    ],
+    [
+      'gas',
+      t('Gas, posé : un manchon ivoire couché, deux sangles noires, sur quatre pieds fins, son tuyau pendant dessous', 'Gas, set down: an ivory sleeve lying on its side, two black straps, on four thin feet, its hose hanging underneath'),
+      t('Fiche Gas : « Was the rump sleeve », prélève depuis 14:19', 'Gas sheet: “Was the rump sleeve”, sampling since 14:19'),
+    ],
+    [
+      'position',
+      t('Position, posée : la bosse rouge en trois bourrelets, debout sur quatre échasses noires, une antenne plate au sommet', 'Position, set down: the red hump in three rolls, standing on four black stilts, a flat antenna on top'),
+      t('Fiche Position : « Was the red hump », attend son premier point', 'Position sheet: “Was the red hump”, waiting for its first fix'),
+    ],
+    [
+      'camera',
+      t('Camera, posée : la capuche ivoire en quatre tubes matelassés, sur des pieds courts, une antenne fine dressée', 'Camera, set down: the ivory hood of four quilted tubes, on short feet, a thin antenna standing up'),
+      t('Fiche Camera : « Is still the hood », encore sur MUÉ, posée en dernier', 'Camera sheet: “Is still the hood”, still on MUÉ, dropped last'),
+    ],
   ];
   return (
     <Part chapter={t('Les organes', 'The organs')}>
-      <figure>
-        <Image
-            src="/mue/s/quatre.jpg"
-            alt={t('Les quatre instruments posés au sol : Gas sur ses pieds, Seismo, Position en rouge sur ses échasses, Camera ; les pattes de MUÉ s’éloignent', 'The four instruments set on the ground: Gas on its feet, Seismo, Position in red on its stilts, Camera; MUÉ’s feet walk away')}
-            width={1700}
-            height={663}
-            sizes="100vw"
-            quality={90}
-            className="block h-auto w-full"
-          />
-      </figure>
-      <div className={`${G} items-start gap-y-8 pt-10 lg:pt-[6svh]`}>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4">
-          {sheets.map(([k, alt]) => (
-            <li key={k}>
-              <Image src={`/mue/s/fiche-${k}.jpg`} alt={alt} width={716} height={412} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" quality={90} className="block h-auto w-full" />
-            </li>
-          ))}
-        </ul>
+      <ul className="grid grid-cols-2 gap-x-3 lg:grid-cols-4">
+        {pieces.map(([k, alt]) => (
+          <li key={k}>
+            <Image src={`/mue/s/station-${k}.jpg`} alt={alt} width={1400} height={1400} sizes="(min-width: 1024px) 25vw, 50vw" quality={90} className="block h-auto w-full" />
+          </li>
+        ))}
+      </ul>
+      <ul className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-4 lg:pt-[3svh]">
+        {pieces.map(([k, , sheet]) => (
+          <li key={k}>
+            <Image src={`/mue/s/fiche-${k}.jpg`} alt={sheet} width={716} height={412} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" quality={90} className="block h-auto w-full" />
+          </li>
+        ))}
+      </ul>
+      <div className={`${G} gap-y-5 pt-8 lg:pt-[5svh]`}>
         <div className={`${TXT} ${T7}`}>
           <p>{t('Posée, chaque pièce garde sur sa fiche le nom de l’endroit du corps qu’elle occupait.', 'Once set down, each piece keeps on its sheet the name of the place it held on the body.')}</p>
         </div>
@@ -137,7 +152,24 @@ export function Colophon({ t }: { t: T }) {
   ];
   return (
     <section className={`relative z-10 bg-white px-2 pt-24 md:px-3 lg:pt-[19svh] ${G} gap-y-6 ${FT}`} data-chapter="Colophon">
-      <div className="lg:col-span-5">
+      <figure className="lg:col-span-6">
+        <Image
+          src="/mue/s/crepuscule.jpg"
+          alt={t('Dernière image du film : le cratère au crépuscule, quatre points rouges allumés sur son plancher, les quatre stations', 'Last image of the film: the crater at dusk, four red points lit on its floor, the four stations')}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          quality={90}
+          className="block h-auto w-full"
+        />
+      </figure>
+      {cols.map(([k, v], i) => (
+        <div key={k} className={i ? T10 : T7}>
+          <p className="text-black/60">{k}</p>
+          <p className="mt-2 max-w-[440px] lg:pr-6">{v}</p>
+        </div>
+      ))}
+      <div className="lg:col-span-6 lg:pt-[2svh]">
         <p className="text-black/60">Sources</p>
         <ul className="mt-2 max-w-[560px] space-y-1">
           {sources.map(([href, name]) => (
@@ -149,12 +181,6 @@ export function Colophon({ t }: { t: T }) {
           ))}
         </ul>
       </div>
-      {cols.map(([k, v], i) => (
-        <div key={k} className={i ? T10 : T7}>
-          <p className="text-black/60">{k}</p>
-          <p className="mt-2 max-w-[440px]">{v}</p>
-        </div>
-      ))}
     </section>
   );
 }

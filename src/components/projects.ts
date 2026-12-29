@@ -20,8 +20,8 @@ const same = (s: string) => ({ fr: s, en: s });
 /**
  * Single source of truth for project order.
  * Used by the home carousel and by the "Next project" link on each case study.
- * Four flagship case studies first (complex tool, agentic AI, consumer, brand), then client work and
- * other concepts, then visual explorations.
+ * Five case studies first (MUÉ, Proxy, Erg, Foil, Colosse), then client work and other concepts,
+ * then visual explorations. The home page lists them in the same order (prototype/accueil/Instrument).
  */
 export const projects: Project[] = [
   {
@@ -51,6 +51,15 @@ export const projects: Project[] = [
     group: 'featured',
   },
   {
+    title: same('Foil'),
+    subtitle: { fr: '2026 — Collection de cartes, iOS', en: '2026 — Card collection, iOS' },
+    image: '/foil/cover-v2.jpg',
+    size: [1667, 1250],
+    hover: '/foil/cover-hover-v2.jpg',
+    link: '/foil',
+    group: 'featured',
+  },
+  {
     title: same('Colosse'),
     subtitle: { fr: '2026 — Cockpit de tunnelier', en: '2026 — Tunnel boring machine cockpit' },
     image: '/colosse/cover-v3.jpg',
@@ -58,15 +67,6 @@ export const projects: Project[] = [
     hover: '/colosse/cover.jpg',
     link: '/colosse',
     group: 'featured',
-  },
-  {
-    title: same('Foil'),
-    subtitle: { fr: '2026 — Collection de cartes, iOS', en: '2026 — Card collection, iOS' },
-    image: '/foil/cover-v2.jpg',
-    size: [1667, 1250],
-    hover: '/foil/cover-hover-v2.jpg',
-    link: '/foil',
-    group: 'more',
   },
   {
     title: same('Soutrame'),

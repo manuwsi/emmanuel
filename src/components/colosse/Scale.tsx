@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useScroll, useMotionValueEvent } from 'framer-motion';
-import { useT } from '../i18n';
+import { useTT } from '@/app/foil/typo';
 
 /**
  * The scale, as a camera pulling back: one person, then a bus, then the cutterhead, then the whole machine.
@@ -10,10 +10,10 @@ import { useT } from '../i18n';
  */
 const W0 = 5.2, W1 = 150;
 const STAGES = [
-  { at: 0, big: '1,80 m', fr: 'Une personne.', en: 'One person.' },
+  { at: 0, big: '1,80 m', bigEn: '1.80 m', fr: 'Une personne.', en: 'One person.' },
   { at: 0.27, big: '12 m', fr: 'Un bus.', en: 'A bus.' },
   { at: 0.52, big: 'Ø 10 m', fr: 'La roue de coupe.', en: 'The cutterhead.' },
-  { at: 0.76, big: '110 m', fr: 'La machine entière. 1 655 tonnes.', en: 'The whole machine. 1,655 tonnes.' },
+  { at: 0.76, big: '110 m', fr: 'La machine entière. 1 655 tonnes.', en: 'The whole machine. 1,655 tonnes.' },
 ];
 
 function wheelDots() {
@@ -35,7 +35,7 @@ function wheelDots() {
 const WHEEL = wheelDots();
 
 export default function Scale() {
-  const t = useT();
+  const t = useTT();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const [p, setP] = useState(0);
@@ -47,16 +47,18 @@ export default function Scale() {
   const y0 = -h * 0.8;
   const stage = [...STAGES].reverse().find((s) => p >= s.at) ?? STAGES[0];
   const sw = w / 900; // stroke that stays about 1px
+  const note = t('Dimensions d’un tunnelier du Grand Paris Express (Tiphaine, ligne 15 Ouest). Tout est à la même échelle.', 'Dimensions of a Grand Paris Express TBM (Tiphaine, line 15 West). Everything is drawn to the same scale.');
 
   return (
     <div ref={ref} className="relative h-[280vh]">
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
         <div className="absolute left-2 md:left-3 top-16 md:top-20 z-10 text-[14px] leading-[1.6] md:text-[13px]" data-chapter={t('L’échelle', 'The scale')}>
-          <div className="text-black/55">{t('L’échelle', 'The scale')}</div>
-          <div key={stage.big} className="mt-3 text-[14vw] md:text-[4.6vw] leading-[0.85] tracking-[-0.05em] font-medium tabular-nums">
-            {stage.big}
+          <div className="text-black/60 lg:hidden">{t('L’échelle', 'The scale')}</div>
+          <div key={stage.big} className="mt-3 tabular-nums lg:mt-0 text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(30px,1.9vw,44px)] md:leading-[1.1]">
+            {t(stage.big, (stage as { bigEn?: string }).bigEn ?? stage.big)}
           </div>
-          <div className="mt-2">{t(stage.fr, stage.en)}</div>
+          <div className="mt-1 text-black/70">{t(stage.fr, stage.en)}</div>
+          <div className="mt-4 max-w-[300px] text-black/60 lg:hidden">{note}</div>
         </div>
         <svg viewBox={`${x0} ${y0} ${w} ${h}`} className="w-full h-[62vh] md:h-[70vh] mt-auto mb-[8vh]" preserveAspectRatio="xMinYMax meet">
           {/* ground */}
@@ -97,9 +99,7 @@ export default function Scale() {
             <line x1={136.5} x2={136.5} y1={-13.3} y2={-11.7} />
           </g>
         </svg>
-        <div className="absolute right-2 md:right-3 bottom-24 text-[12px] leading-[1.5] text-black/55 text-right max-w-[260px]">
-          {t('Dimensions d’un tunnelier du Grand Paris Express (Tiphaine, ligne 15 Ouest). Tout est à la même échelle.', 'Dimensions of a Grand Paris Express TBM (Tiphaine, line 15 West). Everything is drawn to the same scale.')}
-        </div>
+        <div className="absolute bottom-24 right-3 hidden max-w-[300px] text-right text-[13px] leading-[1.6] text-black/60 lg:block">{note}</div>
       </div>
     </div>
   );

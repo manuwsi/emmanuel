@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { useT } from '@/components/i18n';
+import { useTT } from '@/app/foil/typo';
 import DotText from '@/components/dot/DotText';
 
 /**
@@ -78,8 +78,8 @@ const Dots = ({ list }: { list: D[] }) => (
   </>
 );
 
-export default function Wheel() {
-  const t = useT();
+export default function Wheel({ title }: { title?: ReactNode }) {
+  const t = useTT();
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -97,9 +97,9 @@ export default function Wheel() {
   });
 
   const facts = [
-    { v: '≈ 10 m', k: t('de diamètre, la roue de coupe', 'across, the cutterhead') },
-    { v: '1 600 t', k: t('et plus, la machine entière', 'and more, the whole machine') },
-    { v: '≈ 12 m', k: t('creusés par jour sous Paris', 'dug a day under Paris') },
+    { v: '≈ 10 m', k: t('de diamètre, la roue de coupe', 'across, the cutterhead') },
+    { v: t('1 655 t', '1,655 t'), k: t('la machine entière', 'the whole machine') },
+    { v: '≈ 12 m', k: t('creusés par jour', 'dug a day') },
   ];
 
   return (
@@ -130,29 +130,29 @@ export default function Wheel() {
           </svg>
         </motion.div>
 
-        <div className="absolute left-2 top-24 text-[14px] leading-[1.6] md:left-3 md:top-[22vh] md:text-[13px]">
-          <p className="font-medium">Colosse</p>
-          <p className="text-black/55">
-            <span className="bg-white">{t('Poste de pilotage d’un tunnelier, 2026', 'Cockpit of a tunnel boring machine, 2026')}</span>
-          </p>
+        <div className="absolute left-2 top-[76px] md:left-3 lg:top-[11svh]">
+          {title ?? (
+            <div className="text-[14px] leading-[1.6] md:text-[13px]">
+              <p className="font-medium">Colosse</p>
+              <p className="text-black/55">
+                <span className="bg-white">{t('Poste de pilotage d’un tunnelier, 2026', 'Cockpit of a tunnel boring machine, 2026')}</span>
+              </p>
+            </div>
+          )}
         </div>
 
         <dl className="absolute bottom-24 left-2 space-y-5 text-[14px] leading-[1.6] md:bottom-[14vh] md:left-3 md:text-[13px]">
           {facts.map((f, i) => (
             <div key={f.v} className="transition-opacity duration-500" style={{ opacity: step > i ? 1 : 0 }}>
-              <dt className="inline-block bg-white pr-1 text-[26px] font-medium leading-none tracking-[-0.03em] tabular-nums md:text-[2.1vw]">
+              <dt className="inline-block bg-white pr-1 tabular-nums text-[24px] font-medium leading-[1.14] tracking-[-0.03em] md:text-[clamp(30px,1.9vw,44px)] md:leading-[1.1]">
                 {step > i ? <DotText key={`${f.v}-on`} text={f.v} play="mount" /> : f.v}
               </dt>
-              <dd className="mt-1 text-black/55">
+              <dd className="mt-1 text-black/60">
                 <span className="bg-white">{f.k}</span>
               </dd>
             </div>
           ))}
         </dl>
-
-        <p className="absolute bottom-24 right-2 text-[14px] text-black/55 transition-opacity duration-500 md:bottom-[14vh] md:right-3 md:text-[13px]" style={{ opacity: step === 0 ? 1 : 0 }}>
-          {t('Descendre ↓', 'Go down ↓')}
-        </p>
       </div>
     </section>
   );

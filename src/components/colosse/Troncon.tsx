@@ -30,7 +30,7 @@ export default function Troncon({ className = '' }: { className?: string }) {
   for (let x = 640 - 48; x > 40; x -= 48) rings.push(x);
   const gantries = [0, 1, 2, 3].map((i) => 600 - 12 - i * 136);
   return (
-    <svg viewBox={`0 0 ${W} 1400`} className={`block h-auto w-full ${className}`} role="img" aria-label={t('Planche : coupe du tronçon à l’échelle réelle. La rue et ses immeubles, l’école sur ses pieux, les couches de sol, le métro existant, la nappe, le tunnel revêtu et son train, le tunnelier en coupe, et 31,6 mètres devant la roue, sous l’école, le vide en rouge', 'Plate: section of the stretch at true scale. The street and its buildings, the school on its piles, the ground layers, the existing metro, the water table, the lined tunnel and its train, the TBM in section, and 31.6 metres ahead of the wheel, under the school, the void in red')} style={MONO}>
+    <svg viewBox={`0 44 ${W} 1340`} className={`block h-auto w-full ${className}`} role="img" aria-label={t('Planche : coupe du tronçon à l’échelle réelle. La rue et ses immeubles, l’école sur ses pieux, les couches de sol, le métro existant, la nappe, le tunnel revêtu et son train, le tunnelier en coupe, et 31,6 mètres devant la roue, sous l’école, le vide en rouge', 'Plate: section of the stretch at true scale. The street and its buildings, the school on its piles, the ground layers, the existing metro, the water table, the lined tunnel and its train, the TBM in section, and 31.6 metres ahead of the wheel, under the school, the void in red')} style={MONO}>
       <defs>
         <pattern id="tr-seg" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="currentColor" fillOpacity=".7" /><line x1="0" y1="0" x2="0" y2="5" stroke="var(--paper, #fff)" strokeWidth="1.2" /></pattern>
         <pattern id="tr-argi" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" strokeOpacity=".35" strokeWidth=".9" /></pattern>
@@ -41,8 +41,6 @@ export default function Troncon({ className = '' }: { className?: string }) {
       </defs>
 
       {/* the frame and the title line */}
-      <text x="40" y="24" fontSize="14" letterSpacing="1.4" fill="currentColor" fillOpacity=".6" dy="0.35em">COLOSSE · {t('PLANCHE 00 · LE TRONÇON, À L’ÉCHELLE RÉELLE', 'PLATE 00 · THE STRETCH, AT TRUE SCALE')}</text>
-      <text x={W - 40} y="24" fontSize="14" letterSpacing="1.4" fill="currentColor" fillOpacity=".6" dy="0.35em" textAnchor="end">PK 3+285 → 3+381</text>
 
       {/* the buildings, in elevation, floors every 3 m; the school, low and wide, on its piles */}
       {blds.map(([x, w, h], i) => (
@@ -158,7 +156,7 @@ export default function Troncon({ className = '' }: { className?: string }) {
       {/* the line of the present at the face */}
       <line x1={XF + 12} x2={XF + 12} y1={Y0 - 30} y2={1300} stroke="currentColor" strokeWidth="1.8" />
       <rect x={XF + 12} y={Y0 - 58} width="238" height="28" fill="currentColor" />
-      <text x={XF + 24} y={Y0 - 44} fontSize="14" letterSpacing="1.3" fill="var(--paper, #fff)" dy="0.35em">PK 3+320,4 · {t('LA ROUE', 'THE WHEEL')}</text>
+      <text x={XF + 24} y={Y0 - 44} fontSize="14" letterSpacing="1.3" fill="var(--paper, #fff)" dy="0.35em">{t('LA ROUE', 'THE WHEEL')}, PK 3+320,4</text>
 
       {/* the names of the layers, the metro, the water */}
       <g fontSize="14" letterSpacing="1.4">
@@ -177,8 +175,8 @@ export default function Troncon({ className = '' }: { className?: string }) {
       {/* the void named, and its dimensions: the only red of the plate */}
       <rect x={XV + 92} y={crown - 2.1 * S - 58} width="420" height="48" fill="var(--paper, #fff)" fillOpacity=".92" />
       <g fill={RED} fontSize="15" letterSpacing="1.4">
-        <text x={XV + 100} y={crown - 2.1 * S - 44} dy="0.35em">{t('VIDE PROBABLE · ≈ 6 M', 'PROBABLE VOID · ≈ 6 M')}</text>
-        <text x={XV + 100} y={crown - 2.1 * S - 22} fontSize="13" fillOpacity=".8" dy="0.35em">{t('ANCIENNE CARRIÈRE · SONDE FRONTALE 02:09', 'OLD QUARRY · FRONTAL PROBE 02:09')}</text>
+        <text x={XV + 100} y={crown - 2.1 * S - 44} dy="0.35em">{t('VIDE PROBABLE, ≈ 6 M', 'PROBABLE VOID, ≈ 6 M')}</text>
+        <text x={XV + 100} y={crown - 2.1 * S - 22} fontSize="13" fillOpacity=".8" dy="0.35em">{t('ANCIENNE CARRIÈRE, SONDE FRONTALE', 'OLD QUARRY, FRONTAL PROBE')}</text>
       </g>
       <g stroke={RED} strokeWidth="1.4" fill={RED} fontSize="14">
         <line x1={XV + 40} x2={XV + 40} y1={crown - 2.1 * S} y2={crown} />
@@ -204,7 +202,6 @@ export default function Troncon({ className = '' }: { className?: string }) {
         <text x="0" y="26" fillOpacity=".7" dy="0.35em">0</text>
         <text x={25 * S} y="26" fillOpacity=".7" textAnchor="end" dy="0.35em">25 M</text>
       </g>
-      <text x={W - 40} y="1350" fontSize="12" letterSpacing="1.2" fill="currentColor" fillOpacity=".55" textAnchor="end" dy="0.35em">{t('TRONÇON, ÉCOLE ET VIDE FICTIFS · ORDRES DE GRANDEUR DE DOCUMENTS PUBLICS · E. IJJOU', 'FICTIONAL STRETCH, SCHOOL AND VOID · ORDERS OF MAGNITUDE FROM PUBLIC DOCUMENTS · E. IJJOU')}</text>
     </svg>
   );
 }

@@ -2,6 +2,7 @@
 
 import { ReactNode, useState } from 'react';
 import { useT } from '../i18n';
+import { useTT } from '@/app/foil/typo';
 
 type T = <V,>(fr: V, en: V) => V;
 
@@ -311,11 +312,13 @@ const C = {
 };
 
 export function ColosseSystem() {
-  const t = useT() as T;
+  const t = useTT() as T;
   const [night, setNight] = useState(false);
   const m = night ? C.night : C.day;
-  const line = `rgba(${m.rgb},.2)`;
-  const mut = `rgba(${m.rgb},.55)`;
+  const mut = `rgba(${m.rgb},.6)`;
+  const frame = `inset 0 0 0 1px rgba(${m.rgb},.35)`;
+  const LBL = 'text-[14px] leading-[1.6] md:text-[13px]';
+  const COLS = 'grid grid-cols-[84px_1fr_30px_30px] gap-x-2 md:grid-cols-[120px_1fr_92px_92px]';
   const tokens = [
     { k: '--ink', role: t('Texte, terrain', 'Text, ground'), d: C.day.ink, n: C.night.ink },
     { k: '--bg', role: t('Fond', 'Background'), d: C.day.bg, n: C.night.bg },
@@ -325,82 +328,80 @@ export function ColosseSystem() {
     { k: '--water', role: t('Nappe d’eau', 'Water table'), d: C.day.water, n: C.night.water },
   ];
   return (
-    <section className="mt-6 border transition-colors duration-300" style={{ background: m.bg, color: m.ink, borderColor: line }}>
+    <section className="text-[#0a0a0a]">
       <Fonts />
-      {/* plate header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 md:px-8 py-4 border-b" style={{ borderColor: line }}>
-        <span className="text-[11px] tracking-[0.06em]" style={{ ...GM, color: mut }}>COLOSSE · {t('PLAQUE SYSTÈME', 'SYSTEM PLATE')} · REV. 2</span>
-        <div className="flex text-[12px]" style={{ boxShadow: `inset 0 0 0 1px rgba(${m.rgb},.35)` }}>
-          {[false, true].map((v) => (
-            <button key={String(v)} onClick={() => setNight(v)} className="px-3 py-[7px]" style={night === v ? { background: m.ink, color: m.bg } : undefined}>
-              {v ? t('Cabine · nuit', 'Cab · night') : t('Jour', 'Day')}
-            </button>
-          ))}
+      {/* the same plate, by day or in the cab */}
+      <div className={`mb-4 flex gap-5 ${LBL}`}>
+        {[false, true].map((v) => (
+          <button key={String(v)} onClick={() => setNight(v)} aria-pressed={night === v} className={`transition-colors duration-500 ${night === v ? 'text-[#0a0a0a]' : 'text-black/45 hover:text-black/80'}`}>
+            {v ? t('Cabine', 'Cab') : t('Jour', 'Day')}
+          </button>
+        ))}
+      </div>
+      <div className="bg-[#f1f1ef] p-[4%] lg:p-[3%]">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-10 p-5 transition-colors duration-300 md:p-8 lg:grid-cols-12 lg:p-[4%]" style={{ background: m.bg, color: m.ink }}>
+          {/* the tokens: one name, two values */}
+          <div className="lg:col-span-7 lg:pr-[10%]">
+            <div className={`${COLS} pb-3 ${LBL}`} style={{ color: mut }}>
+              <span>Token</span>
+              <span>{t('Rôle', 'Role')}</span>
+              <span>{t('Jour', 'Day')}</span>
+              <span>{t('Cabine', 'Cab')}</span>
+            </div>
+            {tokens.map((x) => (
+              <div key={x.k} className={`${COLS} items-center py-[9px]`}>
+                <span className="text-[12px]" style={GM}>{x.k}</span>
+                <span className={`${LBL} pr-3`}>{x.role}</span>
+                {[x.d, x.n].map((hex, i) => (
+                  <span key={i} className="flex items-center gap-2">
+                    <span className="h-[18px] w-[18px] shrink-0" style={{ background: hex, boxShadow: `inset 0 0 0 1px rgba(${m.rgb},.2)` }} />
+                    <span className="hidden text-[10px] md:inline" style={{ ...GM, color: mut }}>{hex.slice(1)}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* a readout, the line of the present, the controls */}
+          <div className="space-y-8 lg:col-span-5">
+            <div>
+              <span className={LBL} style={{ color: mut }}>{t('Profondeur', 'Depth')}</span>
+              <div className="mt-1 text-[30px] font-medium leading-none tracking-[-0.02em] tabular-nums md:text-[36px]">{t('−22,4 m', '−22.4 m')}</div>
+              <svg viewBox="0 0 300 70" className="mt-6 h-[70px] w-full">
+                <defs>
+                  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line x1="0" y1="0" x2="0" y2="6" stroke={`rgba(${m.rgb},.3)`} strokeWidth="1" />
+                  </pattern>
+                </defs>
+                <rect x="0" y="20" width="300" height="50" fill="url(#hatch)" />
+                <rect x="0" y="44" width="300" height="10" fill={m.water} opacity=".35" />
+                <ellipse cx="214" cy="40" rx="16" ry="9" fill={m.bg} stroke={m.red} strokeWidth="1.5" />
+                <line x1="180" y1="0" x2="180" y2="70" stroke={m.sig} strokeWidth="2" />
+                <text x="184" y="10" fontSize="9" fill={m.ink} style={GM}>{t('MAINTENANT', 'NOW')}</text>
+              </svg>
+            </div>
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2 text-[14px]">
+                <span className="px-[14px] py-[11px] font-medium" style={{ background: m.sig, color: m.bg }}>{t('Option A', 'Option A')}</span>
+                <span className="px-[14px] py-[11px]" style={{ boxShadow: frame }}>{t('Option B', 'Option B')}</span>
+                <span className="px-[14px] py-[11px]" style={{ opacity: 0.35, boxShadow: frame }}>{t('Reprendre', 'Resume')}</span>
+              </div>
+              <div className="inline-flex text-[12px]" style={{ boxShadow: frame }}>
+                {['1 h', '6 h', '24 h'].map((v, i) => (
+                  <span key={v} className="px-[10px] py-2" style={i === 1 ? { background: m.ink, color: m.bg } : undefined}>{v}</span>
+                ))}
+              </div>
+              <div className="px-4 py-3 text-[13px]" style={{ boxShadow: `inset 0 0 0 1px ${m.red}` }}>
+                <span className="block text-[10.5px] tracking-[0.06em]" style={{ ...GM, color: m.red }}>{t('ANOMALIE · 31 M DEVANT LA ROUE', 'ANOMALY · 31 M AHEAD OF THE WHEEL')}</span>
+                <span className="mt-1 block">{t('Vide probable, sous une école.', 'Probable void, under a school.')}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* token table */}
-        <div className="md:col-span-7 md:border-r" style={{ borderColor: line }}>
-          <div className="grid grid-cols-[96px_1fr_64px_64px] md:grid-cols-[120px_1fr_80px_80px] px-5 md:px-8 py-3 text-[10.5px] tracking-[0.06em]" style={{ ...GM, color: mut }}>
-            <span>TOKEN</span><span>{t('RÔLE', 'ROLE')}</span><span>{t('JOUR', 'DAY')}</span><span>{t('NUIT', 'NIGHT')}</span>
-          </div>
-          {tokens.map((x) => (
-            <div key={x.k} className="grid grid-cols-[96px_1fr_64px_64px] md:grid-cols-[120px_1fr_80px_80px] items-center px-5 md:px-8 py-3 border-t" style={{ borderColor: line }}>
-              <span className="text-[12px]" style={GM}>{x.k}</span>
-              <span className="text-[13px] pr-3">{x.role}</span>
-              {[x.d, x.n].map((hex, i) => (
-                <span key={i} className="flex items-center gap-2">
-                  <span className="w-[18px] h-[18px]" style={{ background: hex, boxShadow: `inset 0 0 0 1px ${line}`, outline: (i === 1) === night ? `1px solid ${m.ink}` : 'none', outlineOffset: 2 }} />
-                  <span className="hidden md:inline text-[10px]" style={{ ...GM, color: mut }}>{hex.slice(1)}</span>
-                </span>
-              ))}
-            </div>
-          ))}
-          <p className="px-5 md:px-8 py-4 border-t text-[12px]" style={{ borderColor: line, color: mut }}>
-            {t('Mêmes noms, deux jeux de valeurs. Les écrans ne connaissent que les tokens : passer en cabine ne change aucun composant.', 'Same names, two sets of values. Screens only know the tokens: switching to cab mode changes no component.')}
-          </p>
-        </div>
-
-        {/* readouts and controls */}
-        <div className="md:col-span-5 flex flex-col">
-          <div className="px-5 md:px-8 py-6 border-t md:border-t-0 border-b" style={{ borderColor: line }}>
-            <span className="text-[10.5px] tracking-[0.06em]" style={{ ...GM, color: mut }}>{t('PROFONDEUR', 'DEPTH')}</span>
-            <div className="mt-1 text-[30px] md:text-[36px] font-medium tracking-[-0.02em] tabular-nums leading-none">−22,4 m</div>
-            <span className="text-[11px]" style={{ ...GM, color: mut }}>{t('General Sans 500 · chiffres tabulaires', 'General Sans 500 · tabular figures')}</span>
-            {/* the line of the present over a ground section */}
-            <svg viewBox="0 0 300 70" className="mt-5 w-full h-[70px]">
-              <defs>
-                <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <line x1="0" y1="0" x2="0" y2="6" stroke={`rgba(${m.rgb},.3)`} strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect x="0" y="20" width="300" height="50" fill="url(#hatch)" />
-              <rect x="0" y="44" width="300" height="10" fill={m.water} opacity=".35" />
-              <ellipse cx="214" cy="40" rx="16" ry="9" fill={m.bg} stroke={m.red} strokeWidth="1.5" />
-              <line x1="180" y1="0" x2="180" y2="70" stroke={m.sig} strokeWidth="2" />
-              <text x="184" y="10" fontSize="9" fill={m.ink} style={GM}>{t('MAINTENANT', 'NOW')}</text>
-            </svg>
-          </div>
-          <div className="px-5 md:px-8 py-6 space-y-4 flex-1">
-            <span className="block text-[10.5px] tracking-[0.06em]" style={{ ...GM, color: mut }}>{t('COMMANDES', 'CONTROLS')}</span>
-            <div className="flex flex-wrap gap-2 text-[14px]">
-              <span className="px-[14px] py-[11px] font-medium" style={{ background: m.sig, color: m.bg }}>{t('Option A', 'Option A')}</span>
-              <span className="px-[14px] py-[11px]" style={{ boxShadow: `inset 0 0 0 1px rgba(${m.rgb},.35)` }}>{t('Option B', 'Option B')}</span>
-              <span className="px-[14px] py-[11px]" style={{ opacity: 0.35, boxShadow: `inset 0 0 0 1px rgba(${m.rgb},.35)` }}>{t('Reprendre', 'Resume')}</span>
-            </div>
-            <div className="inline-flex text-[12px]" style={{ boxShadow: `inset 0 0 0 1px rgba(${m.rgb},.35)` }}>
-              {['1 h', '6 h', '24 h'].map((v, i) => (
-                <span key={v} className="px-[10px] py-2" style={i === 1 ? { background: m.ink, color: m.bg } : undefined}>{v}</span>
-              ))}
-            </div>
-            <div className="px-4 py-3 text-[13px]" style={{ boxShadow: `inset 0 0 0 1px ${m.red}` }}>
-              <span className="block text-[10.5px] tracking-[0.06em]" style={{ ...GM, color: m.red }}>{t('ANOMALIE · 14 M DEVANT LA ROUE', 'ANOMALY · 14 M AHEAD OF THE WHEEL')}</span>
-              <span className="block mt-1">{t('Vide probable, sous une école.', 'Probable void, under a school.')}</span>
-            </div>
-            <p className="text-[12px]" style={{ color: mut }}>{t('Pas de rayon, pas d’ombre : des cadres de 1 px, lisibles sous les néons comme dans le noir.', 'No radius, no shadow: 1 px frames, readable under strip lights and in the dark.')}</p>
-          </div>
-        </div>
+      <div className={`grid grid-cols-1 gap-x-3 gap-y-3 pt-5 text-black/70 lg:grid-cols-12 ${LBL}`}>
+        <p className="max-w-[440px] lg:col-span-3 lg:col-start-7 lg:pr-6">{t('Mêmes noms de tokens, deux jeux de valeurs.', 'Same token names, two sets of values.')}</p>
+        <p className="max-w-[440px] lg:col-span-3 lg:col-start-10 lg:pr-6">{t('General Sans 500 en chiffres tabulaires. Ni rayon ni ombre : des cadres de 1 px, lisibles sous les néons comme dans le noir.', 'General Sans 500 in tabular figures. No radius, no shadow: 1 px frames, readable under strip lights and in the dark.')}</p>
       </div>
     </section>
   );

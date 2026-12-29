@@ -2,14 +2,14 @@
 
 import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
-import { useT } from '@/components/i18n';
+import { useTT } from '@/app/foil/typo';
 
 type Pair = { name: string; day: string; night: string; alt: string };
 type Labels = { left: string; right: string; leftAlt: string; rightAlt: string; aria: string };
 
 /** Two versions of the same screen: drag the line to compare (day / cab mode by default). */
 export default function Compare({ pairs, width = 2880, height = 1800, labels }: { pairs: Pair[]; width?: number; height?: number; labels?: Labels }) {
-  const t = useT();
+  const t = useTT();
   const L: Labels = labels ?? {
     left: t('Jour', 'Day'),
     right: t('Cabine', 'Cab'),
@@ -32,21 +32,23 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
   return (
     <figure className="w-full">
       {pairs.length > 1 && (
-        <div className="mb-3 flex gap-1 text-[13px]">
+        <div className="mb-4 flex gap-5 text-[14px] leading-[1.6] md:text-[13px]">
           {pairs.map((q, k) => (
             <button
               key={q.name}
               onClick={() => setI(k)}
-              className={`border px-2.5 py-1 transition-colors ${k === i ? 'border-[#0a0a0a] bg-[#0a0a0a] text-white' : 'border-black/25 hover:border-black'}`}
+              aria-pressed={k === i}
+              className={`transition-colors duration-500 ${k === i ? 'text-[#0a0a0a]' : 'text-black/45 hover:text-black/80'}`}
             >
               {q.name}
             </button>
           ))}
         </div>
       )}
+      <div className="bg-[#f1f1ef] p-[4%] lg:p-[4.5%]">
       <div
         ref={box}
-        className="relative w-full cursor-ew-resize select-none overflow-hidden border border-black/15 [touch-action:pan-y]"
+        className="relative w-full cursor-ew-resize select-none overflow-hidden [touch-action:pan-y]"
         style={{ aspectRatio: `${width}/${height}` }}
         onPointerDown={(e) => {
           drag.current = true;
@@ -77,9 +79,10 @@ export default function Compare({ pairs, width = 2880, height = 1800, labels }: 
           className="sr-only"
         />
       </div>
-      <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-[13px]">
+      </div>
+      <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-[14px] leading-[1.6] md:text-[13px]">
         <span>{L.left}</span>
-        <span className="text-center text-black/55">{t('Fais glisser la ligne', 'Drag the line')}</span>
+        <span className="text-center text-black/60">{t('Faire glisser la ligne', 'Drag the line')}</span>
         <span>{L.right}</span>
       </figcaption>
     </figure>

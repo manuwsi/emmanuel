@@ -21,7 +21,7 @@ export default function CoupeM({ className = '' }: { className?: string }) {
     { a: 27.8, b: 31, id: 'argi', fr: 'ARGILE PLASTIQUE', en: 'PLASTIC CLAY' },
   ];
   return (
-    <svg viewBox="0 0 390 860" className={`block h-auto w-full ${className}`} role="img" aria-label={t('Coupe verticale : l’école en surface, les couches de sol, le tunnel à 22 mètres et le vide juste au-dessus', 'Vertical section: the school at the surface, the ground layers, the tunnel at 22 metres and the void just above it')} style={MONO}>
+    <svg viewBox="0 36 390 716" className={`block h-auto w-full ${className}`} role="img" aria-label={t('Coupe verticale : l’école en surface, les couches de sol, le tunnel à 22 mètres et le vide juste au-dessus', 'Vertical section: the school at the surface, the ground layers, the tunnel at 22 metres and the void just above it')} style={MONO}>
       <defs>
         <pattern id="cm-remb" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.9" fill="currentColor" /><circle cx="6" cy="6" r=".6" fill="currentColor" opacity=".6" /></pattern>
         <pattern id="cm-marn" width="16" height="10" patternUnits="userSpaceOnUse"><line x1="1" y1="3" x2="7" y2="3" stroke="currentColor" strokeWidth=".8" /><line x1="9" y1="8" x2="15" y2="8" stroke="currentColor" strokeWidth=".8" /></pattern>
@@ -29,9 +29,6 @@ export default function CoupeM({ className = '' }: { className?: string }) {
         <pattern id="cm-argi" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" strokeWidth=".8" /></pattern>
         <pattern id="cm-void" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#e3382a" strokeWidth="1" /></pattern>
       </defs>
-      <rect x="0.5" y="0.5" width="389" height="859" fill="none" stroke="currentColor" strokeOpacity=".5" />
-      <text x="14" y="22" fontSize="9.5" letterSpacing="1" fill="currentColor" fillOpacity=".6" dy="0.35em">COLOSSE · {t('PLANCHE 01 · COUPE', 'PLATE 01 · SECTION')}</text>
-      <text x="376" y="22" fontSize="9.5" letterSpacing="1" fill="currentColor" fillOpacity=".6" dy="0.35em" textAnchor="end">1:400 · PK 3+320</text>
       {/* the ruler */}
       {Array.from({ length: 32 }, (_, i) => (
         <g key={i}>
@@ -63,7 +60,7 @@ export default function CoupeM({ className = '' }: { className?: string }) {
         return <line key={i} x1={CX + Math.cos(a) * 10} y1={AX + Math.sin(a) * 10} x2={CX + Math.cos(a) * (R - 10)} y2={AX + Math.sin(a) * (R - 10)} stroke="currentColor" strokeOpacity=".7" strokeWidth="2.4" />;
       })}
       <circle cx={CX} cy={AX} r="9" fill="var(--paper, #fff)" stroke="currentColor" strokeWidth="1.2" />
-      <text x={CX} y={AX + R + 14} fontSize="8.5" letterSpacing="1" fill="currentColor" fillOpacity=".75" textAnchor="middle" dy="0.35em">{t('Ø 10 M · AXE −22,0 M', 'Ø 10 M · AXIS −22.0 M')}</text>
+      <text x={CX} y={AX + R + 14} fontSize="8.5" letterSpacing="1" fill="currentColor" fillOpacity=".75" textAnchor="middle" dy="0.35em">{t('Ø 10 M, AXE −22,0 M', 'Ø 10 M, AXIS −22.0 M')}</text>
       {/* the person, beside the ring, 1,8 m */}
       <g fill="currentColor">
         <circle cx={CX - R - 16} cy={AX + R - 1.65 * S} r={0.16 * S} />
@@ -82,13 +79,6 @@ export default function CoupeM({ className = '' }: { className?: string }) {
       {[70, 100, 140, 170, 210].map((x, i) => (
         <rect key={i} x={x} y={Y0 - 18 - (i % 2) * 10} width="24" height={18 + (i % 2) * 10} fill="var(--paper, #fff)" stroke="currentColor" strokeOpacity=".55" strokeWidth=".8" />
       ))}
-      {/* the title block */}
-      <g fontSize="8.5" letterSpacing="1" fill="currentColor">
-        <line x1="0" x2="390" y1="748" y2="748" stroke="currentColor" strokeOpacity=".5" />
-        <text x="14" y="770" fillOpacity=".5" dy="0.35em">{t('OBJET', 'SUBJECT')}</text><text x="14" y="786" dy="0.35em">{t('POSTE DE PILOTAGE · TUNNELIER YSÉE', 'DRIVING STATION · TBM YSÉE')}</text>
-        <text x="14" y="812" fillOpacity=".5" dy="0.35em">{t('NOTE', 'NOTE')}</text><text x="14" y="828" dy="0.35em">{t('ORDRES DE GRANDEUR PUBLICS · TRONÇON FICTIF', 'PUBLIC ORDERS OF MAGNITUDE · FICTIONAL STRETCH')}</text>
-        <text x="376" y="828" textAnchor="end" dy="0.35em" fillOpacity=".5">E. IJJOU</text>
-      </g>
     </svg>
   );
 }

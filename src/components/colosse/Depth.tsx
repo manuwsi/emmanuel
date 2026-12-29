@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useScroll, useMotionValueEvent } from 'framer-motion';
-import { useT } from '../i18n';
+import { useTT } from '@/app/foil/typo';
 
 /** Fixed depth gauge: scrolling the page is digging down, from the street to the tunnel axis (22 m). */
 const AXIS = 22;
@@ -13,7 +13,7 @@ const LAYERS = [
 ];
 
 export default function Depth() {
-  const t = useT();
+  const t = useTT();
   const { scrollYProgress } = useScroll();
   const [p, setP] = useState(0);
   const [show, setShow] = useState(false);
@@ -49,7 +49,7 @@ export default function Depth() {
       </div>
       {/* mobile: one line */}
       <div className="min-[1600px]:hidden text-[12px] tabular-nums bg-white/90 px-1.5 py-0.5">
-        −{d.toFixed(1).replace('.', ',')} m · <span className="text-black/55">{t(layer.fr, layer.en)}</span>
+        −{d.toFixed(1).replace('.', ',')} m <span className="ml-1 text-black/60">{t(layer.fr, layer.en)}</span>
       </div>
     </div>
   );

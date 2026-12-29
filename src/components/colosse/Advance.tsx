@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
-import { useT } from '@/components/i18n';
+import { useTT } from '@/app/foil/typo';
 
 type Live = Window & { setP?: (p: number) => void; play?: () => void };
 
@@ -16,7 +16,7 @@ type Live = Window & { setP?: (p: number) => void; play?: () => void };
  * With reduced motion, nothing is held: the screen is shown at the decision, the three sentences all lit.
  */
 export default function Advance({ src = '/colosse/live/avance.html', light = false }: { src?: string; light?: boolean }) {
-  const t = useT();
+  const t = useTT();
   const root = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -107,9 +107,9 @@ export default function Advance({ src = '/colosse/live/avance.html', light = fal
   }, [still]);
 
   const lines = [
-    t('Le pilote creuse. Rien en couleur tant que tout va bien.', 'The driver digs. Nothing in colour as long as all is well.'),
-    t('02:09. La sonde répond comme un vide, 31 m devant la roue, sous une école.', '02:09. The probe reads like a void, 31 m ahead of the wheel, under a school.'),
-    t('Le rouge n’apparaît que pour décider : trois options, leur effet sous l’école. Quelqu’un signe.', 'Red only appears to decide: three options, their effect under the school. Someone signs.'),
+    t('Le pilote creuse : les anneaux se posent, les compteurs tournent.', 'The driver digs: the rings are laid, the counters run.'),
+    t('La sonde répond comme un vide, 31 m devant la roue, sous une école.', 'The probe reads like a void, 31 m ahead of the wheel, under a school.'),
+    t('Trois options apparaissent, avec leur effet sous l’école. Quelqu’un signe.', 'Three options appear, with their effect under the school. Someone signs.'),
   ];
 
   return (
@@ -118,16 +118,16 @@ export default function Advance({ src = '/colosse/live/avance.html', light = fal
         {!light && <Image src="/colosse/v2/sol.jpg" alt="" aria-hidden fill sizes="100vw" quality={85} className="object-cover" />}
         {!light && <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-black/5" />}
         <div className="relative grid h-full grid-cols-1 content-center gap-x-3 gap-y-6 px-2 py-16 md:grid-cols-12 md:items-center md:px-3 md:py-0">
-          <ol className="space-y-5 md:col-span-3">
+          <ol className="space-y-5 md:col-span-3 lg:col-span-4">
             {lines.map((l, i) => (
-              <li key={i} className="max-w-[24ch] text-[17px] leading-[1.3] tracking-[-0.015em] transition-opacity duration-500 md:text-[clamp(18px,1.35vw,26px)]" style={{ opacity: step === 3 || step === i ? 1 : 0.28 }}>
+              <li key={i} className="max-w-[24ch] text-[19px] font-medium leading-[1.3] tracking-[-0.02em] transition-opacity duration-500 md:text-[clamp(19px,1.5vw,26px)]" style={{ opacity: step === 3 || step === i ? 1 : 0.28 }}>
                 {l}
               </li>
             ))}
           </ol>
           <div className="md:col-span-9 md:col-start-4 lg:col-span-7 lg:col-start-6">
             <div className={light ? 'bg-[#f1f1ef] p-[4%] md:p-[4.5%]' : ''}>
-            <div ref={box} role="img" aria-label={t('Écran Pilotage de Colosse, de jour : la machine creuse sous la rue ; à 02:09 un vide apparaît en rouge sous l’école, et l’écran passe en Anomalie avec trois options et leur tassement estimé', 'Colosse Driving screen, by day: the machine digs under the street; at 02:09 a void appears in red under the school, and the screen turns into Anomaly with three options and their estimated settlement')} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: narrow ? '1000 / 900' : '1440 / 900', boxShadow: light ? '0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.25)' : '0 50px 110px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06)' }}>
+            <div ref={box} role="img" aria-label={t('Écran Pilotage de Colosse, de jour : la machine creuse sous la rue ; à 02:09 un vide apparaît en rouge sous l’école, et l’écran passe en Anomalie avec trois options et leur tassement estimé', 'Colosse Driving screen, by day: the machine digs under the street; at 02:09 a void appears in red under the school, and the screen turns into Anomaly with three options and their estimated settlement')} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: narrow ? '1000 / 900' : '1440 / 900', boxShadow: light ? 'none' : '0 50px 110px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06)' }}>
               <iframe
                 ref={frame}
                 src={src}
@@ -139,7 +139,7 @@ export default function Advance({ src = '/colosse/live/avance.html', light = fal
               />
             </div>
             </div>
-            <p className={`mt-3 text-[12px] leading-[1.5] ${light ? 'text-black/50' : 'text-white/45'}`}>{t('L’écran réel, en code. Il suit votre scroll, dans les deux sens.', 'The real screen, in code. It follows your scroll, both ways.')}</p>
+            <p className={`mt-3 text-[14px] leading-[1.6] md:text-[13px] ${light ? 'text-black/60' : 'text-white/60'}`}>{t('L’écran réel, en code. Il suit le défilement, dans les deux sens.', 'The real screen, in code. It follows the scroll, both ways.')}</p>
           </div>
         </div>
       </div>

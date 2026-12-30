@@ -20,18 +20,10 @@ const same = (s: string) => ({ fr: s, en: s });
 /**
  * Single source of truth for project order.
  * Used by the home carousel and by the "Next project" link on each case study.
- * Five case studies first (MUÉ, Proxy, Erg, Foil, Colosse), then client work and other concepts,
+ * Five case studies first (Proxy, MUÉ, Erg, Foil, Colosse), then client work and other concepts,
  * then visual explorations. The home page lists them in the same order (prototype/accueil/Instrument).
  */
 export const projects: Project[] = [
-  {
-    title: same('MUÉ'),
-    subtitle: { fr: '2026 — Robot de terrain et logiciel de mission', en: '2026 — Field robot and mission software' },
-    image: '/mue/cover-v3.jpg',
-    size: [2400, 1600],
-    link: '/mue',
-    group: 'featured',
-  },
   {
     title: same('Proxy'),
     subtitle: { fr: '2026 — Agent IA personnel', en: '2026 — Personal AI agent' },
@@ -39,6 +31,14 @@ export const projects: Project[] = [
     size: [1667, 1250],
     hover: '/proxy/cover-photo-hover-v3.jpg',
     link: '/proxy',
+    group: 'featured',
+  },
+  {
+    title: same('MUÉ'),
+    subtitle: { fr: '2026 — Robot de terrain et logiciel de mission', en: '2026 — Field robot and mission software' },
+    image: '/mue/cover-v3.jpg',
+    size: [2400, 1600],
+    link: '/mue',
     group: 'featured',
   },
   {

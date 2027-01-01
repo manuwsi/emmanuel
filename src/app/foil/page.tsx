@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import { FT } from '@/components/project/ProjectPage';
-import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
-import { Colophon, G, Head, Part, READ, Rows, SAY, T10, Txt } from '@/components/case/Grid';
+import { ReadingLine, ReadingProvider, ReadingSwitch, Why, useReading } from '@/components/proxy/Reading';
+import { Colophon, G, Head, Part, READ, Rows, SAY, T7, T10, Txt } from '@/components/case/Grid';
 import '@/components/proxy/proto.css';
 import { useTT } from './typo';
 import Specimen from './carte/Specimen';
@@ -70,6 +70,8 @@ function Struck({ old, now, note, className = '' }: { old: string; now: string; 
 }
 
 function Src({ n }: { n: number }) {
+  const { study } = useReading();
+  if (!study) return null;
   return (
     <a href={`#src-${n}`} className="ml-0.5 align-super text-[10px] text-black/60">
       {n}
@@ -88,6 +90,9 @@ export default function Page() {
 function Case() {
   const t = useTT();
   const pathname = usePathname();
+  // the gallery is the short reading: every screen once, one sentence for each; the study keeps the whole page
+  const { study, set } = useReading();
+  const gap = study ? undefined : 'pt-20 lg:pt-[14svh]';
 
   const facts = [
     [t('Année', 'Year'), '2026'],
@@ -146,7 +151,23 @@ function Case() {
       <div data-top-dark className="bg-[#040608] pb-24 lg:pb-[19svh]">
       {/* the thirty-second read */}
       <Part night chapter={t('L’essentiel', 'The essentials')}>
-        <div className={NIGHT}>
+        {!study && (
+          <div className={`${NIGHT} ${G} items-start gap-y-6`}>
+            <p className={`${SAY} max-w-[21ch] lg:col-span-5`}>{t('À l’étranger, on achète une carte sans savoir ce qu’elle vaudra chez soi.', 'Abroad, you buy a card without knowing what it will be worth at home.')}</p>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <p className={`${READ} max-w-[44ch]`}>{t('Foil montre au comptoir une fourchette de valeur et la marge nette, change, frais et douane comptés. Il garde ensuite l’histoire de chaque carte.', 'At the counter, Foil shows a value range and the net margin, with exchange, fees and customs counted. It then keeps the story of each card.')}</p>
+              <dl className={`${FT} mt-8 grid max-w-[440px] grid-cols-[92px_minmax(0,1fr)] gap-x-3 text-[#0a0a0a] lg:mt-[5svh]`}>
+                {facts.map(([k, v]) => (
+                  <Fragment key={k}>
+                    <dt className="text-black/60">{k}</dt>
+                    <dd>{v}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </div>
+          </div>
+        )}
+        <div className={`${NIGHT} ${study ? '' : 'hidden'}`}>
         <Head
           size={READ}
           wide
@@ -171,12 +192,12 @@ function Case() {
       </Part>
 
       {/* ACQUIRE: at the counter */}
-      <Part night chapter={t('Acquérir', 'Acquire')}>
+      <Part night chapter={t('Acquérir', 'Acquire')} top={gap}>
         <div className={NIGHT}>
         <Head
           say={t('Au comptoir, ce que la carte peut valoir, et à quel point c’est sûr.', 'At the counter, what the card may be worth, and how sure that is.')}
           a={
-            <Why>
+            study && <Why>
               <p>{t('La fourchette est la moitié centrale des ventes récentes en Europe, pour l’état déclaré. Le trait pointillé marque le prix de revente au-delà duquel l’achat devient rentable, frais, envoi et détaxe compris. Peu de ventes, ou un état non vérifié, élargissent l’incertitude.', 'The range is the middle half of recent sales in Europe, for the declared condition. The dotted line marks the resale price above which the purchase pays off, fees, shipping and tax refund included. Few sales, or an unchecked condition, widen the uncertainty.')}</p>
               <p>
                 {t('Le prix demandé, 57 800 ¥, est celui de cette carte en état A− dans une grande boutique d’Akihabara, en 2026.', 'The asking price, ¥57,800, is the price of this card in A− condition in a large Akihabara shop, in 2026.')}
@@ -196,7 +217,7 @@ function Case() {
         </div>
 
         {/* the range alone: twelve sales, twelve dots */}
-        <div className={`${G} items-end gap-y-6 pt-24 lg:pt-[16svh]`}>
+        <div className={`${G} items-end gap-y-6 pt-24 lg:pt-[16svh] ${study ? '' : 'hidden'}`}>
           <div className={`lg:col-span-9 ${NIGHT}`}>
             <Band />
           </div>
@@ -215,7 +236,7 @@ function Case() {
       </Part>
 
       {/* IN THE SHOP: the doubt at the scan, then the condition, which can be tried */}
-      <Part night chapter={t('En boutique', 'In the shop')}>
+      <Part night chapter={t('En boutique', 'In the shop')} top={gap}>
         <div className={NIGHT}>
         <Head
           say={t('Deux versions d’une même carte peuvent valoir du simple au triple.', 'Two versions of the same card can differ threefold in value.')}
@@ -224,11 +245,12 @@ function Case() {
         />
         </div>
         <div className={`${G} items-start gap-y-12 pt-14 lg:pt-[10svh]`}>
-          <div className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 [scrollbar-width:none] lg:col-span-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
-            <div className={`shrink-0 basis-[72%] snap-start lg:col-span-3 lg:basis-auto ${PHONE}`}>
+          {/* nothing slides on a phone: the short reading shows the scan, then the condition to try (the second screen says the same thing); the study stacks both screens */}
+          <div className="gap-3 lg:col-span-6 lg:grid lg:grid-cols-6">
+            <div className={`max-lg:w-[72%] lg:col-span-3 ${PHONE}`}>
               <Screen src={t('/foil/v3/scan.webp', '/foil/v3/scan-en.webp')} alt={t('Écran Scanner : deux versions de Reshiram ex se ressemblent, une loupe montre le numéro en bas à gauche, qui tranche', 'Scan screen: two versions of Reshiram ex look alike, a loupe shows the number at the bottom left, which settles it')} />
             </div>
-            <div className={`shrink-0 basis-[72%] snap-start lg:col-span-3 lg:basis-auto ${PHONE}`}>
+            <div className={`${study ? 'max-lg:mt-3 max-lg:w-[72%]' : 'max-lg:hidden'} lg:col-span-3 ${PHONE}`}>
               <Screen src={t('/foil/v3/etat.webp', '/foil/v3/etat-en.webp')} alt={t('Écran État : coins et bords nets, une rayure fine en surface, état constaté B+, fourchette de 262 à 331 €', 'Condition screen: clean corners and edges, one fine surface scratch, grade observed B+, range €262 to €331')} />
             </div>
           </div>
@@ -239,26 +261,26 @@ function Case() {
       </Part>
 
       {/* AT THE COUNTER: two cards, one allowance */}
-      <Part night chapter={t('Au comptoir', 'At the counter')}>
+      <Part night chapter={t('Au comptoir', 'At the counter')} top={gap}>
         <Trio
           night
           say={t('Deux cartes sur le comptoir, seize euros de trop.', 'Two cards on the counter, sixteen euros over.')}
           screen={<Screen src={t('/foil/v3/panier.webp', '/foil/v3/panier-en.webp')} alt={t('Écran Comptoir : deux cartes pour 82 600 ¥, soit 446 € pour une franchise de 430 € ; déclarer Gol D. Roger coûterait 31 €', 'Counter screen: two cards for ¥82,600, i.e. €446 against a €430 allowance; declaring Gol D. Roger would cost €31')} />}
         >
           <p>{t('Avant de payer, l’app chiffre les deux issues : garder les deux cartes et en déclarer une, ou en laisser une.', 'Before paying, the app prices both outcomes: keep both cards and declare one, or leave one.')}</p>
-          <Why>
+          {study && <Why>
             <p>
               {t('La franchise se compte carte par carte : la valeur d’une carte ne se partage pas, et celle qui dépasse est taxée en entier.', 'The allowance is counted card by card: a card’s value cannot be split, and the one that exceeds it is taxed in full.')}
               <Src n={1} />
             </p>
-          </Why>
+          </Why>}
         </Trio>
       </Part>
 
       </div>
 
       {/* COLLECT: the app opens on the collection, and the page turns white */}
-      <Part chapter={t('Collectionner', 'Collect')}>
+      <Part chapter={t('Collectionner', 'Collect')} top={gap}>
         <Head
           say={t('L’app s’ouvre sur la collection.', 'The app opens on the collection.')}
           a={<p>{t('La première version ouvrait sur « 4 218 €, +12,4 % ». L’accueil montre maintenant la dernière arrivée et la vitrine. La valeur reste en bas, en fourchette.', 'The first version opened on “€4,218, +12.4%”. The home screen now shows the latest arrival and the showcase. Value stays at the bottom, as a range.')}</p>}
@@ -282,12 +304,12 @@ function Case() {
       </Part>
 
       {/* the constellation: the whole collection, from four angles */}
-      <div className="mt-24 lg:mt-[16svh]">
+      <div className={study ? 'mt-24 lg:mt-[16svh]' : 'mt-20 lg:mt-[12svh]'}>
         <Constellation />
       </div>
 
       {/* ONE CARD: its story */}
-      <Part chapter={t('Une carte', 'One card')}>
+      <Part chapter={t('Une carte', 'One card')} top={gap}>
         <Head
           say={t('Chaque carte garde son histoire.', 'Each card keeps its story.')}
           a={
@@ -296,12 +318,12 @@ function Case() {
                 {t('Environ un booster sur 992 contient cette Zekrom ex.', 'About one booster in 992 holds this Zekrom ex.')}
                 <Src n={6} /> {t('La fiche retient d’où elle vient et comment elle est protégée, avant ce qu’elle vaut.', 'The card page keeps where it comes from and how it is protected, before what it is worth.')}
               </p>
-              <Why>
+              {study && <Why>
                 <p>
                   {t('La valeur vient avec son incertitude : sur Cardmarket, sa moyenne va de 497 € sur trente jours à 1 504 € sur un seul.', 'Value comes with its uncertainty: on Cardmarket, its average runs from €497 over thirty days to €1,504 over a single one.')}
                   <Src n={5} />
                 </p>
-              </Why>
+              </Why>}
             </>
           }
         />
@@ -315,6 +337,33 @@ function Case() {
         </div>
       </Part>
 
+      {/* VALUE and BEFORE LEAVING — in the short reading, one spread: each screen once, its sentence at its head, its text at its foot */}
+      {!study && (
+        <Part chapter={t('Valoriser', 'Value')} top={gap}>
+          {/* on a phone each sentence stands above its screen; on the page it heads the column beside it */}
+          <div className={`${G} gap-y-6`}>
+            <p className={`${SAY} max-w-[22ch] lg:hidden`}>{t('Ce qu’il reste, une fois la douane et la détaxe comptées.', 'What is left, once customs and the tax refund are counted.')}</p>
+            <div className={`max-lg:w-[72%] lg:col-span-3 ${PHONE}`}>
+              <Screen src={t('/foil/v3/revente.webp', '/foil/v3/revente-en.webp')} alt={t('Écran Revente : pour une vente à 360 €, il reste 44 € ; hors franchise, il resterait −28 €', 'Sale screen: for a sale at €360, €44 is left; beyond the allowance, −€28 would be left')} />
+            </div>
+            <div className="flex flex-col justify-between gap-y-6 lg:col-span-3 lg:pr-6">
+              <p className={`${SAY} max-w-[22ch] max-lg:hidden`}>{t('Ce qu’il reste, une fois la douane et la détaxe comptées.', 'What is left, once customs and the tax refund are counted.')}</p>
+              <p className={`${FT} max-w-[440px] text-black/70 [text-wrap:pretty]`}>{t(<>Règles de douane et de détaxe vérifiées le 1<sup>er</sup> décembre 2026&nbsp;; elles ne remplacent pas l’avis de la douane.</>, <>Customs and tax-refund rules checked on 1 December 2026; they do not replace customs advice.</>)}</p>
+            </div>
+            <p className={`${SAY} max-w-[22ch] pt-14 lg:hidden`}>{t('Avant de partir, un plafond par carte.', 'Before leaving, a ceiling for each card.')}</p>
+            <div className={`max-lg:w-[72%] lg:col-span-3 ${PHONE}`}>
+              <Screen src={t('/foil/v3/chasse.webp', '/foil/v3/chasse-en.webp')} alt={t('Écran Liste de chasse : quatre cartes recherchées à Tokyo, chacune avec le prix en boutique à ne pas dépasser', 'Hunt list screen: four cards looked for in Tokyo, each with the shop price not to exceed')} />
+            </div>
+            <div className="flex flex-col justify-between gap-y-6 lg:col-span-3 lg:pr-6">
+              <p className={`${SAY} max-w-[22ch] max-lg:hidden`}>{t('Avant de partir, un plafond par carte.', 'Before leaving, a ceiling for each card.')}</p>
+              <p className={`${FT} max-w-[440px] text-black/70 [text-wrap:pretty]`}>{t('Au comptoir, il suffit de comparer l’étiquette au plafond.', 'At the counter, you only compare the label to the ceiling.')}</p>
+            </div>
+          </div>
+        </Part>
+      )}
+
+      {study && (
+        <>
       {/* VALUE: what is left */}
       <Part chapter={t('Valoriser', 'Value')}>
         <Head
@@ -350,7 +399,12 @@ function Case() {
           <p>{t('La liste de chasse retourne le calcul : pour chaque carte recherchée, elle donne le prix en boutique au-dessous duquel la revente en Europe reste rentable. Au comptoir, il suffit de comparer l’étiquette au plafond.', 'The hunt list turns the calculation around: for each card you are after, it gives the shop price below which reselling in Europe still pays off. At the counter, you only compare the label to the ceiling.')}</p>
         </Trio>
       </Part>
+        </>
+      )}
 
+      {/* THE STUDY — the decisions, the step back, the sources */}
+      {study && (
+        <>
       {/* three decisions: kept, rejected, what it costs */}
       <Part chapter={t('Décisions', 'Decisions')}>
         <Rows
@@ -411,6 +465,34 @@ function Case() {
           ],
         ]}
       />
+        </>
+      )}
+
+      {/* the short reading closes on what comes next, and on what the figures and the cards are */}
+      {!study && (
+        <Part chapter={t('La suite', 'Next')} top={gap}>
+          <div className={`${G} items-start gap-y-6`}>
+            <p className={`${SAY} max-w-[21ch] lg:col-span-5`}>{t('Rien n’a été testé avec des collectionneurs. C’est l’étape suivante, au comptoir.', 'Nothing has been tested with collectors. That is the next step, at the counter.')}</p>
+            <Txt className={T7}>
+              <p>{t('Chiffres et fourchettes de démonstration, calés sur des prix publics de 2026. Images générées avec Midjourney, vraies cartes incrustées.', 'Demonstration figures and ranges, set against public 2026 prices. Images generated with Midjourney, real cards composited.')}</p>
+              <p>
+                Reshiram ex 174/086, illus. 5ban Graphics
+                <br />
+                Zekrom ex 172/086, illus. takuyoa
+                <br />© Pokémon / Nintendo / Creatures / GAME FREAK
+              </p>
+              <p>{t('Projet personnel de conception, sans affiliation avec The Pokémon Company ni ses partenaires.', 'A personal design project, not affiliated with The Pokémon Company or its partners.')}</p>
+            </Txt>
+            <Txt className={T10}>
+              <p>
+                <button type="button" onClick={() => set(true)} className="px-quiet text-left text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+                  {t('Lire l’étude complète, avec les décisions et les sources', 'Read the full study, with the decisions and the sources')}
+                </button>
+              </p>
+            </Txt>
+          </div>
+        </Part>
+      )}
 
       <div className="h-24 md:h-[16vh]" />
       <NextProject path={pathname} whole />

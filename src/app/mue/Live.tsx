@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { useLang, useT } from '@/components/i18n';
 import { labels } from './labels';
 import './mue.css';
@@ -44,11 +44,11 @@ function useEngine(kind: Kind) {
  * The body, whole, then shedding its four pieces as the page goes down. The stage stays in the window; the chapters pass over it.
  * The engine writes in the parts left empty here (the lens, the pill, the card), in the page's language.
  */
-export function Moult({ chapters }: { chapters: ReactNode[] }) {
+export function Moult({ chapters, pace }: { chapters: ReactNode[]; pace?: number }) {
   const t = useT();
   const node = useEngine('mountMoult');
   return (
-    <div ref={node} className="mx" data-opening="">
+    <div ref={node} className="mx" data-opening="" data-pace={pace} style={pace ? ({ '--pace': pace } as CSSProperties) : undefined}>
       <section className="shed" id="shed" aria-label={t('MUÉ laisse ses quatre pièces', 'MUÉ sheds its four pieces')}>
         <div className="stage" id="stage">
           <div className="lensbg" id="lensbg" />
@@ -93,7 +93,7 @@ export function Moult({ chapters }: { chapters: ReactNode[] }) {
         </div>
         <div className="chapters">
           {chapters.map((c, i) => (
-            <article key={i} className={`ch${i === 0 ? ' open' : ''}`}>
+            <article key={i} className={`ch${i === 0 ? ' open' : ''}`} style={{ '--i': i } as CSSProperties}>
               <div>{c}</div>
             </article>
           ))}

@@ -182,6 +182,9 @@ void main(){
 export function mountMoult(root, labels, opts = {}) {
   const $ = s => root.querySelector(s), life = lifetime(), on = life.on;
   let T = labels, alive = true;
+  // the page may ask for a shorter walk through the chapters: data-pace is the share of a window one chapter takes (1 when absent).
+  // A chapter's words are set in the middle of its share (at its foot on a phone), so the count is led by what a shorter share leaves above them
+  const pace = () => clamp(+root.dataset.pace || 1, 0.5, 1), lead = K => (innerWidth <= 820 ? 1 : 0.5) * (1 - K);
   const OPEN_X = opts.openX ?? 0.3;                                       // how far right the robot stands while the title is beside it
   const S = { c: 0, turn: 0, tilt: 0, left: [0, 0, 0, 0], dirty: true, ptr: null, anchor: null, lens: { x: -999, y: -999, r: 110 }, under: -1, plate: 0, worn: 4 };
   let gl, G = {};
@@ -339,7 +342,7 @@ export function mountMoult(root, labels, opts = {}) {
     if (d) { const x = side.getContext('2d'); x.fillStyle = '#111113'; for (const z of [lv.head, lv.back, lv.belly]) x.fillRect(side.clientWidth - 8, Math.round(d.oy - z * d.s), 8, 1); }
   }
   function read() {                                                        // which chapter the page is at, and what that means for each piece
-    const box = $('#shed').getBoundingClientRect(); S.c = clamp(-box.top / innerHeight, 0, SHOTS.length - 1);
+    const box = $('#shed').getBoundingClientRect(), K = pace(); S.c = clamp((-box.top / innerHeight + lead(K)) / K, 0, SHOTS.length - 1);
     const before = S.left.filter(l => l < 0.5).length;
     PIECES.forEach((p, i) => { S.left[i] = clamp((S.c - (i + 1.3)) / 0.6, 0, 1); });
     const worn = S.left.filter(l => l < 0.5).length, on = box.bottom > 90;
@@ -406,7 +409,7 @@ export function mountMoult(root, labels, opts = {}) {
     G.cells = PIECES.map((p, i) => {
       const b = document.createElement('button'), tall = Math.round(G.pieces[p.off].hi[2] * 100);
       b.className = 'cell'; b.type = 'button'; G.tall[i] = tall; b.setAttribute('aria-label', T.goTo(p.k)); b.innerHTML = `<i style="background-image:url(${thumb(p.off)})"></i><span><b>${p.k}</b><em>${T.stands(tall)}</em></span>`;
-      b.addEventListener('click', () => { const y = $('#shed').getBoundingClientRect().top + scrollY + (i + 2) * innerHeight, l = window.__lenis; if (l) l.scrollTo(y, { immediate: REDUCE }); else scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' }); }); $('#cells').append(b); return b;
+      b.addEventListener('click', () => { const K = pace(), y = $('#shed').getBoundingClientRect().top + scrollY + ((i + 2) * K - lead(K)) * innerHeight, l = window.__lenis; if (l) l.scrollTo(y, { immediate: REDUCE }); else scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' }); }); $('#cells').append(b); return b;
     });
     G.stems = PIECES.map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); $('#stems').append(l); return l; });
     // the tags: each piece named on the body with the organ it is, from the first scroll until the first drop

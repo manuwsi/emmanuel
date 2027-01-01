@@ -197,3 +197,12 @@
 }
 /* the porthole takes the width the window's height allows, like the screens, so its words fall under it */
 @media (min-width:821px){.mx .port{max-width:min(100%,calc((100svh - 16svh - 56px) * 2.1))}}
+
+/* ---- the short reading: a chapter takes a share of the window (--pace) instead of a whole one. The last one keeps what the
+   body needs to finish leaving before the stage lets go. On a phone a chapter is read at the foot of the stage, so the one
+   before it would still stand over the body: it fades as the count passes it (--c, written by the engine; --i, its rank). ---- */
+.mx[data-pace] .ch{min-height:calc(100vh * var(--pace,1))}
+@media (min-width:821px){.mx[data-pace] .ch:last-child{min-height:calc(100vh * (.5 + .5 * var(--pace,1)))}}
+@media (max-width:820px){.mx[data-pace] .ch:not(.open)>div{opacity:clamp(0,calc(1 - (var(--c,0) - var(--i,0) - .3) * 5.5),1)}}
+/* on a phone the short reading keeps the two spots of the porthole and leaves their list to the study: the card above it already says what each one sees */
+@media (max-width:820px){[data-reading="gallery"] .mx .sight{display:none}}

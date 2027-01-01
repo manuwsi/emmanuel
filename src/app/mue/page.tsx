@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { FT } from '@/components/project/ProjectPage';
 import { useT } from '@/components/i18n';
-import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
+import { ReadingLine, ReadingProvider, ReadingSwitch, Why, useReading } from '@/components/proxy/Reading';
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import DotText from '@/components/dot/DotText';
@@ -106,6 +106,15 @@ function Nums({ rows }: { rows: [string, string][] }) {
   );
 }
 
+/** On a phone a whole mission screen cannot be read: the part its sentence is about follows it, at reading size. */
+function Near({ src, alt, w, h, round = 'rounded-[14px]' }: { src: string; alt: string; w: number; h: number; round?: string }) {
+  return (
+    <figure className="pt-2 lg:hidden">
+      <Image src={src} alt={alt} width={w} height={h} sizes="100vw" quality={92} className={`block h-auto w-full ${round}`} />
+    </figure>
+  );
+}
+
 /** The mark of the opening: the body, then its four pieces. Position is the red one. */
 function Mark() {
   return (
@@ -129,6 +138,9 @@ export default function Page() {
 function Case() {
   const t = useT() as T;
   const pathname = usePathname();
+  // the gallery is the short reading: every picture once, one sentence for each; the study keeps the whole page
+  const { study, set } = useReading();
+  const gap = study ? undefined : 'pt-20 lg:pt-[14svh]';
   const facts = [
     [t('Année', 'Year'), '2026'],
     [t('Contexte', 'Context'), t('Projet personnel, concept spéculatif', 'Personal project, speculative concept')],
@@ -217,6 +229,45 @@ function Case() {
     </div>,
   ];
 
+  // the same chapters in the short reading: a name, one sentence, and the round view of the map where the piece now stands
+  const brief: ReactNode[] = [
+    chapters[0],
+    <div key="product">
+      <Note label={t('Le principe', 'The principle')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('Les instruments font partie du corps.', 'The instruments are part of the body.')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('Pour en déposer un, le robot s’accroupit, le libère et s’écarte.', 'To set one down, the robot crouches, releases it and steps away.')}</p>
+    </div>,
+    <div key="seismo">
+      <Note label={t('Dépose 1 sur 4, Seismo', 'Drop 1 of 4, Seismo')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('Le tambour du ventre', 'The belly drum')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('Seismo est suspendu sous le ventre. Une fois posé, il mesure les vibrations du sol.', 'Seismo hangs under the belly. Once set down, it measures ground vibrations.')}</p>
+      <Hublot k="seismo" alt={t('Sur la carte : la station Seismo, à l’écoute', 'On the map: the Seismo station, listening')} />
+    </div>,
+    <div key="gas">
+      <Note label={t('Dépose 2 sur 4, Gas', 'Drop 2 of 4, Gas')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('Le manchon de la croupe', 'The rump sleeve')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('Gas glisse vers l’arrière, se pose sur ses quatre pieds et prélève les gaz près de l’évent.', 'Gas slides off backwards, lands on its four feet and samples the gases near the vent.')}</p>
+      <Hublot k="gas" alt={t('Sur la carte : la station Gas, près de l’évent', 'On the map: the Gas station, beside the vent')} />
+    </div>,
+    <div key="position">
+      <Note red label={t('Dépose 3 sur 4, Position', 'Drop 3 of 4, Position')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('La bosse rouge', 'The red hump')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('Position déplie quatre échasses et se soulève, puis MUÉ se dégage par-dessous. Elle mesure le gonflement et l’affaissement du sol.', 'Position unfolds four stilts and lifts itself, then MUÉ moves out from under it. It measures how the ground swells and sinks.')}</p>
+      <Hublot k="position" alt={t('Sur la carte : la station Position, MUÉ à côté', 'On the map: the Position station, MUÉ beside it')} />
+    </div>,
+    <div key="camera">
+      <Note label={t('Dépose 4 sur 4, Camera', 'Drop 4 of 4, Camera')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('La capuche', 'The hood')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('Camera est portée sur la tête et déposée en dernier, sur la paroi du cratère, pour observer le dôme.', 'Camera is worn over the head and set down last, on the crater wall, to watch the dome.')}</p>
+      <Hublot k="camera" alt={t('Sur la carte : l’emplacement de Camera', 'On the map: the Camera spot')} />
+    </div>,
+    <div key="back">
+      <Note label={t('Le retour', 'The way back')} />
+      <p className={`${SAY} max-md:mt-5`}>{t('Le corps repart sans ses pièces.', 'The body leaves without its pieces.')}</p>
+      <p className={`${FT} mt-4 text-black/70`}>{t('MUÉ revient plus tard les reprendre une à une.', 'MUÉ comes back later to pick them up one by one.')}</p>
+    </div>,
+  ];
+
   return (
     <main className="relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="MUÉ" />
@@ -236,7 +287,10 @@ function Case() {
         {/* the film is never taller than the window allows; it keeps to the right margin, its words under its left edge */}
         <figure className="pt-9 lg:col-span-9 lg:col-start-4 lg:row-span-2 lg:row-start-1 lg:ml-auto lg:w-full lg:max-w-[calc((100svh-11svh-190px)*1.7778)] lg:pt-0">
           <Film label={t('Film de la mission : le cratère à l’aube, le relevé en points, MUÉ qui s’éveille, la marche, les quatre déposes, la décision et les quatre stations au crépuscule. Sans son.', 'Film of the mission: the crater at dawn, the survey in dots, MUÉ waking, the walk, the four drops, the call and the four stations at dusk. No sound.')} />
-          <figcaption className={`${FT} mt-3 max-w-[440px] text-black/70 [text-wrap:pretty]`}>{t('Film de la mission, 52 s, sans son. Le cratère est modélisé d’après le relevé de 1980 ; les ravines et le grain 16 mm sont simulés.', 'Film of the mission, 52 s, no sound. The crater is modelled from the 1980 survey; the gullies and the 16 mm grain are simulated.')}</figcaption>
+          <figcaption className={`${FT} mt-3 max-w-[440px] text-black/70 [text-wrap:pretty]`}>
+            {t('Film de la mission, 52 s, sans son.', 'Film of the mission, 52 s, no sound.')}
+            <span className="px-study">{t(' Le cratère est modélisé d’après le relevé de 1980 ; les ravines et le grain 16 mm sont simulés.', ' The crater is modelled from the 1980 survey; the gullies and the 16 mm grain are simulated.')}</span>
+          </figcaption>
         </figure>
         <dl className={`${FT} mt-9 grid max-w-[440px] grid-cols-[92px_minmax(0,1fr)] gap-x-3 pb-10 lg:col-span-3 lg:row-start-2 lg:mt-0 lg:self-end lg:pb-0 lg:pr-6`}>
           {facts.map(([k, v]) => (
@@ -248,15 +302,27 @@ function Case() {
         </dl>
       </section>
 
-      <Moult chapters={chapters} />
+      <Moult chapters={study ? chapters : brief} pace={study ? undefined : 0.7} />
 
       {/* THE PIECES — right after the body has shed them: the four stations at one scale with their sheets, then the body in line */}
-      <Organs t={t} />
-      <Line t={t} />
+      <Organs t={t} short={!study} />
+      <Line t={t} short={!study} />
 
       {/* THE PROBLEM — why the body exists, between the body and its mission: what the 2004 eruption asked of the people who monitor it, from their own reports. The table of sources unfolds with the study */}
       <div className="relative z-10 bg-white">
-        <Part chapter={t('Le problème', 'The problem')}>
+        <Part chapter={t('Le problème', 'The problem')} top={gap}>
+          {!study && (
+            <div className={`${G} items-start gap-y-6`}>
+              <p className={`${SAY} max-w-[21ch] lg:col-span-5`}>{t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}</p>
+              <p className={`${READ} max-w-[44ch] lg:col-span-6 lg:col-start-7`}>
+                {t(
+                  'En septembre 2004, le mont St. Helens reprend son activité et son cratère devient trop dangereux pour une équipe. Jusqu’en décembre 2005, l’USGS y dépose ses stations par hélicoptère, 29 fois. MUÉ étudie une autre option : un robot qui les amène à pied.',
+                  'In September 2004, Mount St. Helens became active again and its crater too dangerous for a crew. Until December 2005, the USGS set its stations down by helicopter, 29 times. MUÉ studies another option: a robot that brings them in on foot.'
+                )}
+              </p>
+            </div>
+          )}
+          <div className="px-study">
           <Head
             say={t('Les instruments qui comptent le plus se posent là où personne ne peut rester.', 'The instruments that matter most go where nobody can stay.')}
             a={
@@ -276,6 +342,7 @@ function Case() {
             </p>
             }
           />
+          </div>
           <div className="px-study">
           <Rows
             sep={t(' : ', ': ')}
@@ -316,7 +383,7 @@ function Case() {
 
       {/* THE MISSION — one walk, screen by screen. Each screen is shown whole, no taller than the window; what it cannot say by itself is set under it, on the axis of the page */}
       <div className="relative z-10 bg-white">
-        <Part chapter={t('La mission', 'The mission')} top="pt-24 lg:pt-[22svh]">
+        <Part chapter={t('La mission', 'The mission')} top={study ? 'pt-24 lg:pt-[22svh]' : 'pt-20 lg:pt-[16svh]'}>
           <Say>{t('La mission compte une marche, quatre déposes et deux décisions. Elle se suit sur quatre écrans.', 'The mission consists of one walk, four drops and two decisions. It is followed on four screens.')}</Say>
         </Part>
 
@@ -326,14 +393,20 @@ function Case() {
             <figure className={FIT}>
               <Image src="/mue/v/screen-prepare-hd.jpg" alt={t('L’écran Préparer : le cratère en points avec la zone fermée en rouge, la marche prévue et ses quatre stations, la carte du corps et le bouton Send MUÉ', 'The Prepare screen: the crater in dots with the closed zone in red, the planned walk and its four stations, the body card and the Send MUÉ button')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             </figure>
+            {!study && <Near src="/mue/v/prepare-send.jpg" alt={t('Détail de l’écran Préparer : le départ au bord de la zone fermée, quatre déposes pour une marche de 3 610 m, les boutons Check the route et Send MUÉ', 'Detail of the Prepare screen: the start at the edge of the closed zone, four drops for one walk of 3,610 m, the Check the route and Send MUÉ buttons')} w={912} h={456} />}
             <Words className="mue-words">
               <Txt className={T7}>
                 <p className="text-[#0a0a0a]">{t('L’ingénieur valide la marche avant le départ.', 'The engineer approves the walk before departure.')}</p>
-                <p>{t('L’écran affiche la marche calculée : 3 610 m et quatre déposes, depuis le bord de la zone fermée. Il indique aussi ce que la caméra verra de son emplacement : les trois autres stations et 9 des 17 points testés au sommet du dôme.', 'The screen shows the computed walk: 3,610 m and four drops, from the edge of the closed zone. It also shows what the camera will see from its spot: the three other stations and 9 of the 17 points tested on top of the dome.')}</p>
+                {study && <p>{t('L’écran affiche la marche calculée : 3 610 m et quatre déposes, depuis le bord de la zone fermée. Il indique aussi ce que la caméra verra de son emplacement : les trois autres stations et 9 des 17 points testés au sommet du dôme.', 'The screen shows the computed walk: 3,610 m and four drops, from the edge of the closed zone. It also shows what the camera will see from its spot: the three other stations and 9 of the 17 points tested on top of the dome.')}</p>}
               </Txt>
+              {!study && (
+                <Txt className={T10}>
+                  <p>{t('La marche calculée fait 3 610 m et compte quatre déposes, depuis le bord de la zone fermée.', 'The computed walk is 3,610 m long with four drops, from the edge of the closed zone.')}</p>
+                </Txt>
+              )}
             </Words>
           </div>
-          <div className={`${G} items-end gap-y-6 pt-16 lg:pt-[12svh]`}>
+          <div className={`${G} items-end ${study ? 'gap-y-6 pt-16 lg:pt-[12svh]' : 'gap-y-3 pt-14 lg:pt-[10svh]'}`}>
             <figure className="lg:col-span-7">
               <Image src="/mue/v/observatory-hd.jpg" alt={t('L’écran de mission sur un bureau dans une pièce sombre, avec le cratère au crépuscule et les lumières rouges des stations derrière la vitre', 'The mission screen on a desk in a dark room, with the crater at dusk and the red lights of the stations through the window behind it')} width={3000} height={2000} sizes="(max-width: 768px) 100vw, 58vw" quality={88} className="block h-auto w-full" />
             </figure>
@@ -350,13 +423,20 @@ function Case() {
       </div>
 
       {/* THE MAP — live, across the page, where the ground comes in */}
-      <div className="relative bg-white pt-24 lg:pt-[19svh]" data-chapter={t('La carte', 'The map')}>
+      <div className={`relative bg-white ${study ? 'pt-24 lg:pt-[19svh]' : 'pt-20 lg:pt-[14svh]'}`} data-chapter={t('La carte', 'The map')}>
         <p className={`${FT} px-2 pb-6 text-black/60 md:px-3 lg:hidden`}>{t('La carte', 'The map')}</p>
         <MapFrame />
         <div className="px-2 md:px-3">
           <Words>
             <Txt className={T7}>
-              <p>{t('Carte 3D interactive du relevé de 1980, à l’échelle verticale réelle. Pour zoomer : ⌘ ou Ctrl + molette, ou les boutons de la carte. L’interface de mission est en anglais.', 'Interactive 3D map of the 1980 survey, at true vertical scale. To zoom: ⌘ or Ctrl + scroll, or the map’s buttons. The mission interface is in English.')}</p>
+              {study ? (
+                <p>{t('Carte 3D interactive du relevé de 1980, à l’échelle verticale réelle. Pour zoomer : ⌘ ou Ctrl + molette, ou les boutons de la carte. L’interface de mission est en anglais.', 'Interactive 3D map of the 1980 survey, at true vertical scale. To zoom: ⌘ or Ctrl + scroll, or the map’s buttons. The mission interface is in English.')}</p>
+              ) : (
+                <p>
+                  {t('Carte 3D interactive du relevé de 1980, à l’échelle verticale réelle.', 'Interactive 3D map of the 1980 survey, at true vertical scale.')}
+                  <span className="max-lg:hidden">{t(' Pour zoomer : ⌘ ou Ctrl + molette, ou les boutons de la carte.', ' To zoom: ⌘ or Ctrl + scroll, or the map’s buttons.')}</span>
+                </p>
+              )}
             </Txt>
             <Txt className={`${T10} px-study`}>
               <p>
@@ -372,19 +452,32 @@ function Case() {
 
       <div className="relative z-10 bg-white">
         {/* THE CALL — the one decision of the walk, its two options, and the porthole to check it */}
-        <Part chapter={t('Déposer', 'Drop')}>
+        <Part chapter={t('Déposer', 'Drop')} top={gap}>
           <Say>{t('L’emplacement de la caméra est trop raide.', 'The camera spot is too steep.')}</Say>
           <div className="mue-pair">
             <figure className={FIT}>
               <Image src="/mue/v/screen-call.jpg" alt={t('L’écran de mission au moment de la décision : la marche sur le relief, l’alerte de pente sur l’emplacement de la caméra, et à droite les deux options avec ce que chacune voit', 'The mission screen at the moment of the call: the walk on the relief, the slope alert on the camera spot, and on the right the two options with what each one sees')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             </figure>
+            {!study && <Near src="/mue/v/call-options.jpg" alt={t('Détail de l’écran de décision : le profil de visée jusqu’au dôme, puis les deux options, 36° avec 9 points sur 17 en vue ou 13° avec 2 points sur 17, et leurs boutons', 'Detail of the decision screen: the sightline profile to the dome, then the two options, 36° with 9 of 17 points in sight or 13° with 2 of 17, and their buttons')} w={905} h={800} />}
+            {!study && (
+              <Words className="mue-words">
+                <Txt className={T7}>
+                  <p className="text-[#0a0a0a]">{t('Chaque option est affichée avec ses conséquences.', 'Each option is shown with its consequences.')}</p>
+                </Txt>
+                <Txt className={T10}>
+                  <p>{t('MUÉ s’arrête avant la dernière dépose : l’emplacement prévu est sur une pente de 36°. Il en propose un autre à 13°, d’où la caméra ne verrait plus que 2 des 17 points testés sur le dôme. Dans ce scénario, l’ingénieur garde l’emplacement prévu.', 'MUÉ stops before the last drop: the planned spot sits on a 36° slope. It proposes another at 13°, from which the camera would see only 2 of the 17 points tested on the dome. In this scenario, the engineer keeps the planned spot.')}</p>
+                </Txt>
+              </Words>
+            )}
+            {study && (
             <Words className="mue-words">
               <Txt className={`${T7} lg:col-span-6`}>
                 <p>{t('Avant la dernière dépose, MUÉ s’arrête : l’emplacement prévu pour la caméra se trouve sur une pente de 36°. Il propose un autre emplacement, à 150 m au sud-ouest, sur une pente de 13°. De là, la caméra ne verrait plus que 2 des 17 points du sommet du dôme et perdrait Position de vue. Dans ce scénario, l’ingénieur garde l’emplacement prévu.', 'Before the last drop, MUÉ stops: the planned camera spot sits on a 36° slope. It proposes another spot, 150 m to the south-west, on a 13° slope. From there, the camera would see only 2 of the 17 points on top of the dome and would lose sight of Position. In this scenario, the engineer keeps the planned spot.')}</p>
               </Txt>
             </Words>
+            )}
           </div>
-          <div className={`${G} items-start gap-y-8 pt-16 lg:pt-[14svh]`}>
+          <div className={`px-study ${G} items-start gap-y-8 pt-16 lg:pt-[14svh]`}>
             <figure className="max-lg:max-w-[420px] lg:col-span-3">
               <Image src="/mue/v/call-panel.jpg" alt={t('Détail : ce que la capuche verrait depuis l’emplacement proposé, le profil de la ligne de visée jusqu’au dôme, puis les deux options et leurs boutons', 'Detail: what the hood would see from the proposed spot, the profile of the sightline to the dome, then the two options and their buttons')} width={905} height={2040} sizes="(max-width: 768px) 100vw, 33vw" quality={92} className="block h-auto w-full rounded-[14px]" />
             </figure>
@@ -399,12 +492,16 @@ function Case() {
               </Why>
             </div>
           </div>
-          <div className="pt-16 lg:pt-[14svh]">
+          <div className={study ? 'pt-16 lg:pt-[14svh]' : 'pt-14 lg:pt-[10svh]'}>
             <Porthole
               aside={
                 <div className={FT}>
                   <p className="text-[#0a0a0a]">{t('La vue depuis les deux emplacements', 'The view from both spots')}</p>
-                  <p className="mt-3 max-w-[440px] text-black/70">{t('Ce hublot affiche le terrain vu depuis la caméra, calculé sur le relevé de 1980. Glisser pour regarder autour. Les boutons « Prévu » et « Proposé » changent d’emplacement.', 'This porthole shows the ground as seen from the camera, computed from the 1980 survey. Drag to look around. The “Planned spot” and “Proposed spot” buttons switch between the two.')}</p>
+                  <p className="mt-3 max-w-[440px] text-black/70">
+                    {study
+                      ? t('Ce hublot affiche le terrain vu depuis la caméra, calculé sur le relevé de 1980. Glisser pour regarder autour. Les boutons « Prévu » et « Proposé » changent d’emplacement.', 'This porthole shows the ground as seen from the camera, computed from the 1980 survey. Drag to look around. The “Planned spot” and “Proposed spot” buttons switch between the two.')
+                      : t('Le terrain vu depuis la caméra, calculé sur le relevé de 1980. Glisser pour regarder autour.', 'The ground as seen from the camera, computed from the 1980 survey. Drag to look around.')}
+                  </p>
                 </div>
               }
             />
@@ -412,38 +509,47 @@ function Case() {
         </Part>
 
         {/* WATCH */}
-        <Part chapter={t('Veiller', 'Watch')}>
+        <Part chapter={t('Veiller', 'Watch')} top={gap}>
           <div className="mue-pair">
             <figure className={FIT}>
               <Image src="/mue/v/screen-watch-v2.jpg" alt={t('L’écran Veiller : les quatre stations autour du dôme, l’anneau de la caméra en rouge avec ses lignes de visée vers les trois autres stations et vers le dôme', 'The Watch screen: the four stations around the dome, the camera ring in red with its sightlines to the three other stations and to the dome')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             </figure>
+            {!study && <Near src="/mue/v/watch-sight.jpg" alt={t('Détail de l’écran Veiller : le profil de visée de la caméra jusqu’au dôme, les trois stations en vue, 9 points du dôme sur 17', 'Detail of the Watch screen: the camera’s sightline profile to the dome, all three stations in sight, 9 of 17 points of the dome')} w={912} h={786} />}
             <Words className="mue-words">
               <Txt className={T7}>
                 <p className="text-[#0a0a0a]">{t('Les quatre stations sont en place.', 'The four stations are in place.')}</p>
               </Txt>
               <Txt className={T10}>
-                <p>{t('Après la dernière dépose, l’écran affiche ce que voient les stations. Depuis la paroi du cratère, la caméra a les trois autres stations et le dôme en vue.', 'After the last drop, the screen shows what the stations see. From the crater wall, the camera has the three other stations and the dome in sight.')}</p>
+                <p>
+                  {study && t('Après la dernière dépose, l’écran affiche ce que voient les stations. ', 'After the last drop, the screen shows what the stations see. ')}
+                  {t('Depuis la paroi du cratère, la caméra a les trois autres stations et le dôme en vue.', 'From the crater wall, the camera has the three other stations and the dome in sight.')}
+                </p>
               </Txt>
             </Words>
           </div>
         </Part>
 
         {/* RETRIEVE — the way out, planned on the same survey: both orders walk the same distance, so the screen weighs them by what the body wears on the steepest spot */}
-        <Part chapter={t('Récupérer', 'Retrieve')}>
+        <Part chapter={t('Récupérer', 'Retrieve')} top={gap}>
           <div className="mue-pair">
             <figure className={FIT}>
               <Image src="/mue/v/screen-retrieve.jpg" alt={t('L’écran Récupérer : le cratère en relief, la boucle de reprise en pointillé depuis le bord de la zone, les quatre stations dans l’ordre de reprise avec la caméra en premier, et à droite les deux ordres possibles avec ce que le corps porte à 36°', 'The Retrieve screen: the crater in relief, the pick-up loop dotted from the edge of the zone, the four stations in pick-up order with the camera first, and on the right the two possible orders with what the body wears at 36°')} width={3840} height={2160} sizes="100vw" quality={90} className="block h-auto w-full" />
             </figure>
+            {!study && <Near src="/mue/v/retrieve-plan-hd.jpg" round="rounded-[17px]" alt={t('Détail de l’écran Récupérer : les deux ordres de reprise, la caméra d’abord avec 0 pièce sur 4 portée à 36°, ou l’ordre de l’aller avec 3 sur 4, puis les boutons', 'Detail of the Retrieve screen: the two pick-up orders, camera first with 0 of 4 pieces worn at 36°, or the order of the way in with 3 of 4, then the buttons')} w={1356} h={684} />}
             <Words className="mue-words">
               <Txt className={T7}>
                 <p className="text-[#0a0a0a]">{t('MUÉ propose de reprendre la caméra en premier.', 'MUÉ proposes to pick up the camera first.')}</p>
               </Txt>
               <Txt className={T10}>
-                <p>{t('La boucle de récupération fait 5 848 m, quel que soit le sens. Après la caméra, MUÉ reprend Position, Gas et Seismo sur le retour.', 'The retrieval loop is 5,848 m long, whichever way round. After the camera, MUÉ picks up Position, Gas and Seismo on the way out.')}</p>
+                {study ? (
+                  <p>{t('La boucle de récupération fait 5 848 m, quel que soit le sens. Après la caméra, MUÉ reprend Position, Gas et Seismo sur le retour.', 'The retrieval loop is 5,848 m long, whichever way round. After the camera, MUÉ picks up Position, Gas and Seismo on the way out.')}</p>
+                ) : (
+                  <p>{t('Les deux ordres de reprise font 5 848 m. L’écran les compare par la charge portée sur la pente de 36° : aucune pièce dans un cas, trois dans l’autre.', 'Both pick-up orders are 5,848 m long. The screen compares them by the load carried on the 36° slope: no piece in one case, three in the other.')}</p>
+                )}
               </Txt>
             </Words>
           </div>
-          <div className={`${G} items-end gap-y-8 pt-16 lg:pt-[14svh]`}>
+          <div className={`px-study ${G} items-end gap-y-8 pt-16 lg:pt-[14svh]`}>
             <figure className="lg:col-span-5">
               <Image src="/mue/v/retrieve-plan-hd.jpg" alt={t('Détail : les deux ordres de reprise, la caméra d’abord avec 0 pièce sur 4 portée à 36°, ou l’ordre de l’aller avec 3 sur 4, puis les boutons Check the route et Send MUÉ', 'Detail: the two pick-up orders, camera first with 0 of 4 pieces worn at 36°, or the order of the way in with 3 of 4, then the Check the route and Send MUÉ buttons')} width={1356} height={684} sizes="(max-width: 768px) 100vw, 33vw" quality={92} className="block h-auto w-full rounded-[17px] md:rounded-[21px]" />
             </figure>
@@ -461,7 +567,8 @@ function Case() {
       </div>
 
       {/* THE RED — after the mission: the one colour that commits it, alone on the decision screen */}
-      <Rouge t={t} />
+      {/* the red is the decision screen seen again, in grey: it belongs to the study, with the design system */}
+      {study && <Rouge t={t} />}
 
       {/* THE STUDY — what the gallery leaves out, set on the same grid: the essentials, the problem, the model, the ground, the body, the system, the name, the step back */}
       <div className="px-study relative z-10 bg-white">
@@ -735,7 +842,32 @@ function Case() {
         </Part>
       </div>
 
-      <Colophon t={t} />
+      {study ? (
+        <Colophon t={t} />
+      ) : (
+        <section className="relative z-10 bg-white px-2 pt-20 md:px-3 lg:pt-[14svh]" data-chapter={t('La suite', 'Next')}>
+          <p className={`${FT} pb-6 text-black/60 lg:hidden`}>{t('La suite', 'Next')}</p>
+          <div className={`${G} items-end gap-y-8`}>
+            <figure className="lg:col-span-6">
+              <Image src="/mue/s/crepuscule.jpg" alt={t('Dernière image du film : le cratère au crépuscule, quatre points rouges allumés sur son plancher, les quatre stations', 'Last image of the film: the crater at dusk, four red points lit on its floor, the four stations')} width={1920} height={1080} sizes="(min-width: 1024px) 50vw, 100vw" quality={90} className="block h-auto w-full" />
+            </figure>
+            <p className={`${SAY} max-w-[22ch] lg:col-span-5 lg:col-start-7`}>{t('Première étape : montrer les quatre écrans à des personnes qui installent des stations sur un volcan.', 'First step: show the four screens to people who install stations on a volcano.')}</p>
+          </div>
+          <Words>
+            <Txt className={T7}>
+              <p className="text-[#0a0a0a]">{t('Le projet n’a pas été testé ni présenté à un observatoire.', 'The project has not been tested or shown to an observatory.')}</p>
+              <p>{t('MUÉ, la mission, les emplacements et les heures relèvent d’un scénario. Les pentes, les distances et la visibilité sont calculées sur le relevé USGS du 6 septembre 1980. Les rendus et le film sont des images de synthèse.', 'MUÉ, the mission, the spots and the times are a scenario. Slopes, distances and visibility are computed on the USGS survey of 6 September 1980. The renders and the film are computer-generated images.')}</p>
+            </Txt>
+            <Txt className={T10}>
+              <p>
+                <button type="button" onClick={() => set(true)} className="px-quiet text-left text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+                  {t('Lire l’étude complète, avec le terrain, le corps et les sources', 'Read the full study, with the ground, the body and the sources')}
+                </button>
+              </p>
+            </Txt>
+          </Words>
+        </section>
+      )}
 
       <div className="h-24 md:h-[16vh]" />
       <NextProject path={pathname} whole />

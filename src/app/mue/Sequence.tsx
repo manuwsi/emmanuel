@@ -12,9 +12,9 @@ const T7 = 'lg:col-span-3 lg:col-start-7';
 const T10 = 'lg:col-span-3 lg:col-start-10';
 const TXT = `${FT} max-w-[440px] space-y-3 text-black/70 [text-wrap:pretty] lg:pr-6`;
 
-function Part({ chapter, children }: { chapter: string; children: ReactNode }) {
+function Part({ chapter, children, short }: { chapter: string; children: ReactNode; short?: boolean }) {
   return (
-    <section data-chapter={chapter} className="relative z-10 scroll-mt-16 bg-white px-2 pt-24 md:px-3 lg:pt-[19svh]">
+    <section data-chapter={chapter} className={`relative z-10 scroll-mt-16 bg-white px-2 md:px-3 ${short ? 'pt-20 lg:pt-[14svh]' : 'pt-24 lg:pt-[19svh]'}`}>
       <p className={`${FT} pb-6 text-black/60 lg:hidden`}>{chapter}</p>
       {children}
     </section>
@@ -31,7 +31,7 @@ export function Hublot({ k, alt }: { k: 'seismo' | 'gas' | 'position' | 'camera'
  * The four stations in the order they are set down, each rendered alone from the 3D model at one scale and on one ground line,
  * a quarter of the page each; under each, the head of the sheet the map keeps for it.
  */
-export function Organs({ t }: { t: T }) {
+export function Organs({ t, short }: { t: T; short?: boolean }) {
   const pieces: [string, string, string][] = [
     [
       'seismo',
@@ -55,8 +55,9 @@ export function Organs({ t }: { t: T }) {
     ],
   ];
   return (
-    <Part chapter={t('Les quatre stations', 'The four stations')}>
-      <ul className="grid grid-cols-2 gap-x-3 lg:grid-cols-4">
+    <Part chapter={t('Les quatre stations', 'The four stations')} short={short}>
+      {/* in the short reading a phone lines the four pieces up on one ground, as the page does: each one is seen again, larger, on its sheet */}
+      <ul className={`grid gap-x-3 lg:grid-cols-4 ${short ? 'grid-cols-4 max-lg:gap-x-1' : 'grid-cols-2'}`}>
         {pieces.map(([k, alt]) => (
           <li key={k}>
             <Image src={`/mue/s/station-${k}.jpg`} alt={alt} width={1400} height={1400} sizes="(min-width: 1024px) 25vw, 50vw" quality={90} className="block h-auto w-full" />
@@ -80,9 +81,11 @@ export function Organs({ t }: { t: T }) {
 }
 
 /** The body in line, drawn from the same geometry the page turns in 3D: the clearance before and after the first drop, as a double page; then everything at one scale. */
-export function Line({ t }: { t: T }) {
+export function Line({ t, short }: { t: T; short?: boolean }) {
   return (
-    <Part chapter={t('Dessins au trait', 'Line drawings')}>
+    <Part chapter={t('Dessins au trait', 'Line drawings')} short={short}>
+      {/* the two drawings of the first drop carry its heights: they belong to the study, the short reading keeps the line-up */}
+      {!short && (
       <div className={`${G} gap-y-8`}>
         <figure className="lg:col-span-6">
           <Image src="/mue/s/geste-marche.jpg" alt={t('MUÉ de profil, au trait, le tambour sous le ventre', 'MUÉ in profile, in line, the drum under its belly')} width={1400} height={800} sizes="(min-width: 1024px) 50vw, 100vw" className="block h-auto w-full" />
@@ -97,30 +100,40 @@ export function Line({ t }: { t: T }) {
           </figcaption>
         </figure>
       </div>
-      <figure className="pt-16 lg:pt-[12svh]">
+      )}
+      <figure className={short ? '' : 'pt-16 lg:pt-[12svh]'}>
         <Image src="/mue/s/echelle.jpg" alt={t('Au trait et à la même échelle : les quatre instruments, le corps nu, une silhouette humaine', 'In line and at one scale: the four instruments, the bare body, a human figure')} width={2600} height={760} sizes="100vw" className="block h-auto w-full" />
       </figure>
       <div className={`${G} gap-y-5 pt-8 lg:pt-[5svh]`}>
-        <div className={`${TXT} ${T7}`}>
-          <p>{t('Les cotes sont mesurées sur le modèle 3D. Les dessins au trait sont tirés de la même géométrie.', 'Dimensions are measured on the 3D model. The line drawings come from the same geometry.')}</p>
-        </div>
-        <div className={`${TXT} ${T10}`}>
-          <p>{t('Les quatre instruments, le corps sans ses pièces et une silhouette de 1,75 m, à la même échelle.', 'The four instruments, the body without its pieces and a 1.75 m figure, at the same scale.')}</p>
-        </div>
+        {short ? (
+          <div className={`${TXT} ${T7}`}>
+            <p>{t('Les cotes sont mesurées sur le modèle 3D. La silhouette mesure 1,75 m.', 'Dimensions are measured on the 3D model. The figure is 1.75 m tall.')}</p>
+          </div>
+        ) : (
+          <>
+            <div className={`${TXT} ${T7}`}>
+              <p>{t('Les cotes sont mesurées sur le modèle 3D. Les dessins au trait sont tirés de la même géométrie.', 'Dimensions are measured on the 3D model. The line drawings come from the same geometry.')}</p>
+            </div>
+            <div className={`${TXT} ${T10}`}>
+              <p>{t('Les quatre instruments, le corps sans ses pièces et une silhouette de 1,75 m, à la même échelle.', 'The four instruments, the body without its pieces and a 1.75 m figure, at the same scale.')}</p>
+            </div>
+          </>
+        )}
       </div>
     </Part>
   );
 }
 
 /** The red: one piece on the body, and on the screens only what commits the mission. */
-export function Rouge({ t }: { t: T }) {
+export function Rouge({ t, short }: { t: T; short?: boolean }) {
   return (
-    <Part chapter={t('Le rouge', 'The red')}>
+    <Part chapter={t('Le rouge', 'The red')} short={short}>
       <div className={`${G} items-end gap-y-8`}>
         <figure className="lg:col-span-8">
           <Image src="/mue/s/rouge-seul.jpg" alt={t('L’écran de la décision passé en gris : seuls restent en rouge la zone fermée, l’alerte de pente et le bouton d’envoi', 'The decision screen turned grey: only the closed zone, the slope alert and the send button stay red')} width={1920} height={1080} sizes="(min-width: 768px) 66vw, 100vw" quality={90} className="block h-auto w-full" />
         </figure>
-        <figure className="max-lg:w-1/2 lg:col-span-2 lg:col-start-10">
+        {/* in the short reading a phone has just seen the piece on its sheet: the screen stands alone */}
+        <figure className={`lg:col-span-2 lg:col-start-10 ${short ? 'max-lg:hidden' : 'max-lg:w-1/2'}`}>
           <Image src="/mue/s/position-posee.jpg" alt={t('Position, la bosse rouge, debout sur ses quatre échasses', 'Position, the red hump, standing on its four stilts')} width={600} height={920} sizes="(min-width: 768px) 25vw, 50vw" quality={90} className="block h-auto w-full" />
         </figure>
       </div>
@@ -128,7 +141,7 @@ export function Rouge({ t }: { t: T }) {
         <div className={`${TXT} ${T7}`}>
           <p>{t('Une seule pièce du corps est rouge. À l’écran, le rouge est réservé à ce qui engage la mission : la zone fermée, la marche, les décisions en attente et le bouton d’envoi.', 'Only one piece of the body is red. On screen, red is reserved for what commits the mission: the closed zone, the walk, pending decisions and the send button.')}</p>
         </div>
-        <div className={`${TXT} ${T10}`}>
+        <div className={`${TXT} ${T10} px-study`}>
           <p>{t('Ici, l’écran de décision est passé en gris, à l’exception du rouge. Sur les quatre écrans de mission, le rouge couvre en moyenne 0,5 % de la surface.', 'Here, the decision screen is turned grey, except for the red. Across the four mission screens, red covers 0.5% of the surface on average.')}</p>
         </div>
       </div>

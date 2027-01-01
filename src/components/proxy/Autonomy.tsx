@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
 import { useSeen } from './Figures';
+import { useReading } from './Reading';
 import { GM, INK, Kind, Mark, T, Tail, useSize } from './marks';
 import './proto.css';
 
@@ -38,6 +39,7 @@ function Sign({ level }: { level: number }) {
  */
 export function Autonomy({ margin }: { margin?: ReactNode }) {
   const t = useT() as T;
+  const { study } = useReading();
   const [ref, on] = useSeen<HTMLElement>(0.2);
   const band = useRef<HTMLDivElement>(null);
   const [w] = useSize(band);
@@ -89,7 +91,7 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
         <p className={`${HX} max-w-[22em] max-lg:order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:pr-[10%]`}>{t('Quatre niveaux d’autonomie, réglés domaine par domaine. Plus les points sont denses, plus Proxy agit seul.', 'Four levels of autonomy, set domain by domain. The denser the dots, the more Proxy acts alone.')}</p>
         <div className="max-w-[440px] text-[14px] leading-[1.6] max-lg:order-3 lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:min-h-[84px] lg:text-[13px]" aria-live="polite">
           {shown === null ? (
-            <p className="text-black/60">{t('Les cinq domaines de Léa sont placés au niveau qu’elle a choisi. Chacun peut être déplacé.', 'Léa’s five domains sit at the level she chose. Each one can be moved.')}</p>
+            <p className="text-black/60">{t('Les cinq domaines de Léa sont placés au niveau qu’elle a choisi.', 'Léa’s five domains sit at the level she chose.')}<span className="max-lg:hidden">{t(' Chacun peut être déplacé.', ' Each one can be moved.')}</span></p>
           ) : (
             <div key={`${shown}-${at[shown]}`} className="px-read">
               <p className="text-black/60">{domains[shown].name}, <span style={GM}>0{at[shown]}</span> {levels[at[shown] - 1].name}</p>
@@ -192,33 +194,33 @@ export function Autonomy({ margin }: { margin?: ReactNode }) {
         </p>
       </div>
 
-      {/* ───────── narrow screens: the ramp runs down the page, one density per level ───────── */}
-      <div className="mt-8 lg:hidden">
+      {/* ───────── narrow screens: the ramp stands upright on the left, one density per level, in one piece;
+          Léa's domains are pinned on it, each at the height of its name. Whitespace separates, nothing is ruled ───────── */}
+      <div className="mt-8 px-2 text-[14px] leading-[1.45] md:px-3 lg:hidden">
         {levels.map((l, z) => {
           const here = domains.filter((d) => d.level === z + 1);
-          const q = 15;
-          const r = [1, 2.6, 4.7, q / 2 + 0.2][z];
+          const q = 13;
+          const r = [0.9, 2.2, 3.9, q / 2 + 0.2][z];
           return (
-            <div key={l.name} className="pb-7">
-              <div aria-hidden className="h-[60px] w-full motion-reduce:!transition-none" style={{ backgroundImage: `radial-gradient(circle at center, ${INK} ${r}px, transparent ${r + 0.6}px)`, backgroundSize: `${q}px ${q}px`, backgroundPosition: 'center', opacity: on ? 1 : 0, transition: `opacity 600ms ease ${z * 160}ms` }} />
-              <div className="grid max-w-[640px] grid-cols-[44px_1fr] px-2 pt-3 text-[14px] leading-[1.45] md:px-3">
-                <p className="text-black/60" style={GM}>0{z + 1}</p>
-                <div>
-                  <p className="font-medium">{l.name}</p>
-                  <p className="text-black/60">{l.gets}</p>
-                  <p className="mt-2 flex items-center gap-3 text-[13px] text-black/60"><Sign level={z + 1} />{l.sign}</p>
-                  {here.length > 0 && (
-                    <ul className="mt-3 border-t border-[#dcdfe2]">
-                      {here.map((d) => (
-                        <li key={d.name} className="border-b border-[#dcdfe2] py-[9px]">
-                          <span className="font-medium">{d.name}</span>
-                          {d.next && <span className="text-black/60">, {t('suggestion en attente', 'suggestion pending')} <span style={GM}>03</span></span>}
-                          <span className="block text-[13px] text-black/60">{d.rule}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+            <div key={l.name} className="grid max-w-[640px] grid-cols-[104px_1fr] gap-x-4">
+              <div aria-hidden className="motion-reduce:!transition-none" style={{ backgroundImage: `radial-gradient(circle at center, ${INK} ${r}px, transparent ${r + 0.6}px)`, backgroundSize: `${q}px ${q}px`, backgroundRepeat: 'round', opacity: on ? 1 : 0, transition: `opacity 600ms ease ${z * 160}ms` }} />
+              <div className="pb-7 pt-[3px]">
+                <p>
+                  <span className="mr-3 text-black/60" style={GM}>0{z + 1}</span>
+                  <span className="font-medium">{l.name}</span>
+                </p>
+                <p className="text-[13px] text-black/60">{l.gets}</p>
+                {here.length > 0 && (
+                  <ul className="mt-3 space-y-[7px]">
+                    {here.map((d) => (
+                      <li key={d.name} className="relative">
+                        <span aria-hidden className="absolute left-[-77px] top-[10px] block h-[18px] w-[18px] -translate-y-1/2 rounded-full bg-white" style={{ boxShadow: `inset 0 0 0 2px ${INK}, 0 0 0 3.5px #fff` }} />
+                        {d.name}
+                        {study && <span className="block text-[13px] text-black/60">{d.rule}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           );

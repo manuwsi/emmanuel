@@ -169,3 +169,19 @@
   .plateText { font-size: 76px; }
   .plateMark { transform: scale(1.7); }
 }
+
+/* the short case: every screen of the glass once, a word per moment; the five iPhone screens in one row */
+.set { display: grid; gap: 30px; }
+.setRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.setGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.setGrid > * { grid-column: auto; max-width: none; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.app > figure { margin: 0; }
+@media (min-width: 1024px) {
+  .set { gap: 6svh; }
+  .setRow { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .setRow > p { grid-column: span 2; }
+  .setGrid { grid-column: 3 / span 10; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .app { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .app > figure { max-width: calc((100svh - 26svh) * 0.462); }
+}

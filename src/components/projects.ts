@@ -26,7 +26,7 @@ const same = (s: string) => ({ fr: s, en: s });
 export const projects: Project[] = [
   {
     title: same('Proxy'),
-    subtitle: { fr: '2026 — Agent IA personnel', en: '2026 — Personal AI agent' },
+    subtitle: { fr: 'Agent IA personnel, 2026', en: 'Personal AI agent, 2026' },
     image: '/proxy/cover-photo-v3.jpg',
     size: [1667, 1250],
     hover: '/proxy/cover-photo-hover-v3.jpg',
@@ -35,7 +35,7 @@ export const projects: Project[] = [
   },
   {
     title: same('MUÉ'),
-    subtitle: { fr: '2026 — Robot de terrain et logiciel de mission', en: '2026 — Field robot and mission software' },
+    subtitle: { fr: 'Robot de terrain et logiciel de mission, 2026', en: 'Field robot and mission software, 2026' },
     image: '/mue/cover-v3.jpg',
     size: [2400, 1600],
     link: '/mue',
@@ -43,7 +43,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Erg'),
-    subtitle: { fr: '2026 — Objet connecté et iOS', en: '2026 — Wearable and iOS' },
+    subtitle: { fr: 'Objet connecté et iOS, 2026', en: 'Wearable and iOS, 2026' },
     image: '/erg/cover.jpg',
     size: [1667, 1250],
     hover: '/erg/cover-hover.jpg',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Foil'),
-    subtitle: { fr: '2026 — Collection de cartes, iOS', en: '2026 — Card collection, iOS' },
+    subtitle: { fr: 'Collection de cartes, iOS, 2026', en: 'Card collection, iOS, 2026' },
     image: '/foil/cover-v2.jpg',
     size: [1667, 1250],
     hover: '/foil/cover-hover-v2.jpg',
@@ -61,7 +61,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Colosse'),
-    subtitle: { fr: '2026 — Cockpit de tunnelier', en: '2026 — Tunnel boring machine cockpit' },
+    subtitle: { fr: 'Cockpit de tunnelier, 2026', en: 'Tunnel boring machine cockpit, 2026' },
     image: '/colosse/cover-v3.jpg',
     size: [1667, 1250],
     hover: '/colosse/cover.jpg',
@@ -70,7 +70,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Soutrame'),
-    subtitle: { fr: '2026 — E-commerce', en: '2026 — E-commerce' },
+    subtitle: { fr: 'E-commerce, 2026', en: 'E-commerce, 2026' },
     image: '/soutrame-case/cover-v2.jpg',
     size: [1667, 1250],
     hover: '/soutrame-case/cover-hover.jpg',
@@ -80,7 +80,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Shu Uemura AI:tutor'),
-    subtitle: { fr: '2025 — Coach beauté IA, OKCC', en: '2025 — AI beauty tutor, OKCC' },
+    subtitle: { fr: 'Coach beauté IA, OKCC, 2025', en: 'AI beauty tutor, OKCC, 2025' },
     image: '/shu-cover-v7.jpg',
     size: [1667, 1250],
     link: '/shu-uemura',
@@ -88,7 +88,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Hennessy X.O Second Skin'),
-    subtitle: { fr: '2025 — UI et 3D, OKCC', en: '2025 — UI and 3D, OKCC' },
+    subtitle: { fr: 'UI et 3D, OKCC, 2025', en: 'UI and 3D, OKCC, 2025' },
     image: '/hennessy.webp',
     size: [3000, 1688],
     link: '/hennessy',
@@ -96,7 +96,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Dailies'),
-    subtitle: { fr: '2026 — Production vidéo IA', en: '2026 — AI video production' },
+    subtitle: { fr: 'Production vidéo IA, 2026', en: 'AI video production, 2026' },
     image: '/dailies/cover-v2.jpg',
     size: [1920, 1080],
     hover: '/dailies/cover-hover.jpg',
@@ -105,7 +105,7 @@ export const projects: Project[] = [
   },
   {
     title: same('PAUSE'),
-    subtitle: { fr: '2026 — Accueil console pour Steam', en: '2026 — Console home for Steam' },
+    subtitle: { fr: 'Accueil console pour Steam, 2026', en: 'Console home for Steam, 2026' },
     image: '/pause/cover.jpg',
     size: [1667, 1250],
     hover: '/pause/cover-hover.jpg',
@@ -114,7 +114,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Serena'),
-    subtitle: { fr: '2025 — Recherche et UI', en: '2025 — Research and UI' },
+    subtitle: { fr: 'Recherche et UI, 2025', en: 'Research and UI, 2025' },
     image: '/serena-cover-v7.jpg',
     size: [1667, 1250],
     link: '/serena',
@@ -123,7 +123,7 @@ export const projects: Project[] = [
   },
   {
     title: same('HIGAN'),
-    subtitle: { fr: '2026 — Flacon, 3D', en: '2026 — Bottle, 3D' },
+    subtitle: { fr: 'Flacon, 3D, 2026', en: 'Bottle, 3D, 2026' },
     image: '/higan/silhouette.jpg',
     size: [1797, 2248],
     link: '/higan',
@@ -131,7 +131,7 @@ export const projects: Project[] = [
   },
   {
     title: same('Post Archive Faction'),
-    subtitle: { fr: '2025 — Direction créative', en: '2025 — Creative direction' },
+    subtitle: { fr: 'Direction créative, 2025', en: 'Creative direction, 2025' },
     image: '/paf-cover-v2.jpg',
     size: [1667, 1250],
     link: '/post-archive-faction',
@@ -140,7 +140,7 @@ export const projects: Project[] = [
   },
   {
     title: { fr: 'Recherche visuelle IA', en: 'AI Visual Research' },
-    subtitle: { fr: '2025 — Motion IA', en: '2025 — AI motion' },
+    subtitle: { fr: 'Motion IA, 2025', en: 'AI motion, 2025' },
     image: '/f1-cover.webp',
     size: [1800, 1008],
     link: '/ai-research',

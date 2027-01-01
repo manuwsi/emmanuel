@@ -197,7 +197,7 @@ function IndexView() {
             >
               <span className="tabular-nums text-black/55">{String(i + 1).padStart(2, '0')}</span>
               <span className="font-medium">{t(proj.title.fr, proj.title.en)}</span>
-              <span className="text-right text-black/55">{t(proj.subtitle.fr, proj.subtitle.en).replace(/^\d{4} — /, '')}</span>
+              <span className="text-right text-black/55">{t(proj.subtitle.fr, proj.subtitle.en).replace(/, \d{4}$/, '')}</span>
             </Link>
           );
         })}

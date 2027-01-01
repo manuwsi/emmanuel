@@ -28,8 +28,8 @@ const VISUALS: [string, string, number, number, string, string][] = [
   ['/mue', '/mue/cover-v3.jpg', 2400, 1600, '50% 45%', '100% 50%'],
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586, '50% 50%', '38% 50%'],
   ['/foil', '/foil/v3/inspection.jpg', 1920, 2400, '50% 22%', '50% 25%'],
-  ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800, '50% 40%', '46% 50%'],
-  ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800, '50% 12%', '50% 50%'],
+  ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800, '50% 50%', '46% 50%'],
+  ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800, '50% 100%', '50% 50%'],
   ['/hennessy', '/hennessy.webp', 3000, 1688, '50% 50%', '42% 50%'],
   ['/dailies', '/dailies/cover-v2.jpg', 1920, 1080, '50% 50%', '50% 50%'],
   ['/pause', '/pause/opening-poster.jpg', 2560, 1440, '50% 50%', '0% 50%'],
@@ -37,11 +37,13 @@ const VISUALS: [string, string, number, number, string, string][] = [
 ];
 // la règle se lit en trois groupes : 5 études, 4 autres projets, 1 exploration
 const GROUP_START = [0, 5, 9];
-// Au bureau, une image sur fond blanc pur peut être montrée entière dans le cadre plutôt que recadrée : son fond se confond
-// avec la page, et le sujet n'est pas coupé. La valeur est son agrandissement par rapport à « entière », ancré sur le point
-// de recadrage (ici le bas : les bras sortent du cadre comme ils sortent de la photo).
-const WHOLE: Record<string, number> = { '/proxy': 1.06 };
-const whole = (it: Item, mobile: boolean) => (!mobile && WHOLE[it.link]) || 0;
+// Au bureau, une image sur fond uni peut être montrée entière dans le cadre plutôt que recadrée : le cadre prend la couleur
+// de son fond, et le sujet n'est pas coupé. Première valeur : son agrandissement par rapport à « entière », ancré sur le point
+// de recadrage (ici le bas : les bras sortent du cadre comme ils sortent de la photo). Seconde : la couleur de son fond.
+// Colosse n'y est pas : ses bras sortent de la photo par le côté droit, son bord se verrait au milieu du cadre.
+const WHOLE: Record<string, [number, string]> = { '/proxy': [1.06, '#fff'], '/shu-uemura': [1.05, '#fefcff'] };
+const whole = (it: Item, mobile: boolean) => (!mobile && WHOLE[it.link]?.[0]) || 0;
+const ground = (it: Item, mobile: boolean) => (!mobile && WHOLE[it.link]?.[1]) || undefined;
 const fit = (it: Item, mobile: boolean): CSSProperties => {
   const z = whole(it, mobile);
   return z ? { objectFit: 'contain', objectPosition: it.at[0], transform: `scale(${z})`, transformOrigin: it.at[0] } : { objectPosition: it.at[mobile ? 1 : 0] };
@@ -692,8 +694,8 @@ export default function Instrument() {
   const st = S.current;
   const groupName = [t('Sélection', 'Selected work'), t('Autres projets', 'Other projects'), 'Explorations'];
   const h1 = t(['Product Designer', 'à Paris.'], ['Product Designer', 'in Paris.']);
-  const prev = t('Précédemment OKCC, studio créatif — ', 'Previously OKCC, creative studio — ');
-  const avail = t('Disponible — CDI, Paris ou remote', 'Available — full-time, Paris or remote');
+  const prev = t('Précédemment chez OKCC, studio créatif, pour ', 'Previously at OKCC, a creative studio, for ');
+  const avail = t('Disponible en CDI, à Paris ou en remote', 'Available for a full-time role, in Paris or remote');
   const cur = ITEMS[sel];
   const curTitle = t(cur.title.fr, cur.title.en);
 
@@ -725,7 +727,7 @@ export default function Instrument() {
             <ul>
               {ITEMS.map((it) => (
                 <li key={it.link}>
-                  <a href={it.link}>{t(it.title.fr, it.title.en)} — {t(it.sub.fr, it.sub.en)}</a>
+                  <a href={it.link}>{t(it.title.fr, it.title.en)}, {t(it.sub.fr, it.sub.en)}</a>
                 </li>
               ))}
             </ul>
@@ -745,7 +747,7 @@ export default function Instrument() {
 
             {/* les planches : chaque projet une seule fois, à la fois case et image */}
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden', background: whole(it, g.mobile) ? '#fff' : undefined }} aria-hidden>
+              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden', background: ground(it, g.mobile) }} aria-hidden>
                 <div ref={(n) => { inners.current[k] = n; }}>
                   <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} style={fit(it, g.mobile)} />
                   {near.includes(k) && (
@@ -771,7 +773,7 @@ export default function Instrument() {
             ))}
 
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, background: whole(it, g.mobile) ? '#fff' : undefined }} aria-hidden>
+              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, background: ground(it, g.mobile) }} aria-hidden>
                 <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} style={fit(it, g.mobile)} />
               </div>
             ))}
@@ -818,7 +820,7 @@ export default function Instrument() {
                     data-no-transition=""
                     className="acc-slot"
                     aria-current={k === sel ? 'true' : undefined}
-                    aria-label={`${title} — ${t(it.sub.fr, it.sub.en)}`}
+                    aria-label={`${title}, ${t(it.sub.fr, it.sub.en)}`}
                     draggable={false}
                     style={{ left: sl.x - 2, top: sl.y - 6, width: sl.w + 4, height: sl.h + 30, zIndex: 42, touchAction: 'none' }}
                     onFocus={(e) => {

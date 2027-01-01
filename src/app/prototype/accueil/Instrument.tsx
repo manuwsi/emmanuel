@@ -16,26 +16,30 @@ import './accueil.css';
  * celle qui redescend, le titre qui tourne, le compteur, le curseur. Rien n'est animé « à côté ».
  */
 
-type Item = { link: string; src: string; w: number; h: number; title: { fr: string; en: string }; sub: { fr: string; en: string }; group: 0 | 1 | 2 };
+type Item = { link: string; src: string; w: number; h: number; at: [string, string]; title: { fr: string; en: string }; sub: { fr: string; en: string }; group: 0 | 1 | 2 };
 
 // Une création dominante par projet, prise dans ce qui existe déjà (aucun nouveau visuel).
-const VISUALS: [string, string, number, number][] = [
-  ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920],
-  ['/mue', '/mue/cover-v3.jpg', 2400, 1600],
-  ['/erg', '/elan/b/portrait.jpg', 2820, 1586],
-  ['/foil', '/foil/v3/inspection.jpg', 1920, 2400],
-  ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800],
-  ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800],
-  ['/hennessy', '/hennessy.webp', 3000, 1688],
-  ['/dailies', '/dailies/cover-v2.jpg', 1920, 1080],
-  ['/pause', '/pause/opening-poster.jpg', 2560, 1440],
-  ['/higan', '/higan/silhouette.jpg', 1797, 2248],
+// Toutes sont montrées dans le même cadre : large au bureau, carré au téléphone. L'image le remplit ; les deux dernières
+// valeurs disent autour de quel point elle est recadrée (object-position), au bureau puis au téléphone.
+const FRAME_DESK = 16 / 9;
+const FRAME_PHONE = 1;
+const VISUALS: [string, string, number, number, string, string][] = [
+  ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920, '50% 15%', '50% 50%'],
+  ['/mue', '/mue/cover-v3.jpg', 2400, 1600, '50% 45%', '100% 50%'],
+  ['/erg', '/elan/b/portrait.jpg', 2820, 1586, '50% 50%', '38% 50%'],
+  ['/foil', '/foil/v3/inspection.jpg', 1920, 2400, '50% 22%', '50% 25%'],
+  ['/colosse', '/colosse/cover-v3.jpg', 2400, 1800, '50% 40%', '46% 50%'],
+  ['/shu-uemura', '/shu-cover-v7.jpg', 2400, 1800, '50% 12%', '50% 50%'],
+  ['/hennessy', '/hennessy.webp', 3000, 1688, '50% 50%', '42% 50%'],
+  ['/dailies', '/dailies/cover-v2.jpg', 1920, 1080, '50% 50%', '50% 50%'],
+  ['/pause', '/pause/opening-poster.jpg', 2560, 1440, '50% 50%', '0% 50%'],
+  ['/higan', '/higan/silhouette.jpg', 1797, 2248, '50% 33%', '50% 45%'],
 ];
 // la règle se lit en trois groupes : 5 études, 4 autres projets, 1 exploration
 const GROUP_START = [0, 5, 9];
-const ITEMS: Item[] = VISUALS.map(([link, src, w, h], i) => {
+const ITEMS: Item[] = VISUALS.map(([link, src, w, h, desk, phone], i) => {
   const p = projects.find((x) => x.link === link)!;
-  return { link, src, w, h, title: p.title, sub: p.subtitle, group: (i >= GROUP_START[2] ? 2 : i >= GROUP_START[1] ? 1 : 0) as 0 | 1 | 2 };
+  return { link, src, w, h, at: [desk, phone], title: p.title, sub: p.subtitle, group: (i >= GROUP_START[2] ? 2 : i >= GROUP_START[1] ? 1 : 0) as 0 | 1 | 2 };
 });
 const N = ITEMS.length;
 
@@ -83,8 +87,8 @@ function compute(W: number, H: number, dpr: number): Geo {
   const m = mobile ? 8 : 12;
   const gut = 12;
   const colW = (W - 2 * m - 11 * gut) / 12;
-  const AR = ITEMS.map((i) => i.w / i.h);
-  const sumAR = AR.reduce((a, b) => a + b, 0);
+  const FRAME = mobile ? FRAME_PHONE : FRAME_DESK;
+  const sumAR = N * FRAME;
   const gapN = mobile ? 4 : 8;
   const gapG = mobile ? 11 : 28;
   const gaps = (N - 1 - (GROUP_START.length - 1)) * gapN + (GROUP_START.length - 1) * gapG;
@@ -109,14 +113,17 @@ function compute(W: number, H: number, dpr: number): Geo {
     text = { x: m, w: ruleW, top, bottom: null };
     fs = 22;
   }
-  // une image n'est jamais montrée plus grande que ses pixels (écrans 2x au moins)
+  // un seul cadre pour toutes les créations, aussi grand que la scène le permet. La plus petite image ne doit pas y être
+  // agrandie de plus d'un quart au-delà de ses pixels (écrans 2x au moins)
   const cap = Math.max(2, dpr);
+  const room = (Math.min(...ITEMS.map((it) => Math.min(it.w, it.h * FRAME))) / cap) * 1.25;
+  const fw = Math.round(Math.min(stage.w, stage.h * (mobile ? 1 : 0.94) * FRAME, room));
+  const fh = Math.round(fw / FRAME);
   const poses: Rect[] = [];
   const s0: number[] = [];
-  ITEMS.forEach((it) => {
-    const sc = Math.min(stage.w / it.w, (stage.h * (mobile ? 1 : 0.94)) / it.h, 1 / cap);
-    const w = Math.round(it.w * sc);
-    const h = Math.round(it.h * sc);
+  ITEMS.forEach(() => {
+    const w = fw;
+    const h = fh;
     // au bureau l'image pend de la ligne haute, alignée sur le titre de la page ; au téléphone elle se pose juste au-dessus de son nom
     // l'image sélectionnée occupe le centre de la scène, avec de l'air autour
     poses.push({ x: Math.round(stage.x + (stage.w - w) / 2), y: mobile ? stage.y + stage.h - h : Math.round(stage.y + (stage.h - h) / 2), w, h });
@@ -676,7 +683,6 @@ export default function Instrument() {
   const st = S.current;
   const groupName = [t('Sélection', 'Selected work'), t('Autres projets', 'Other projects'), 'Explorations'];
   const h1 = t(['Product Designer', 'à Paris.'], ['Product Designer', 'in Paris.']);
-  const lead = t('Je conçois des produits complexes, de l’agent IA au poste de pilotage d’un tunnelier.', 'I design complex products, from an AI agent to the cockpit of a tunnel boring machine.');
   const prev = t('Précédemment OKCC, studio créatif — ', 'Previously OKCC, creative studio — ');
   const avail = t('Disponible — CDI, Paris ou remote', 'Available — full-time, Paris or remote');
   const cur = ITEMS[sel];
@@ -697,11 +703,10 @@ export default function Instrument() {
             </span>
           </h1>
           <div className="mt-1 text-[13px] leading-[1.38] md:mt-5">
-            <p className="acc-fade hidden font-medium md:block" style={{ ['--i' as string]: 3 }}>{lead}</p>
-            <p className="acc-fade mt-1 hidden text-black/[0.55] md:block" style={{ ['--i' as string]: 4 }}>
+            <p className="acc-fade hidden text-black/[0.55] md:block" style={{ ['--i' as string]: 3 }}>
               {prev}Hennessy, Shu Uemura, Louis Vuitton, L&apos;Oréal, YSL Beauty, HOKA.
             </p>
-            <p className="acc-fade text-black/[0.55] md:mt-4" style={{ ['--i' as string]: 5 }}>{avail}</p>
+            <p className="acc-fade text-black/[0.55] md:mt-4" style={{ ['--i' as string]: 4 }}>{avail}</p>
           </div>
         </div>
 
@@ -733,17 +738,18 @@ export default function Instrument() {
             {ITEMS.map((it, k) => (
               <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden' }} aria-hidden>
                 <div ref={(n) => { inners.current[k] = n; }}>
-                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} />
+                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} style={{ objectPosition: it.at[g.mobile ? 1 : 0] }} />
                   {near.includes(k) && (
                     <Image
                       src={it.src}
                       alt=""
                       width={it.w}
                       height={it.h}
-                      sizes={`${g.poses[k].w}px`}
+                      sizes={`${Math.round(Math.max(g.poses[k].w, (g.poses[k].h * it.w) / it.h))}px`}
                       quality={90}
                       priority={k === st.k0}
                       draggable={false}
+                      style={{ objectPosition: it.at[g.mobile ? 1 : 0] }}
                       data-full=""
                       onLoad={(e) => {
                         e.currentTarget.setAttribute('data-ok', '');
@@ -757,7 +763,7 @@ export default function Instrument() {
 
             {ITEMS.map((it, k) => (
               <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, }} aria-hidden>
-                <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} />
+                <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} style={{ objectPosition: it.at[g.mobile ? 1 : 0] }} />
               </div>
             ))}
 
@@ -908,8 +914,7 @@ export default function Instrument() {
 
       {/* téléphone : la page continue sous l'instrument, rien n'est coupé */}
       <section className="px-2 pb-24 pt-10 text-[14px] leading-[1.5] md:hidden">
-        <p className="font-medium">{lead}</p>
-        <p className="mt-2 text-black/[0.55]">{prev}Hennessy, Shu Uemura, Louis Vuitton, L&apos;Oréal, YSL Beauty, HOKA.</p>
+        <p className="text-black/[0.55]">{prev}Hennessy, Shu Uemura, Louis Vuitton, L&apos;Oréal, YSL Beauty, HOKA.</p>
         <p className="mt-6">
           <a href="mailto:emmanuelijjou@gmail.com" className="underline underline-offset-2">
             emmanuelijjou@gmail.com

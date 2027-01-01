@@ -6,8 +6,8 @@ const description =
 export const metadata: Metadata = {
   title: 'Foil — Concept iOS, collection de cartes',
   description,
-  openGraph: { title: 'Foil — Emmanuel Ijjou', description, url: '/foil', images: [{ url: '/og/foil.jpg', width: 1200, height: 630 }] },
-  twitter: { card: 'summary_large_image', images: ['/og/foil.jpg'] },
+  openGraph: { title: 'Foil — Emmanuel Ijjou', description, url: '/foil', images: [{ url: '/og/foil.jpg?v=2', width: 1200, height: 630 }] },
+  twitter: { card: 'summary_large_image', images: ['/og/foil.jpg?v=2'] },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

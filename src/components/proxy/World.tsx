@@ -400,6 +400,7 @@ export function ProductStage({
 
       {/* what it is, in words, in the margin; next to them, across the rest of the window, the presence and its sentence
           seen from closer. One row, edge to edge, under the screen that sits in the middle */}
+      {(Boolean(children) || tops || closeUp) && (
       <div className="grid grid-cols-1 items-start gap-x-3 gap-y-10 pb-4 pt-12 md:grid-cols-12 md:pt-[13svh]">
         <div className="md:col-span-6 min-[1400px]:col-span-3">{children}</div>
         {/* on a phone the three states are not chosen, they are read: the screen above is Proxy at work; here are the two others,
@@ -438,6 +439,7 @@ export function ProductStage({
         </figure>
 )}
       </div>
+      )}
     </section>
   );
 }

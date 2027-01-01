@@ -436,11 +436,7 @@ function Case() {
               <p>{t('L’interface est sobre, proche d’un outil administratif, parce qu’elle sert à gérer de l’argent et des messages.', 'The interface is plain, close to an administrative tool, because it is used to handle money and messages.')}</p>
               <p>{t('J’ai écarté l’idée d’un personnage : un assistant sympathique pousse à faire confiance trop vite. L’état de Proxy est indiqué par une grille de points, accompagnée d’une phrase qui dit ce qu’il fait.', 'I ruled out a character: a friendly assistant makes people trust it too quickly. Proxy’s state is shown by a grid of dots, with a sentence that says what it is doing.')}</p>
             </Txt>
-            ) : (
-            <Txt>
-              <p className="text-[#0a0a0a]">{t('L’état de Proxy est indiqué par une grille de points et par une phrase qui dit ce qu’il fait.', 'Proxy’s state is shown by a grid of dots and a sentence that says what it is doing.')}</p>
-            </Txt>
-            )}
+            ) : null}
           </ProductStage>
         </div>
       </div>

@@ -630,7 +630,6 @@ function Case() {
         </div>
 )}
 
-{study && (
         <div className={`${G} gap-y-3 pt-24 lg:pt-[16svh]`}>
           <figure className="bg-black lg:col-span-5 lg:self-end">
               <Image src="/elan/b/radio.jpg" alt={t('Radiographie de concept : l’avant-bras plié en position de course, la manchette posée sur les têtes du radius et du cubitus', 'Concept radiograph: the forearm bent in running position, the cuff on the heads of the radius and the ulna')} width={1248} height={832} sizes="(max-width: 1024px) 100vw, 42vw" quality={92} className="block h-auto w-full" />
@@ -639,7 +638,6 @@ function Case() {
               <Image src={t('/elan/b/dune-fr.jpg', '/elan/b/dune-en.jpg')} alt={t('Triptyque : la manchette rendue en 3D avec ses cotes, un avant-bras gauche en mouvement avec la rotation du poignet, une crête de dune dont le vent arrache le sable', 'Triptych: the cuff rendered in 3D with its dimensions, a left forearm in motion with the turn of the wrist, a dune crest with the wind tearing sand off it')} width={1696} height={2120} sizes="(max-width: 768px) 100vw, 32vw" quality={90} className="block h-auto w-full" />
           </figure>
         </div>
-)}
       </Part>
 
       {/* the object alone, in the studio */}
@@ -648,7 +646,6 @@ function Case() {
       </figure>
 
       {/* the finish: bead-blasted titanium, laid in the beads that blast it */}
-{study && (
       <Part chapter={t('La finition', 'The finish')} top="pt-3">
         <div className={`${G} items-end gap-y-6`}>
           <figure className="lg:col-span-8">
@@ -661,7 +658,6 @@ function Case() {
           )}
         </div>
       </Part>
-)}
 
       {/* THE NAME */}
 {study && (

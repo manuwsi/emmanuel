@@ -244,6 +244,8 @@ export function ProductStage({
   note,
   close,
   closeUp = true,
+  deskOnPhone = false,
+  tops = true,
   children,
 }: {
   labels: Record<Shown, string>;
@@ -252,6 +254,10 @@ export function ProductStage({
   close?: ReactNode;
   /** the presence and its sentence shown again from closer, under the screen */
   closeUp?: boolean;
+  /** on a phone: the desktop screen, whole, above the phone screen */
+  deskOnPhone?: boolean;
+  /** on a phone: the top of the two other states under the words */
+  tops?: boolean;
   /** what the product is, in words: placed under the screen, on the left */
   children: ReactNode;
 }) {
@@ -343,6 +349,11 @@ export function ProductStage({
               {pct > 0 && (pct >= 99 ? t('Affiché à taille réelle', 'Shown at full size') : t(`Affiché à ${pct} % de sa taille`, `Shown at ${pct}% of its size`))}
             </span>
           </div>
+          {deskOnPhone && (
+            <div data-live="work" className="mt-3 md:hidden" style={{ boxShadow: EDGE }}>
+              <Proto id={screens.work.id} label={screens.work.label} className="w-full bg-white" />
+            </div>
+          )}
           <div ref={big} className="px-lifted relative mt-3 aspect-[390/844] bg-white md:aspect-[1440/900]">
             {ORDER.map((s) => (
               <div key={s} data-live={s} className={fade(s)} aria-hidden={s !== st}>
@@ -393,6 +404,7 @@ export function ProductStage({
         <div className="md:col-span-6 min-[1400px]:col-span-3">{children}</div>
         {/* on a phone the three states are not chosen, they are read: the screen above is Proxy at work; here are the two others,
             the top of the same phone screen, at its size */}
+{tops && (
         <div className="space-y-10 md:hidden">
           {(['wait', 'stop'] as Shown[]).map((s) => (
             <figure key={s}>
@@ -407,6 +419,7 @@ export function ProductStage({
             </figure>
           ))}
         </div>
+)}
 {closeUp && (
         <figure className="hidden md:col-span-12 md:block md:w-full md:max-w-[960px] min-[1400px]:col-span-9 min-[1400px]:col-start-4 min-[1400px]:max-w-none min-[1400px]:pt-[5px]">
           <div className="relative bg-white" style={{ aspectRatio: '960 / 196', boxShadow: EDGE }}>

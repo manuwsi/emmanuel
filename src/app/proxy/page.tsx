@@ -159,13 +159,23 @@ function Slide({ children, className = '' }: { children: ReactNode; className?: 
 function Phone({ id, label, className = '' }: { id: ScreenId; label: string; className?: string }) {
   const t = useT() as T;
   return (
-    <figure className={`max-lg:mx-auto max-lg:w-[86%] max-lg:max-w-[390px] ${className}`}>
+    <figure className={`max-lg:mx-auto max-lg:max-w-[390px] ${className}`}>
       <a href={SCREEN_HREF[id]} className="group block" aria-label={`${label}. ${t('Ouvrir cet écran dans le prototype', 'Open this screen in the prototype')}`}>
         <div className="px-edge">
           <Proto id={id} label="" className="w-full bg-white" />
         </div>
       </a>
     </figure>
+  );
+}
+
+/** On a phone, a moment's screen on both devices: the desktop screen whole, then the phone screen at its own size. Nothing slides. */
+function Pair({ desk, deskLabel, phone, phoneLabel, className = '' }: { desk: ScreenId; deskLabel: string; phone: ScreenId; phoneLabel: string; className?: string }) {
+  return (
+    <div className={`space-y-3 lg:hidden ${className}`}>
+      <Planche id={desk} label={deskLabel} />
+      <Phone id={phone} label={phoneLabel} />
+    </div>
   );
 }
 
@@ -417,6 +427,8 @@ function Case() {
               },
             }}
             closeUp={study}
+            deskOnPhone={!study}
+            tops={study}
           >
             {study ? (
             <Txt>
@@ -639,7 +651,17 @@ function Case() {
         {/* 10:40, THE REQUEST. A double page: white while everything can be taken back, ink once the money has left. It plays by itself */}
         <section data-chapter={`${during}, ${t('demande de validation', 'approval request')}`} className="pt-10 lg:pt-0">
           {study && <p className={`${FT} px-2 pt-8 text-black/60 md:px-3 lg:hidden`}>{`${during}, ${t('demande de validation', 'approval request')}`}</p>}
-          <Request>{t('Le paiement est la seule étape irréversible.', 'The payment is the only step that cannot be undone.')}</Request>
+          <div className={study ? '' : 'max-lg:hidden'}>
+            <Request>{t('Le paiement est la seule étape irréversible.', 'The payment is the only step that cannot be undone.')}</Request>
+          </div>
+          {!study && (
+            <div className="lg:hidden">
+              <p className={`${SAY} max-w-[21ch] px-2 pb-9`}>{t('Le paiement est la seule étape irréversible.', 'The payment is the only step that cannot be undone.')}</p>
+              <div className="px-band px-2 py-10" style={{ background: PALE }}>
+                <Pair desk="validation" deskLabel={t('La demande de validation, sur ordinateur', 'The approval request, on a computer')} phone="m-demande" phoneLabel={phones[3][1]} />
+              </div>
+            </div>
+          )}
           {study && (
           <Words>
             <Txt className={T7}>
@@ -706,6 +728,7 @@ function Case() {
                 <p className="text-[#0a0a0a]">{t('Un courriel contient une instruction adressée à l’assistant : une injection de prompt. Proxy ne l’exécute pas et met les paiements en pause.', 'An email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and pauses payments.')}</p>
               </Txt>
             )}
+            {!study && <Pair className="max-lg:order-3" desk="arret" deskLabel={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} phone="m-pause" phoneLabel={phones[5][1]} />}
           </Band>
           {study && (
           <Words>
@@ -734,6 +757,7 @@ function Case() {
                   <Planche id="erreur" label={t('Proxy reconnaît une erreur et propose de la réparer', 'Proxy owns a mistake and offers a fix')} />
                 </div>
                 <div className="space-y-6 lg:hidden">
+                  <Planche id="erreur" label={t('Proxy reconnaît une erreur et propose de la réparer', 'Proxy owns a mistake and offers a fix')} />
                   <Region id="erreur" rect={R.errFactsPhone} min={0} edge={false} label={t('Détail : ce qui s’est passé', 'Detail: what happened')} />
                   <Region id="erreur" rect={R.errFix} min={0} max={BIG} edge={false} label={t('Détail : réparer', 'Detail: the fix')} />
                 </div>

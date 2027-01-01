@@ -434,7 +434,32 @@ function Case() {
       </div>
 
       <div className="px-body relative z-10 bg-white">
+        {/* THE SHORT OPENING (gallery). The problem on the left and what Proxy is on the axis, set on one line; the line across the window under them */}
+        {!study && (
+          <Part chapter={t('Résumé', 'Summary')} top="pt-16 lg:pt-[22svh]">
+            <div className={`${G} gap-y-8 px-2 md:px-3`}>
+              <p className={`${SAY} max-w-[21ch] lg:col-span-5`}>{t('La supervision des agents actuels se concentre sur le moment où ils agissent.', 'Supervision of today’s agents focuses on the moment they act.')}</p>
+              <div className="lg:col-span-6 lg:col-start-7">
+                <p className={`${READ} max-w-[48ch]`}>
+                  {t('Proxy est un agent IA personnel qui gère les courriels, l’agenda, les achats et les fichiers. On règle ce qu’il peut faire seul dans chaque domaine, on valide le reste, et chaque action reste annulable dans un journal.', 'Proxy is a personal AI agent that handles email, calendar, purchases and files. You set what it may do alone in each domain, you approve the rest, and every action stays undoable in a log.')}
+                </p>
+                <Txt className="mt-6 lg:mt-[4svh]">
+                  <p>
+                    <a href="/proxy/prototype/index.html" className={LINK}>
+                      {t('Ouvrir le prototype', 'Open the prototype')}
+                    </a>
+                  </p>
+                </Txt>
+              </div>
+            </div>
+            <figure className="px-2 pt-[9svh] max-md:hidden md:px-3">
+              <TrustLine />
+            </figure>
+          </Part>
+        )}
+
         {/* THE ESSENTIALS. One paragraph at reading size on the axis; under it, small, what the case is made of */}
+{study && (
         <Part chapter={t('Résumé', 'Summary')} top="pt-16 lg:pt-[22svh]">
           <div className={`${G} gap-y-8 px-2 md:px-3 lg:gap-y-[6svh]`}>
             <p className={`${READ} max-w-[48ch] lg:col-span-6 lg:col-start-7`}>
@@ -467,8 +492,10 @@ function Case() {
             )}
           </div>
         </Part>
+)}
 
         {/* THE PROBLEM. The sentence on the left, the line across the window, the context under it on the axis: held together */}
+{study && (
         <Part chapter={t('Le problème', 'The problem')}>
           <Say>{t('La supervision des agents actuels se concentre sur le moment où ils agissent.', 'Supervision of today’s agents focuses on the moment they act.')}</Say>
           <figure className={`px-2 md:px-3 ${study ? '' : 'max-md:hidden'}`}>
@@ -485,6 +512,7 @@ function Case() {
           </Words>
           )}
         </Part>
+)}
 
         {/* BEFORE, MONDAY. The whole screen on its band, the same moment on a phone beside it */}
 {study && (
@@ -654,30 +682,29 @@ function Case() {
               </div>
             }
           />
+          {study && (
           <Words>
             <Txt className={T7}>
               <p>{study ? t('Le courriel contient une instruction adressée à l’assistant : c’est une injection de prompt. Proxy ne l’exécute pas et la surligne dans le message.', 'The email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and highlights it in the message.') : t('Un courriel contient une instruction adressée à l’assistant : une injection de prompt. Proxy ne l’exécute pas et met les paiements en pause.', 'An email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and pauses payments.')}</p>
             </Txt>
           </Words>
+          )}
         </section>
 
         {/* 11:17, THE PAUSE. The screen on its band; the hand on the same ground, standing on the band's lower edge */}
-        <Part chapter={`${during}, ${t('injection de prompt', 'prompt injection')}`} top={study ? 'pt-20 lg:pt-[14svh]' : 'pt-10 lg:pt-[14svh]'} quiet={!study}>
+        <Part chapter={`${during}, ${t('injection de prompt', 'prompt injection')}`} top={study ? 'pt-20 lg:pt-[14svh]' : 'pt-0'} quiet={!study}>
           <Band>
-            <figure className={`mix-blend-multiply max-lg:order-1 max-lg:-mx-2 max-lg:-mt-10 lg:col-span-3 lg:col-start-1 lg:-mb-[8svh] ${study ? '' : 'max-lg:hidden'}`}>
-              <Photo src="/proxy/photo-pause-v4.jpg" alt={t('Proxy en pause sur le téléphone, après le courriel suspect', 'Proxy paused on the phone, after the suspicious email')} sizes="(min-width: 1024px) 25vw, 100vw" />
+            <figure className={`mix-blend-multiply max-lg:-mx-2 lg:col-start-1 lg:-mb-[8svh] ${study ? 'max-lg:order-1 max-lg:-mt-10 lg:col-span-3' : 'max-lg:order-2 lg:col-span-4'}`}>
+              <Photo src="/proxy/photo-pause-v4.jpg" alt={t('Proxy en pause sur le téléphone, après le courriel suspect', 'Proxy paused on the phone, after the suspicious email')} sizes="(min-width: 1024px) 34vw, 100vw" />
             </figure>
             {study ? (
               <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
                 <Planche id="arret" label={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} />
               </Slide>
             ) : (
-              <>
-                <div className={`hidden lg:col-span-9 lg:col-start-4 lg:block ${FIT} lg:justify-self-end`}>
-                  <Planche id="arret" label={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} />
-                </div>
-                <Phone id="m-pause" label={phones[5][1]} className="lg:hidden" />
-              </>
+              <Txt className="max-lg:order-1 lg:col-span-3 lg:col-start-7 lg:self-center">
+                <p className="text-[#0a0a0a]">{t('Un courriel contient une instruction adressée à l’assistant : une injection de prompt. Proxy ne l’exécute pas et met les paiements en pause.', 'An email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and pauses payments.')}</p>
+              </Txt>
             )}
           </Band>
           {study && (
@@ -832,24 +859,42 @@ function Case() {
         {/* THE SYSTEM. Six rules, each shown on the real interface from very close, in a row on one band; under it the system
             itself, set on the page: six colours on the same six columns, then type and components on the axis */}
         <Part chapter={t('Le design system', 'The design system')}>
-          <div className="px-band px-2 py-10 md:px-3 lg:py-[8svh]" style={{ background: PALE }}>
-            <SystemCloseUp />
-          </div>
-          <Words>
-            <Txt className={T7}>
-              <p>{t('Les six principes du design system, montrés sur des détails agrandis du prototype.', 'The six principles of the design system, shown on enlarged details of the prototype.')}</p>
-            </Txt>
-          </Words>
-{study && (
-          <div className="px-2 pt-16 md:px-3 lg:pt-[12svh]">
+          {study && (
+            <>
+              <div className="px-band px-2 py-10 md:px-3 lg:py-[8svh]" style={{ background: PALE }}>
+                <SystemCloseUp />
+              </div>
+              <Words>
+                <Txt className={T7}>
+                  <p>{t('Les six principes du design system, montrés sur des détails agrandis du prototype.', 'The six principles of the design system, shown on enlarged details of the prototype.')}</p>
+                </Txt>
+              </Words>
+            </>
+          )}
+          <div className={study ? 'px-2 pt-16 md:px-3 lg:pt-[12svh]' : 'px-2 md:px-3'}>
             <SystemSheet />
           </div>
-)}
         </Part>
 
         {/* STEPPING BACK. Nothing here was tested. What would be, in what order, and what would prove the decisions wrong */}
         <Part chapter={t('Limites et tests à mener', 'Limits and tests to run')}>
-          <Say>{t('Le projet n’a pas été testé. Trois hypothèses sont à vérifier en priorité avec des utilisateurs.', 'The project has not been tested. Three assumptions need to be checked first with users.')}</Say>
+          {study ? (
+            <Say>{t('Le projet n’a pas été testé. Trois hypothèses sont à vérifier en priorité avec des utilisateurs.', 'The project has not been tested. Three assumptions need to be checked first with users.')}</Say>
+          ) : (
+            <div className={`${G} gap-y-8 px-2 pb-20 md:px-3 lg:pb-[9svh]`}>
+              <p className={`${SAY} max-w-[21ch] lg:col-span-5`}>{t('Le projet n’a pas été testé avec des utilisateurs.', 'The project has not been tested with users.')}</p>
+              <Txt className={T7}>
+                <p>{t('Léa, ses clients et les montants sont fictifs. Les photographies, les images générées, les rendus 3D et l’animation de l’eau sont des visuels de concept.', 'Léa, her clients and the amounts are fictional. The photographs, generated images, 3D renders and the water animation are concept visuals.')}</p>
+              </Txt>
+              <Txt className={T10}>
+                <p>
+                  <button type="button" onClick={() => set(true)} className={`${LINK} text-left`}>
+                    {t('Lire l’étude complète, avec le raisonnement et les sources', 'Read the full study, with the reasoning and the sources')}
+                  </button>
+                </p>
+              </Txt>
+            </div>
+          )}
           {study && (
           <div className={`${G} gap-y-5 px-2 md:px-3`}>
             <Txt className={T7}>
@@ -865,15 +910,6 @@ function Case() {
               <p>{t('Ces principes ne dépendent pas d’un modèle d’IA en particulier.', 'These principles do not depend on any particular AI model.')}</p>
             </Txt>
           </div>
-          )}
-          {!study && (
-            <div className={`${FT} px-2 md:px-3`}>
-              {bets.map((x, i) => (
-                <div key={i} className={`${G} py-2 lg:py-[1svh]`}>
-                  <p className="lg:col-span-5 lg:col-start-7">{x.h}</p>
-                </div>
-              ))}
-            </div>
           )}
           {study && (
           <div className={`${FT} px-2 pt-14 md:px-3 lg:pt-[10svh]`}>
@@ -922,20 +958,7 @@ function Case() {
             </Txt>
           </div>
         </Part>
-) : (
-          <div className={`${G} gap-y-5 px-2 pb-20 pt-14 md:px-3 lg:pb-[9svh] lg:pt-[10svh]`}>
-            <Txt className={T7}>
-              <p>{t('Léa, ses clients et les montants sont fictifs. Les photographies, les images générées, les rendus 3D et l’animation de l’eau sont des visuels de concept.', 'Léa, her clients and the amounts are fictional. The photographs, generated images, 3D renders and the water animation are concept visuals.')}</p>
-            </Txt>
-            <Txt className={T10}>
-              <p>
-                <button type="button" onClick={() => set(true)} className={`${LINK} text-left`}>
-                  {t('Lire l’étude complète, avec le raisonnement et les sources', 'Read the full study, with the reasoning and the sources')}
-                </button>
-              </p>
-            </Txt>
-          </div>
-)}
+) : null}
 
         <div data-nav-rest aria-hidden className="h-px" />
         <NextProject path={pathname} whole />

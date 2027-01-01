@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import Header from '@/components/Header';
 import { useT } from '@/components/i18n';
 import { projects } from '@/components/projects';
@@ -24,7 +24,7 @@ type Item = { link: string; src: string; w: number; h: number; at: [string, stri
 const FRAME_DESK = 16 / 9;
 const FRAME_PHONE = 1;
 const VISUALS: [string, string, number, number, string, string][] = [
-  ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920, '50% 15%', '50% 50%'],
+  ['/proxy', '/proxy/photo-laptop-v4.jpg', 2560, 1920, '50% 100%', '50% 50%'],
   ['/mue', '/mue/cover-v3.jpg', 2400, 1600, '50% 45%', '100% 50%'],
   ['/erg', '/elan/b/portrait.jpg', 2820, 1586, '50% 50%', '38% 50%'],
   ['/foil', '/foil/v3/inspection.jpg', 1920, 2400, '50% 22%', '50% 25%'],
@@ -37,6 +37,15 @@ const VISUALS: [string, string, number, number, string, string][] = [
 ];
 // la règle se lit en trois groupes : 5 études, 4 autres projets, 1 exploration
 const GROUP_START = [0, 5, 9];
+// Au bureau, une image sur fond blanc pur peut être montrée entière dans le cadre plutôt que recadrée : son fond se confond
+// avec la page, et le sujet n'est pas coupé. La valeur est son agrandissement par rapport à « entière », ancré sur le point
+// de recadrage (ici le bas : les bras sortent du cadre comme ils sortent de la photo).
+const WHOLE: Record<string, number> = { '/proxy': 1.06 };
+const whole = (it: Item, mobile: boolean) => (!mobile && WHOLE[it.link]) || 0;
+const fit = (it: Item, mobile: boolean): CSSProperties => {
+  const z = whole(it, mobile);
+  return z ? { objectFit: 'contain', objectPosition: it.at[0], transform: `scale(${z})`, transformOrigin: it.at[0] } : { objectPosition: it.at[mobile ? 1 : 0] };
+};
 const ITEMS: Item[] = VISUALS.map(([link, src, w, h, desk, phone], i) => {
   const p = projects.find((x) => x.link === link)!;
   return { link, src, w, h, at: [desk, phone], title: p.title, sub: p.subtitle, group: (i >= GROUP_START[2] ? 2 : i >= GROUP_START[1] ? 1 : 0) as 0 | 1 | 2 };
@@ -113,11 +122,11 @@ function compute(W: number, H: number, dpr: number): Geo {
     text = { x: m, w: ruleW, top, bottom: null };
     fs = 22;
   }
-  // un seul cadre pour toutes les créations, aussi grand que la scène le permet. La plus petite image ne doit pas y être
-  // agrandie de plus d'un quart au-delà de ses pixels (écrans 2x au moins)
-  const cap = Math.max(2, dpr);
-  const room = (Math.min(...ITEMS.map((it) => Math.min(it.w, it.h * FRAME))) / cap) * 1.25;
-  const fw = Math.round(Math.min(stage.w, stage.h * (mobile ? 1 : 0.94) * FRAME, room));
+  // un seul cadre pour toutes les créations, aussi grand que la scène le permet. Seule limite : la plus petite image n'y est
+  // pas agrandie de plus de moitié au-delà de ses pixels, à la densité réelle de l'écran
+  const cap = Math.max(1, dpr);
+  const room = (Math.min(...ITEMS.map((it) => Math.min(it.w, it.h * FRAME))) / cap) * 1.5;
+  const fw = Math.round(Math.min(stage.w, stage.h * FRAME, room));
   const fh = Math.round(fw / FRAME);
   const poses: Rect[] = [];
   const s0: number[] = [];
@@ -736,9 +745,9 @@ export default function Instrument() {
 
             {/* les planches : chaque projet une seule fois, à la fois case et image */}
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden' }} aria-hidden>
+              <div key={it.link} ref={(n) => { plates.current[k] = n; }} className="acc-plate" style={{ width: g.poses[k].w, height: g.poses[k].h, zIndex: 20, visibility: 'hidden', background: whole(it, g.mobile) ? '#fff' : undefined }} aria-hidden>
                 <div ref={(n) => { inners.current[k] = n; }}>
-                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} style={{ objectPosition: it.at[g.mobile ? 1 : 0] }} />
+                  <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} draggable={false} style={fit(it, g.mobile)} />
                   {near.includes(k) && (
                     <Image
                       src={it.src}
@@ -749,7 +758,7 @@ export default function Instrument() {
                       quality={90}
                       priority={k === st.k0}
                       draggable={false}
-                      style={{ objectPosition: it.at[g.mobile ? 1 : 0] }}
+                      style={fit(it, g.mobile)}
                       data-full=""
                       onLoad={(e) => {
                         e.currentTarget.setAttribute('data-ok', '');
@@ -762,8 +771,8 @@ export default function Instrument() {
             ))}
 
             {ITEMS.map((it, k) => (
-              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, }} aria-hidden>
-                <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} style={{ objectPosition: it.at[g.mobile ? 1 : 0] }} />
+              <div key={it.link} ref={(n) => { thumbs.current[k] = n; }} className="acc-thumb" data-in={printed ? '' : undefined} data-done={printed === 2 ? '' : undefined} style={{ width: g.slots[k].w, height: g.slots[k].h, zIndex: 3, opacity: 0, background: whole(it, g.mobile) ? '#fff' : undefined }} aria-hidden>
+                <Image src={it.src} alt="" width={it.w} height={it.h} sizes="96px" quality={75} priority={k < 6} draggable={false} style={fit(it, g.mobile)} />
               </div>
             ))}
 

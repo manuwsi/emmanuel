@@ -24,12 +24,12 @@ const ade = localFont({
 });
 
 const description =
-  'Portfolio d’Emmanuel Ijjou, Product Designer à Paris : recherche utilisateur, UX et UI pour le luxe, la beauté et la tech.';
+  'Portfolio d’Emmanuel Ijjou, Product Designer à Paris. Précédemment chez OKCC pour Hennessy, Shu Uemura, Louis Vuitton et L’Oréal.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ijjouemmanuel.com'),
   title: {
-    default: 'Emmanuel Ijjou — Product Designer',
+    default: 'Emmanuel Ijjou, Product Designer',
     template: '%s — Emmanuel Ijjou',
   },
   description,
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
     locale: 'fr_FR',
     url: '/',
     siteName: 'Emmanuel Ijjou',
-    title: 'Emmanuel Ijjou — Product Designer',
+    title: 'Emmanuel Ijjou, Product Designer',
     description,
     images: [{ url: '/og/site.jpg?v=2', width: 1200, height: 630, alt: 'Emmanuel Ijjou, Product Designer' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Emmanuel Ijjou — Product Designer',
+    title: 'Emmanuel Ijjou, Product Designer',
     description,
     images: ['/og/site.jpg?v=2'],
   },

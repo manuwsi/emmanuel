@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import NextProject from '@/components/dot/NextProject';
 import { FT } from '@/components/project/ProjectPage';
-import { ReadingLine, ReadingProvider, ReadingSwitch, Why } from '@/components/proxy/Reading';
+import { ReadingLine, ReadingProvider, ReadingSwitch, Why, useReading } from '@/components/proxy/Reading';
 import { Colophon, G, Head, Part, READ, Rows, SAY, T10, Txt } from '@/components/case/Grid';
 import Depth from '@/components/colosse/Depth';
 import Wheel from '@/components/colosse/Wheel';
@@ -30,6 +30,17 @@ function Plate({ src, alt, w = 2880, h = 1800, className = '' }: { src: string; 
   return (
     <div className={`bg-[#f1f1ef] p-[4%] lg:p-[4.5%] ${className}`}>
       <Image unoptimized src={src} alt={alt} width={w} height={h} className="block h-auto w-full" />
+    </div>
+  );
+}
+
+/** On a phone: one part of a screen at reading size, under the whole screen. The frame is given in fractions of the screen. */
+function Crop({ src, alt, x, y, w, h, className = '' }: { src: string; alt: string; x: number; y: number; w: number; h: number; className?: string }) {
+  return (
+    <div className={`bg-[#f1f1ef] p-[4%] ${className}`}>
+      <div className="relative overflow-hidden bg-white" style={{ aspectRatio: `${w * 2880} / ${h * 1800}` }}>
+        <Image unoptimized src={src} alt={alt} width={2880} height={1800} className="absolute block h-auto max-w-none" style={{ width: `${100 / w}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} />
+      </div>
     </div>
   );
 }
@@ -97,6 +108,8 @@ export default function Page() {
 
 function Case() {
   const t = useTT();
+  // the gallery is the short case; the study is the same page with everything unfolded
+  const { study, set } = useReading();
 
   const facts = [
     [t('Année', 'Year'), '2026'],
@@ -183,9 +196,10 @@ function Case() {
       <Depth />
 
       {/* the opening: the cutterhead, turning as the page goes down */}
-      <Wheel title={title} />
+      <Wheel title={title} short={!study} />
 
       {/* the thirty-second read, then the product in the hands that hold it */}
+      {study ? (
       <Part chapter={t('L’essentiel', 'The essentials')}>
         <Head
           size={READ}
@@ -220,10 +234,38 @@ function Case() {
           <Image priority unoptimized src="/colosse/v2/tablette-anomalie.jpg" alt={t('Mise en situation : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'In context: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} className="block h-auto w-full lg:max-w-[calc((100svh-16svh-56px)*1.333)]" />
         </figure>
       </Part>
+      ) : (
+      <Part chapter={t('L’essentiel', 'The essentials')}>
+        <div className={`${G} items-start gap-y-8`}>
+          <p className={`${SAY} max-w-[22ch] lg:col-span-5`}>{t('Le pilote d’un tunnelier surveille la pression, le terrain et les bâtiments dans des cases séparées, souvent la nuit.', 'A tunnel boring machine driver watches pressure, ground and buildings in separate boxes, often at night.')}</p>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <p className={`${READ} max-w-[44ch]`}>{t('Colosse dessine le sous-sol comme un plan, avec chaque information à sa place réelle. L’écran montre l’effet de chaque option en surface, et un humain choisit.', 'Colosse draws the ground like an engineering drawing, with every piece of information in its real place. The screen shows the effect of each option at the surface, and a human chooses.')}</p>
+            <div className={`${FT} grid grid-cols-1 gap-x-3 gap-y-5 pt-8 lg:grid-cols-2 lg:pt-[5svh]`}>
+              <dl className="grid max-w-[440px] grid-cols-[92px_minmax(0,1fr)] gap-x-3">
+                {facts.map(([k, v]) => (
+                  <Fragment key={k}>
+                    <dt className="text-black/60">{k}</dt>
+                    <dd>{v}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+              <p>
+                <a href="/colosse/prototype/index.html" className="px-quiet text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+                  {t('Ouvrir le prototype', 'Open the prototype')}
+                </a>
+              </p>
+            </div>
+          </div>
+        </div>
+        <figure className="pt-14 lg:pt-[10svh]">
+          <Image priority unoptimized src="/colosse/v2/tablette-anomalie.jpg" alt={t('Mise en situation : l’écran Anomalie de Colosse sur une tablette de chantier, tenue par des mains gantées', 'In context: the Colosse Anomaly screen on a rugged site tablet, held in gloved hands')} width={2560} height={1920} className="block h-auto w-full lg:max-w-[calc((100svh-16svh-56px)*1.333)]" />
+        </figure>
+      </Part>
+      )}
 
       {/* the scale: a person, a bus, the wheel, the machine */}
       <div className="mt-24 lg:mt-[16svh]">
-        <Scale />
+        <Scale short={!study} />
       </div>
 
       {/* EVERYTHING IS CONNECTED: the stretch at true scale */}
@@ -231,7 +273,7 @@ function Case() {
         <Head
           say={t('Sous terre, tout est lié. Le pilote fait les liens de tête.', 'Underground, everything is connected. The driver makes the links in his head.')}
           a={
-            <>
+            study && <>
               <p>{t('Le tronçon à l’échelle réelle : l’école sur ses pieux, le métro, la nappe, la machine en coupe, et le vide 31,6 m devant la roue.', 'The stretch at true scale: the school on its piles, the metro, the water table, the machine in section, and the void 31.6 m ahead of the wheel.')}</p>
               <Why>
               <p>{t('La pression devant la roue, le sol qui bouge sous un immeuble, l’anneau qu’on pose derrière : le pilote surveille tout en même temps, pendant de longs postes de nuit.', 'The pressure in front of the wheel, the ground moving under a building, the ring being built behind: the driver watches everything at once, through long night shifts.')}</p>
@@ -260,7 +302,7 @@ function Case() {
           {principles.map(([k, v], i) => (
             <div key={k} className={`${G} gap-y-2 ${i ? 'pt-6 lg:pt-[3.4svh]' : ''}`}>
               <p className={`${READ} lg:col-span-6`}>{k}</p>
-              <p className={`${FT} max-w-[440px] text-black/70 [text-wrap:pretty] lg:col-span-3 lg:col-start-7 lg:pr-6`}>{v}</p>
+              {study && <p className={`${FT} max-w-[440px] text-black/70 [text-wrap:pretty] lg:col-span-3 lg:col-start-7 lg:pr-6`}>{v}</p>}
             </div>
           ))}
         </div>
@@ -272,7 +314,7 @@ function Case() {
         </div>
       </Part>
       <div className="mt-14 lg:mt-[10svh]">
-        <Advance light />
+        <Advance light short={!study} />
       </div>
 
       {/* THE PRODUCT: the tablet, and three rules that are not said elsewhere */}
@@ -284,16 +326,17 @@ function Case() {
           <Txt className={T10}>
             <p className="text-[#0a0a0a]">{t('Cinq écrans : Pilotage, Anomalie, Voussoirs, Sous pression, Relève.', 'Five screens: Driving, Anomaly, Segments, Under pressure, Handover.')}</p>
             <p>{t('La plus petite cible fait 52 px : on pilote avec des gants. Une décision s’applique en deux gestes, et rien d’important ne se fait en glissant.', 'The smallest target is 52 px: the machine is driven in gloves. A decision takes two touches, and nothing important is done by dragging.')}</p>
-            <p className="text-black/60">{t('Ce sont des règles de conception : rien n’a été mesuré.', 'These are design rules: nothing has been measured.')}</p>
+            {study && <p className="text-black/60">{t('Ce sont des règles de conception : rien n’a été mesuré.', 'These are design rules: nothing has been measured.')}</p>}
           </Txt>
         </div>
       </Part>
 
       {/* THE ANOMALY: the critical moment */}
-      <Part chapter={t('L’anomalie', 'The anomaly')}>
+      <Part chapter={t('L’anomalie', 'The anomaly')} className={study ? '' : 'lg:hidden'}>
         <div className={`${G} gap-y-10`}>
           <div className="flex flex-col justify-between gap-y-8 lg:col-span-6">
             <p className={`${SAY} max-w-[22ch]`}>{t('La sonde répond comme un vide. Juste au-dessus, une école.', 'The probe reads like a void. Right above it, a school.')}</p>
+            {study && (
             <Txt>
               <p>{t('L’écran propose trois options avec leur effet en surface, le tassement estimé sous l’école. L’ingénieur de quart, qui supervise le pilote, choisit. Son choix est enregistré avec ce qu’il savait à ce moment-là.', 'The screen offers three options with their effect at the surface, the estimated settlement under the school. The shift engineer, who supervises the driver, chooses. The choice is recorded with what he knew at that moment.')}</p>
               <Why>
@@ -304,8 +347,9 @@ function Case() {
                 </p>
               </Why>
             </Txt>
+            )}
           </div>
-          <figure className="max-lg:w-[78%] lg:col-span-4 lg:col-start-7 lg:max-w-[calc((100svh-18svh)*0.6)]">
+          <figure className={`${study ? 'max-lg:w-[78%]' : ''} lg:col-span-4 lg:col-start-7 lg:max-w-[calc((100svh-18svh)*0.6)]`}>
             <div className="bg-[#f1f1ef] p-[7%]">
               <Image src="/colosse/v2/2-anomalie-day-decision.webp" alt={t('La décision : trois options et leur effet sous l’école, deux boutons', 'The decision: three options and their effect under the school, two buttons')} width={740} height={1330} unoptimized className="block h-auto w-full" />
             </div>
@@ -319,7 +363,7 @@ function Case() {
         <Head
           say={t('La machine construit aussi le tunnel. Au matin, la nuit se transmet.', 'The machine also builds the tunnel. In the morning, the night is handed over.')}
           a={
-            <>
+            study && <>
               <p>{t('Chaque événement de la nuit est épinglé là où il s’est passé, sur les anneaux posés. Ce qui change pour le poste du matin est barré puis remplacé, et la relève se signe dans un cartouche, comme un plan.', 'Each event of the night is pinned where it happened, on the rings laid. What changes for the morning shift is crossed out and replaced, and the handover is signed in a title block, like a drawing.')}</p>
               <Why>
               <p>
@@ -332,13 +376,16 @@ function Case() {
         />
         <Named className={`pt-14 lg:pt-[10svh] ${FIT}`} name={t('Relève', 'Handover')} who={t('Pour le poste de nuit et le poste du matin.', 'For the night shift and the morning shift.')}>
           <Plate src="/colosse/v2/3-releve-day.webp" alt={t('Relève : la nuit dessinée le long du tunnel, et le cartouche de relève', 'Handover: the night drawn along the tunnel, and the handover title block')} />
+          {!study && <Crop className="mt-3 lg:hidden" src="/colosse/v2/3-releve-day.webp" alt={t('Détail : le cartouche de relève et sa signature', 'Detail: the handover title block and its signature')} x={0.725} y={0.625} w={0.265} h={0.345} />}
         </Named>
         <div className={`${G} gap-y-10 pt-10 lg:pt-[6svh]`}>
           <Named className="lg:col-span-6" name={t('Voussoirs', 'Segments')} who={t('L’anneau en construction, le voussoir en cours et ses contrôles.', 'The ring being built, the current segment and its checks.')}>
             <Plate src="/colosse/v2/4-voussoirs-day.webp" alt={t('Voussoirs : l’anneau en construction, le voussoir en cours et ses contrôles', 'Segments: the ring being built, the current segment and its checks')} />
+          {!study && <Crop className="mt-3 lg:hidden" src="/colosse/v2/4-voussoirs-day.webp" alt={t('Détail : le voussoir en cours et ses contrôles', 'Detail: the current segment and its checks')} x={0.705} y={0.09} w={0.27} h={0.84} />}
           </Named>
           <Named className="lg:col-span-6" name={t('Sous pression', 'Under pressure')} who={t('Pour le pilote et le chef d’opération hyperbare.', 'For the driver and the hyperbaric operations leader.')}>
             <Plate src="/colosse/v2/5-hyperbare-day.webp" alt={t('Sous pression : la roue bloquée, le profil de pression, l’heure de sortie au plus tard, l’équipe de trois', 'Under pressure: the locked wheel, the pressure profile, the latest exit time, the crew of three')} />
+          {!study && <Crop className="mt-3 lg:hidden" src="/colosse/v2/5-hyperbare-day.webp" alt={t('Détail : l’heure de sortie au plus tard et l’équipe', 'Detail: the latest exit time and the crew')} x={0.705} y={0.09} w={0.27} h={0.84} />}
           </Named>
         </div>
       </Part>
@@ -348,11 +395,13 @@ function Case() {
         <Head
           say={t('La nuit, un écran blanc éblouit. Chaque écran existe aussi en sombre.', 'At night, a white screen dazzles. Every screen also exists in dark.')}
           a={<p>{t('Mêmes repères, mêmes hachures. Seule la ligne du présent passe en jaune-vert, pour rester visible du coin de l’œil.', 'Same landmarks, same hatches. Only the line of the present turns yellow-green, to stay visible out of the corner of the eye.')}</p>}
-          b={<p>{t('Chaque couleur a un seul sens, et tout le produit change de thème sans redessiner un composant.', 'Each colour has one meaning, and the whole product changes theme without redrawing a component.')}</p>}
+          b={study && <p>{t('Chaque couleur a un seul sens, et tout le produit change de thème sans redessiner un composant.', 'Each colour has one meaning, and the whole product changes theme without redrawing a component.')}</p>}
         />
         <figure className="pt-14 lg:pt-[10svh]">
           <Image src="/colosse/v2/tablette-jour-cabine.jpg" alt={t('La même tablette, coupée en deux : l’écran Anomalie de jour à gauche, en mode cabine à droite', 'The same tablet, split in two: the Anomaly screen by day on the left, in cab mode on the right')} width={2688} height={1792} sizes="100vw" quality={90} className="block h-auto w-full lg:max-w-[calc((100svh-16svh-56px)*1.5)]" />
         </figure>
+{study && (
+        <>
         <div className={`pt-14 lg:pt-[10svh] ${FIT}`}>
           <Compare
             pairs={[
@@ -366,6 +415,8 @@ function Case() {
             <ColosseSystem />
           </Why>
         </div>
+        </>
+)}
       </Part>
 
       {/* THE PROTOTYPE */}
@@ -393,6 +444,8 @@ function Case() {
         </div>
       </Part>
 
+      {study ? (
+        <>
       {/* DECISIONS: what was kept, what was rejected, why, and what it costs */}
       <Part chapter={t('Décisions', 'Decisions')}>
         <div className={FT}>
@@ -443,6 +496,26 @@ function Case() {
           [t('Images', 'Images'), <p key="i">{t('Les mises en situation sur tablette sont des photos générées, où l’écran réel de Colosse est incrusté. Le sol de la planche est une image de concept.', 'The tablet scenes are generated photos with the real Colosse screen composited in. The ground of the plate is a concept image.')}</p>],
         ]}
       />
+        </>
+      ) : (
+        <Part chapter={t('La suite', 'What’s next')}>
+          <div className={`${G} items-start gap-y-8`}>
+            <p className={`${SAY} max-w-[22ch] lg:col-span-5`}>{t('Premier test : la relève seule, sur une tablette, sans toucher à la conduite.', 'First test: the handover alone, on a tablet, without touching the driving.')}</p>
+            <Txt className="lg:col-span-3 lg:col-start-7">
+              <p>{t('Rien n’a été mesuré ni testé avec des équipes de chantier.', 'Nothing has been measured or tested with site crews.')}</p>
+              <p>{t('Le tunnelier Ysée, le tronçon, l’école et le vide sont fictifs. Les ordres de grandeur viennent de documents publics ; les écrans, les seuils et le scénario sont des choix de conception.', 'The Ysée machine, the stretch, the school and the void are fictional. The orders of magnitude come from public documents; the screens, thresholds and scenario are design choices.')}</p>
+              <p>{t('Les mises en situation sur tablette sont des photos générées, où l’écran réel de Colosse est incrusté. Le sol de la planche est une image de concept.', 'The tablet scenes are generated photos with the real Colosse screen composited in. The ground of the plate is a concept image.')}</p>
+            </Txt>
+            <Txt className={T10}>
+              <p>
+                <button type="button" onClick={() => set(true)} className="px-quiet text-left text-[#0a0a0a] underline decoration-black/25 underline-offset-[3px] hover:decoration-black">
+                  {t('Lire l’étude complète, avec les décisions et les sources', 'Read the full study, with the decisions and the sources')}
+                </button>
+              </p>
+            </Txt>
+          </div>
+        </Part>
+      )}
 
       <div className="h-24 md:h-[16vh]" />
       <NextProject path="/colosse" whole />

@@ -34,7 +34,8 @@ function wheelDots() {
 }
 const WHEEL = wheelDots();
 
-export default function Scale() {
+/** `short`: the same sequence on a shorter stretch of scroll (the gallery reading of the case). */
+export default function Scale({ short = false }: { short?: boolean }) {
   const t = useTT();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -50,7 +51,7 @@ export default function Scale() {
   const note = t('Dimensions d’un tunnelier du Grand Paris Express (Tiphaine, ligne 15 Ouest). Tout est à la même échelle.', 'Dimensions of a Grand Paris Express TBM (Tiphaine, line 15 West). Everything is drawn to the same scale.');
 
   return (
-    <div ref={ref} className="relative h-[280vh]">
+    <div ref={ref} className={`relative ${short ? 'h-[190vh]' : 'h-[280vh]'}`}>
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
         <div className="absolute left-2 md:left-3 top-16 md:top-20 z-10 text-[14px] leading-[1.6] md:text-[13px]" data-chapter={t('L’échelle', 'The scale')}>
           <div className="text-black/60 lg:hidden">{t('L’échelle', 'The scale')}</div>

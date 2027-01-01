@@ -78,7 +78,7 @@ const Dots = ({ list }: { list: D[] }) => (
   </>
 );
 
-export default function Wheel({ title }: { title?: ReactNode }) {
+export default function Wheel({ title, short = false }: { title?: ReactNode; /** the same turn on a shorter stretch of scroll */ short?: boolean }) {
   const t = useTT();
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
@@ -103,7 +103,7 @@ export default function Wheel({ title }: { title?: ReactNode }) {
   ];
 
   return (
-    <section ref={ref} className="relative h-[170vh] md:h-[210vh]" aria-label={t('Colosse, la roue de coupe du tunnelier', 'Colosse, the cutterhead of the tunnel boring machine')}>
+    <section ref={ref} className={`relative ${short ? 'h-[140vh] md:h-[160vh]' : 'h-[170vh] md:h-[210vh]'}`} aria-label={t('Colosse, la roue de coupe du tunnelier', 'Colosse, the cutterhead of the tunnel boring machine')}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <motion.div
           aria-hidden

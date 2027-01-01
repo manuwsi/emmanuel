@@ -15,7 +15,7 @@ type Live = Window & { setP?: (p: number) => void; play?: () => void };
  * at any size. Three sentences on the left say where one is; the one that is true now is lit.
  * With reduced motion, nothing is held: the screen is shown at the decision, the three sentences all lit.
  */
-export default function Advance({ src = '/colosse/live/avance.html', light = false }: { src?: string; light?: boolean }) {
+export default function Advance({ src = '/colosse/live/avance.html', light = false, short = false }: { src?: string; light?: boolean; /** the same three steps on a shorter stretch of scroll */ short?: boolean }) {
   const t = useTT();
   const root = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export default function Advance({ src = '/colosse/live/avance.html', light = fal
   ];
 
   return (
-    <section ref={root} {...(light ? {} : { 'data-top-dark': '' })} className={`relative ${light ? 'bg-white text-[#0a0a0a]' : '-mx-2 bg-[#141414] text-white md:-mx-3'} ${still ? '' : 'h-[300vh] md:h-[320vh]'}`} aria-label={t('L’écran Pilotage, puis Anomalie', 'The Driving screen, then Anomaly')}>
+    <section ref={root} {...(light ? {} : { 'data-top-dark': '' })} className={`relative ${light ? 'bg-white text-[#0a0a0a]' : '-mx-2 bg-[#141414] text-white md:-mx-3'} ${still ? '' : short ? 'h-[220vh] md:h-[230vh]' : 'h-[300vh] md:h-[320vh]'}`} aria-label={t('L’écran Pilotage, puis Anomalie', 'The Driving screen, then Anomaly')}>
       <div className={`${still ? 'relative' : 'sticky top-0 h-[100svh]'} overflow-hidden`}>
         {!light && <Image src="/colosse/v2/sol.jpg" alt="" aria-hidden fill sizes="100vw" quality={85} className="object-cover" />}
         {!light && <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-black/5" />}

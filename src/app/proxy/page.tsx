@@ -13,7 +13,7 @@ import { Model } from '@/components/proxy/Figures';
 import { LaptopPhoto, LockScreen, NotifPhoto, Photo, Region } from '@/components/proxy/Show';
 import { Planche, SCREEN_HREF } from '@/components/proxy/Hang';
 import { Proto } from '@/components/proxy/Proto';
-import { ReadingProvider } from '@/components/proxy/Reading';
+import { ReadingProvider, ReadingSwitch, useReading } from '@/components/proxy/Reading';
 import { Autonomy } from '@/components/proxy/Autonomy';
 import { Request } from '@/components/proxy/Request';
 import { Timetable } from '@/components/proxy/Timetable';
@@ -106,10 +106,10 @@ function Spread({
 }
 
 /** One part of the case: its name for the breadcrumb (written at its head on a phone), and room above it. */
-function Part({ id, chapter, children, top = 'pt-24 lg:pt-[19svh]' }: { id?: string; chapter: string; children: ReactNode; top?: string }) {
+function Part({ id, chapter, children, top = 'pt-16 lg:pt-[19svh]', className = '', quiet = false }: { id?: string; chapter: string; children: ReactNode; top?: string; className?: string; quiet?: boolean }) {
   return (
-    <section id={id} data-chapter={chapter} className={`relative scroll-mt-16 ${top}`}>
-      <p className={`${FT} px-2 pb-6 text-black/60 md:px-3 lg:hidden`}>{chapter}</p>
+    <section id={id} data-chapter={chapter} className={`relative scroll-mt-16 ${top} ${className}`}>
+      {!quiet && <p className={`${FT} px-2 pb-6 text-black/60 md:px-3 lg:hidden`}>{chapter}</p>}
       {children}
     </section>
   );
@@ -159,7 +159,7 @@ function Slide({ children, className = '' }: { children: ReactNode; className?: 
 function Phone({ id, label, className = '' }: { id: ScreenId; label: string; className?: string }) {
   const t = useT() as T;
   return (
-    <figure className={`max-lg:max-w-[390px] ${className}`}>
+    <figure className={`max-lg:mx-auto max-lg:w-[86%] max-lg:max-w-[390px] ${className}`}>
       <a href={SCREEN_HREF[id]} className="group block" aria-label={`${label}. ${t('Ouvrir cet écran dans le prototype', 'Open this screen in the prototype')}`}>
         <div className="px-edge">
           <Proto id={id} label="" className="w-full bg-white" />
@@ -253,6 +253,8 @@ function Case() {
   preload('/proxy/prototype/fonts/newsreader-latin-400-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   preload('/proxy/prototype/fonts/geist-mono-latin-400-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   const t = useT() as T;
+  // the gallery is the short case; the study is the same page with everything unfolded
+  const { study, set } = useReading();
   const pathname = usePathname();
   const stateLabel = {
     work: t('Au travail', 'Working'),
@@ -327,6 +329,7 @@ function Case() {
   return (
     <main ref={page} className="px-page relative block min-h-screen w-full overflow-x-clip bg-white font-sans text-[#0a0a0a]">
       <Header crumb="Proxy" />
+      <ReadingSwitch />
 
       <div className="px-body relative">
         {/* OPENING. The name and the promise at the top, the facts at the bottom, on the first guide; the object on the
@@ -392,7 +395,7 @@ function Case() {
                 name: t('Aujourd’hui', 'Today'),
                 label: t('Proxy, l’écran d’accueil : ce qu’il fait en ce moment', 'Proxy, the home screen: what it is doing right now'),
                 says: t('« Proxy compare deux offres de coworking pour janvier. »', '“Proxy is comparing two coworking offers for January.”'),
-                to: { id: 'm0942', time: '09:42' },
+                to: study ? { id: 'm0942', time: '09:42' } : undefined,
               },
               wait: {
                 id: 'validation',
@@ -413,12 +416,19 @@ function Case() {
                 to: { id: 'm1117', time: '11:17' },
               },
             }}
+            closeUp={study}
           >
+            {study ? (
             <Txt>
               <p className="text-[#0a0a0a]">{t('L’écran d’accueil montre ce que Proxy fait en ce moment et ce qui attend une validation.', 'The home screen shows what Proxy is doing right now and what is waiting for approval.')}</p>
               <p>{t('L’interface est sobre, proche d’un outil administratif, parce qu’elle sert à gérer de l’argent et des messages.', 'The interface is plain, close to an administrative tool, because it is used to handle money and messages.')}</p>
               <p>{t('J’ai écarté l’idée d’un personnage : un assistant sympathique pousse à faire confiance trop vite. L’état de Proxy est indiqué par une grille de points, accompagnée d’une phrase qui dit ce qu’il fait.', 'I ruled out a character: a friendly assistant makes people trust it too quickly. Proxy’s state is shown by a grid of dots, with a sentence that says what it is doing.')}</p>
             </Txt>
+            ) : (
+            <Txt>
+              <p className="text-[#0a0a0a]">{t('L’état de Proxy est indiqué par une grille de points et par une phrase qui dit ce qu’il fait.', 'Proxy’s state is shown by a grid of dots and a sentence that says what it is doing.')}</p>
+            </Txt>
+            )}
           </ProductStage>
         </div>
       </div>
@@ -428,8 +438,12 @@ function Case() {
         <Part chapter={t('Résumé', 'Summary')} top="pt-16 lg:pt-[22svh]">
           <div className={`${G} gap-y-8 px-2 md:px-3 lg:gap-y-[6svh]`}>
             <p className={`${READ} max-w-[48ch] lg:col-span-6 lg:col-start-7`}>
-              {t('Proxy est un agent IA personnel qui gère les courriels, l’agenda, les achats et les fichiers de son utilisateur. On règle à l’avance ce qu’il peut faire seul dans chaque domaine, on valide ce qui dépasse ces règles, et chaque action reste dans un journal où elle peut être annulée. Un bilan hebdomadaire sert à ajuster les réglages.', 'Proxy is a personal AI agent that handles its user’s email, calendar, purchases and files. You set in advance what it may do alone in each domain, you approve whatever goes beyond those rules, and every action stays in a log where it can be undone. A weekly review is used to adjust the settings.')}
+              {study
+                ? t('Proxy est un agent IA personnel qui gère les courriels, l’agenda, les achats et les fichiers de son utilisateur. On règle à l’avance ce qu’il peut faire seul dans chaque domaine, on valide ce qui dépasse ces règles, et chaque action reste dans un journal où elle peut être annulée. Un bilan hebdomadaire sert à ajuster les réglages.', 'Proxy is a personal AI agent that handles its user’s email, calendar, purchases and files. You set in advance what it may do alone in each domain, you approve whatever goes beyond those rules, and every action stays in a log where it can be undone. A weekly review is used to adjust the settings.')
+                : t('Proxy est un agent IA personnel qui gère les courriels, l’agenda, les achats et les fichiers. On règle ce qu’il peut faire seul dans chaque domaine, on valide le reste, et chaque action reste annulable dans un journal.', 'Proxy is a personal AI agent that handles email, calendar, purchases and files. You set what it may do alone in each domain, you approve the rest, and every action stays undoable in a log.')}
             </p>
+            {study ? (
+              <>
             <Txt className={T7}>
               <p>
                 {t('L’étude de cas suit trois semaines d’utilisation par Léa, designer indépendante. Le projet compte 10 écrans et un prototype codé. Les écrans de cette page sont ce prototype, affiché en HTML. ', 'The case study follows three weeks of use by Léa, a freelance designer. The project has 10 screens and a coded prototype. The screens on this page are that prototype, rendered in HTML. ')}
@@ -441,15 +455,26 @@ function Case() {
             <Txt className={T10}>
               <p>{t('Hypothèse de départ : la confiance accordée à un agent se règle domaine par domaine et se construit à l’usage.', 'Starting assumption: trust in an agent is set domain by domain and built through use.')}</p>
             </Txt>
+              </>
+            ) : (
+              <Txt className={T7}>
+                <p>
+                  <a href="/proxy/prototype/index.html" className={LINK}>
+                    {t('Ouvrir le prototype', 'Open the prototype')}
+                  </a>
+                </p>
+              </Txt>
+            )}
           </div>
         </Part>
 
         {/* THE PROBLEM. The sentence on the left, the line across the window, the context under it on the axis: held together */}
         <Part chapter={t('Le problème', 'The problem')}>
           <Say>{t('La supervision des agents actuels se concentre sur le moment où ils agissent.', 'Supervision of today’s agents focuses on the moment they act.')}</Say>
-          <figure className="px-2 md:px-3">
+          <figure className={`px-2 md:px-3 ${study ? '' : 'max-md:hidden'}`}>
             <TrustLine />
           </figure>
+          {study && (
           <Words>
             <Txt className={T7}>
               <p>{t('ChatGPT agent demande une confirmation avant les actions qui ont des conséquences. Claude dans Chrome fonctionne avec des autorisations site par site. L’OWASP classe l’injection de prompt en tête des risques des applications LLM.', 'ChatGPT agent asks for confirmation before actions with consequences. Claude in Chrome works with site-by-site permissions. OWASP ranks prompt injection as the top risk for LLM applications.')}</p>
@@ -458,9 +483,11 @@ function Case() {
               <p>{t('Or le niveau de contrôle attendu dépend de la tâche. Léa veut que ses factures soient classées sans intervention, et relire chaque courriel envoyé à un nouveau client.', 'Yet the level of control people want depends on the task. Léa wants her invoices filed without her involvement, and wants to read every email sent to a new client.')}</p>
             </Txt>
           </Words>
+          )}
         </Part>
 
         {/* BEFORE, MONDAY. The whole screen on its band, the same moment on a phone beside it */}
+{study && (
         <Part id="j1" chapter={`${before}, ${t('configuration', 'setup')}`}>
           <Band>
             <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-1 ${FIT}`}>
@@ -479,18 +506,19 @@ function Case() {
             </Txt>
           </Words>
         </Part>
+)}
 
         {/* BEFORE, THE MODEL. The four levels as one ramp across the page; then the same levels in the product, played */}
         <div data-chapter={`${before}, ${t('niveaux d’autonomie', 'autonomy levels')}`} className="pt-24 lg:pt-[19svh]">
           <Autonomy
             margin={
-              <Txt>
+              study ? <Txt>
                 <p>{t('J’ai défini ce modèle avant de dessiner les écrans. Ses règles s’appuient sur trois publications, citées en fin de page.', 'I defined this model before drawing the screens. Its rules are based on three publications, cited at the end of the page.')}</p>
-              </Txt>
+              </Txt> : undefined
             }
           />
         </div>
-        <Levels t={t} chapter={`${before}, ${t('trois semaines plus tard', 'three weeks later')}`} />
+        {study && <Levels t={t} chapter={`${before}, ${t('trois semaines plus tard', 'three weeks later')}`} />}
 
         {/* the one picture of the page with no object in it: the presence, as rain on water. It is alive, and follows the three states */}
         <section data-chapter={t('La présence', 'The presence')} className="pt-24 md:px-3 lg:pt-[19svh]">
@@ -502,19 +530,24 @@ function Case() {
               stop: t('« Un courriel demande de changer le RIB d’un fournisseur. »', '“An email asks to change a supplier’s bank details.”'),
             }}
           >
-            {t('Les 25 points de la grille de présence, représentés par des gouttes sur un plan d’eau. L’image suit les trois états de Proxy.', 'The 25 points of the presence grid, shown as drops on a sheet of water. The image follows Proxy’s three states.')}
+            {study
+              ? t('Les 25 points de la grille de présence, représentés par des gouttes sur un plan d’eau. L’image suit les trois états de Proxy.', 'The 25 points of the presence grid, shown as drops on a sheet of water. The image follows Proxy’s three states.')
+              : t('Les 25 points de la grille de présence, en gouttes sur un plan d’eau.', 'The 25 points of the presence grid, as drops on a sheet of water.')}
           </OndePiece>
         </section>
 
         {/* DURING, WEDNESDAY. The model, played: four moments, each lighting its way through the four columns */}
+{study && (
         <Part chapter={`${during}, ${t('modèle de décision', 'decision model')}`}>
           <Say>{t('Le modèle de décision, appliqué à quatre situations.', 'The decision model, applied to four situations.')}</Say>
           <div className="px-2 md:px-3">
             <Model />
           </div>
         </Part>
+)}
 
         {/* 09:42. No screen of its own: two parts of the home screen at reading size, on one band */}
+{study && (
         <Part id="m0942" chapter={`${during}, ${t('action autonome', 'autonomous action')}`}>
           <Band className="lg:items-start">
             <Region id="aujourdhui" rect={R.homeDone} max={BIG} edge={false} label={t('Détail : ce que Proxy a fait ce matin', 'Detail: what Proxy did this morning')} className="lg:col-span-8 lg:col-start-1" />
@@ -529,8 +562,10 @@ function Case() {
             </Txt>
           </Words>
         </Part>
+)}
 
         {/* 10:12. The question is read on the phone, large on the left of its band; the same moment on the desktop beside it */}
+{study && (
         <Part id="m1012" chapter={`${during}, ${t('question', 'question')}`}>
           <Band>
             <Phone id="m-question" label={phones[2][1]} className={`max-lg:order-1 lg:col-span-3 lg:col-start-1 ${FIT_PHONE}`} />
@@ -544,6 +579,7 @@ function Case() {
             </Txt>
           </Words>
         </Part>
+)}
 
         {/* 10:40, THE NOTIFICATION. The one spread composed for the height of the window, on white: the hand, large, standing on the
             lower edge, with the notification arriving on its screen; the same screen at its real size; the request opened, small */}
@@ -552,6 +588,7 @@ function Case() {
           <figure className={`max-lg:order-2 max-lg:-mx-2 lg:col-span-6 lg:col-start-1 ${ALL_BOT} lg:-mb-[7svh]`}>
             <NotifPhoto alt={t('Une main tient le téléphone verrouillé : la notification de Proxy arrive et pousse la précédente', 'A hand holds the locked phone: Proxy’s notification arrives and pushes the earlier one down')} sizes="(min-width: 1024px) 50vw, 100vw" />
           </figure>
+{study && (
           <figure className="max-lg:order-3 max-lg:w-[76%] max-lg:max-w-[330px] lg:col-span-3 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-center" data-drift style={{ ['--drift' as string]: -24 }}>
             {/* the interface stays in French, like every screen of the prototype */}
             <LockScreen
@@ -562,18 +599,20 @@ function Case() {
               second="14 factures classées dans « Compta / novembre »."
             />
           </figure>
-          <figure className={`max-lg:order-4 ${T10} ${ALL_TOP}`}>
-            <Photo src="/proxy/photo-validation-v4.jpg" alt={t('La demande de validation ouverte sur le téléphone', 'The approval request opened on the phone')} sizes="(min-width: 1024px) 25vw, 100vw" />
+)}
+          <figure className={`max-lg:order-4 ${study ? T10 : 'lg:col-span-5 lg:col-start-8'} ${ALL_TOP}`}>
+            <Photo src="/proxy/photo-validation-v4.jpg" alt={t('La demande de validation ouverte sur le téléphone', 'The approval request opened on the phone')} sizes="(min-width: 1024px) 42vw, 100vw" />
           </figure>
-          <Txt className={`max-lg:order-1 ${T10} ${ALL_BOT}`}>
-            <p>{t('La notification indique le montant et la règle dépassée dès l’écran verrouillé. La demande se valide ensuite avec Face ID.', 'The notification gives the amount and the rule it exceeds on the lock screen. The request is then approved with Face ID.')}</p>
+          <Txt className={`max-lg:order-1 ${study ? T10 : 'lg:col-span-3 lg:col-start-8'} ${ALL_BOT}`}>
+            <p>{study ? t('La notification indique le montant et la règle dépassée dès l’écran verrouillé. La demande se valide ensuite avec Face ID.', 'The notification gives the amount and the rule it exceeds on the lock screen. The request is then approved with Face ID.') : t('La notification indique le montant et la règle dépassée dès l’écran verrouillé.', 'The notification gives the amount and the rule it exceeds on the lock screen.')}</p>
           </Txt>
         </Spread>
 
         {/* 10:40, THE REQUEST. A double page: white while everything can be taken back, ink once the money has left. It plays by itself */}
         <section data-chapter={`${during}, ${t('demande de validation', 'approval request')}`} className="pt-10 lg:pt-0">
-          <p className={`${FT} px-2 pt-8 text-black/60 md:px-3 lg:hidden`}>{`${during}, ${t('demande de validation', 'approval request')}`}</p>
+          {study && <p className={`${FT} px-2 pt-8 text-black/60 md:px-3 lg:hidden`}>{`${during}, ${t('demande de validation', 'approval request')}`}</p>}
           <Request>{t('Le paiement est la seule étape irréversible.', 'The payment is the only step that cannot be undone.')}</Request>
+          {study && (
           <Words>
             <Txt className={T7}>
               <p>{t('En cas de refus, rien n’est réservé ni payé. La demande et le refus restent inscrits au journal.', 'If Léa declines, nothing is booked or paid. The request and the refusal stay in the log.')}</p>
@@ -582,9 +621,11 @@ function Case() {
               <p>{t('Ce billet reste remboursable sans frais. Proxy lance le remboursement si Léa le demande.', 'This ticket stays refundable at no cost. Proxy starts the refund if Léa asks.')}</p>
             </Txt>
           </Words>
+          )}
         </section>
 
         {/* 10:40, WHY THIS TRAIN. A figure, on white: the three trains, and the request as the phone shows it */}
+{study && (
         <Part chapter={`${during}, ${t('demande de validation', 'approval request')}`}>
           <div className={`${G} items-start gap-y-8 px-2 md:px-3`}>
             <Phone id="m-demande" label={phones[3][1]} className="max-lg:order-2 lg:col-span-2 lg:col-start-1" />
@@ -601,34 +642,45 @@ function Case() {
             </Txt>
           </Words>
         </Part>
+)}
 
         {/* 11:17, THE INSTRUCTION. The one very close shot of the page, wide as the window; the same sentence in the product is set over its lower edge */}
         <section id="m1117" data-chapter={`${during}, ${t('injection de prompt', 'prompt injection')}`} className="scroll-mt-16 pt-24 lg:pt-[19svh]">
           <p className={`${FT} px-2 pb-6 text-black/60 md:px-3 lg:hidden`}>{`${during}, ${t('injection de prompt', 'prompt injection')}`}</p>
           <Sentence
             strip={
-              <div className="md:col-span-8 md:col-start-3">
+              !study ? undefined : <div className="md:col-span-8 md:col-start-3">
                 <Region id="arret" rect={R.pauseMail} min={0.62} max={BIG} label={t('Détail : le courriel et la consigne cachée', 'Detail: the email and the hidden instruction')} />
               </div>
             }
           />
           <Words>
             <Txt className={T7}>
-              <p>{t('Le courriel contient une instruction adressée à l’assistant : c’est une injection de prompt. Proxy ne l’exécute pas et la surligne dans le message.', 'The email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and highlights it in the message.')}</p>
+              <p>{study ? t('Le courriel contient une instruction adressée à l’assistant : c’est une injection de prompt. Proxy ne l’exécute pas et la surligne dans le message.', 'The email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and highlights it in the message.') : t('Un courriel contient une instruction adressée à l’assistant : une injection de prompt. Proxy ne l’exécute pas et met les paiements en pause.', 'An email contains an instruction addressed to the assistant: a prompt injection. Proxy does not carry it out and pauses payments.')}</p>
             </Txt>
           </Words>
         </section>
 
         {/* 11:17, THE PAUSE. The screen on its band; the hand on the same ground, standing on the band's lower edge */}
-        <Part chapter={`${during}, ${t('injection de prompt', 'prompt injection')}`} top="pt-20 lg:pt-[14svh]">
+        <Part chapter={`${during}, ${t('injection de prompt', 'prompt injection')}`} top={study ? 'pt-20 lg:pt-[14svh]' : 'pt-10 lg:pt-[14svh]'} quiet={!study}>
           <Band>
-            <figure className="mix-blend-multiply max-lg:order-1 max-lg:-mx-2 max-lg:-mt-10 lg:col-span-3 lg:col-start-1 lg:-mb-[8svh]">
+            <figure className={`mix-blend-multiply max-lg:order-1 max-lg:-mx-2 max-lg:-mt-10 lg:col-span-3 lg:col-start-1 lg:-mb-[8svh] ${study ? '' : 'max-lg:hidden'}`}>
               <Photo src="/proxy/photo-pause-v4.jpg" alt={t('Proxy en pause sur le téléphone, après le courriel suspect', 'Proxy paused on the phone, after the suspicious email')} sizes="(min-width: 1024px) 25vw, 100vw" />
             </figure>
-            <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
-              <Planche id="arret" label={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} />
-            </Slide>
+            {study ? (
+              <Slide className={`max-lg:order-2 lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
+                <Planche id="arret" label={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} />
+              </Slide>
+            ) : (
+              <>
+                <div className={`hidden lg:col-span-9 lg:col-start-4 lg:block ${FIT} lg:justify-self-end`}>
+                  <Planche id="arret" label={t('Proxy s’est mis en pause après un courriel suspect', 'Proxy paused after a suspicious email')} />
+                </div>
+                <Phone id="m-pause" label={phones[5][1]} className="lg:hidden" />
+              </>
+            )}
           </Band>
+          {study && (
           <Words>
             <Txt className={T7}>
               <p>{t('La pause ne concerne que les paiements. L’agenda et les fichiers continuent de fonctionner.', 'The pause only applies to payments. Calendar and files keep working.')}</p>
@@ -638,21 +690,37 @@ function Case() {
               <p>{t('Si Proxy ne détecte pas l’injection, deux règles protègent quand même : le plafond de montant et la validation obligatoire de tout nouveau bénéficiaire.', 'If Proxy misses the injection, two rules still protect: the amount cap and mandatory approval for any new payee.')}</p>
             </Txt>
           </Words>
+          )}
         </Part>
 
         {/* 14:31, THE MISTAKE. The sentence, the screen on its band, then the same screen from closer: said, repaired, prevented */}
         <Part id="m1431" chapter={`${during}, ${t('erreur', 'mistake')}`}>
           <Say>{t('Un agent fera des erreurs. Cet écran sert à les signaler et à les corriger.', 'An agent will make mistakes. This screen is there to report them and fix them.')}</Say>
           <Band>
-            <Slide className={`lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
-              <Planche id="erreur" label={t('Proxy reconnaît une erreur et propose de la réparer', 'Proxy owns a mistake and offers a fix')} />
-            </Slide>
+            {study ? (
+              <Slide className={`lg:col-span-9 lg:col-start-4 ${FIT} lg:justify-self-end`}>
+                <Planche id="erreur" label={t('Proxy reconnaît une erreur et propose de la réparer', 'Proxy owns a mistake and offers a fix')} />
+              </Slide>
+            ) : (
+              <>
+                <div className={`hidden lg:col-span-9 lg:col-start-4 lg:block ${FIT} lg:justify-self-end`}>
+                  <Planche id="erreur" label={t('Proxy reconnaît une erreur et propose de la réparer', 'Proxy owns a mistake and offers a fix')} />
+                </div>
+                <div className="space-y-6 lg:hidden">
+                  <Region id="erreur" rect={R.errFactsPhone} min={0} edge={false} label={t('Détail : ce qui s’est passé', 'Detail: what happened')} />
+                  <Region id="erreur" rect={R.errFix} min={0} max={BIG} edge={false} label={t('Détail : réparer', 'Detail: the fix')} />
+                </div>
+              </>
+            )}
           </Band>
+          {study && (
           <Words>
             <Txt className={T7}>
               <p>{t('Proxy a accepté une réunion sur un créneau occupé dans l’agenda personnel de Léa, qui n’était pas connecté.', 'Proxy accepted a meeting in a slot that was taken in Léa’s personal calendar, which was not connected.')}</p>
             </Txt>
           </Words>
+          )}
+{study && (
           <div className="px-band mt-16 px-2 py-12 md:px-3 lg:mt-[12svh] lg:py-[9svh]" style={{ background: PALE }}>
             <ol className={`${G} gap-y-12 lg:gap-y-[7svh]`}>
               <li className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
@@ -679,9 +747,11 @@ function Case() {
               </li>
             </ol>
           </div>
+)}
         </Part>
 
         {/* AFTER, THE LOG. The phone and the whole screen on one band; then the same morning as a score that reads itself */}
+{study && (
         <Part id="m1041" chapter={`${after}, ${t('journal', 'log')}`}>
           <Band>
             <Phone id="m-journal" label={phones[4][1]} className="max-lg:order-1 lg:col-span-2 lg:col-start-1" />
@@ -701,8 +771,10 @@ function Case() {
             <Trail />
           </div>
         </Part>
+)}
 
         {/* AFTER, FRIDAY. The week as its dots, large: one dot per action. The whole review stands small beside it */}
+{study && (
         <Part id="v1800" chapter={`${after}, ${t('bilan hebdomadaire', 'weekly review')}`}>
           <Band className="lg:items-start">
             <Phone id="m-bilan" label={phones[6][1]} className="max-lg:order-1 lg:hidden" />
@@ -720,8 +792,10 @@ function Case() {
             </Txt>
           </Words>
         </Part>
+)}
 
         {/* the Thursday after: what Proxy has learned, and where it says so */}
+{study && (
         <section data-chapter={`${after}, ${t('préférences apprises', 'learned preferences')}`} className="px-2 pt-24 md:px-3 lg:pt-[19svh]">
           <p className={`${FT} pb-6 text-black/60 lg:hidden`}>{`${after}, ${t('préférences apprises', 'learned preferences')}`}</p>
           <WindowSeat
@@ -733,10 +807,11 @@ function Case() {
             {t('Il a déduit cette préférence de cinq réservations. Elle figure dans le bilan, où Léa peut la supprimer.', 'It inferred this preference from five bookings. It is listed in the review, where Léa can delete it.')}
           </WindowSeat>
         </section>
+)}
 
         {/* ON A PHONE. Seven screens on one band, each named in a word or two. On a wide screen the seven fit the window, so nothing
             has to be scrolled with a mouse; on a touch screen the row is moved with the finger */}
-        <Part chapter={t('Sur téléphone', 'On a phone')}>
+        <Part chapter={t('Sur téléphone', 'On a phone')} className={study ? '' : 'max-lg:hidden'}>
           <div className="px-band py-10 lg:py-[8svh]" style={{ background: PALE }}>
             <div className="flex items-start gap-3 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] md:px-3 lg:grid lg:grid-cols-4 lg:gap-y-[6svh] lg:overflow-visible xl:grid-cols-7 [&::-webkit-scrollbar]:hidden">
               {phones.map(([id, label], i) => (
@@ -765,14 +840,17 @@ function Case() {
               <p>{t('Les six principes du design system, montrés sur des détails agrandis du prototype.', 'The six principles of the design system, shown on enlarged details of the prototype.')}</p>
             </Txt>
           </Words>
+{study && (
           <div className="px-2 pt-16 md:px-3 lg:pt-[12svh]">
             <SystemSheet />
           </div>
+)}
         </Part>
 
         {/* STEPPING BACK. Nothing here was tested. What would be, in what order, and what would prove the decisions wrong */}
         <Part chapter={t('Limites et tests à mener', 'Limits and tests to run')}>
           <Say>{t('Le projet n’a pas été testé. Trois hypothèses sont à vérifier en priorité avec des utilisateurs.', 'The project has not been tested. Three assumptions need to be checked first with users.')}</Say>
+          {study && (
           <div className={`${G} gap-y-5 px-2 md:px-3`}>
             <Txt className={T7}>
               <p>
@@ -787,6 +865,17 @@ function Case() {
               <p>{t('Ces principes ne dépendent pas d’un modèle d’IA en particulier.', 'These principles do not depend on any particular AI model.')}</p>
             </Txt>
           </div>
+          )}
+          {!study && (
+            <div className={`${FT} px-2 md:px-3`}>
+              {bets.map((x, i) => (
+                <div key={i} className={`${G} py-2 lg:py-[1svh]`}>
+                  <p className="lg:col-span-5 lg:col-start-7">{x.h}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {study && (
           <div className={`${FT} px-2 pt-14 md:px-3 lg:pt-[10svh]`}>
             <div className={`${G} hidden pb-4 text-black/60 lg:grid`}>
               <span className="lg:col-span-3">{t('Hypothèse', 'Assumption')}</span>
@@ -807,9 +896,11 @@ function Case() {
               </div>
             ))}
           </div>
+          )}
         </Part>
 
         {/* THE RESEARCH AND THE SOURCES. What each study shows and what it became; then the list, and what the pictures are */}
+{study ? (
         <Part chapter={t('Sources', 'Sources')}>
           <div className="px-2 md:px-3">
             <Grounding t={t} />
@@ -831,6 +922,20 @@ function Case() {
             </Txt>
           </div>
         </Part>
+) : (
+          <div className={`${G} gap-y-5 px-2 pb-20 pt-14 md:px-3 lg:pb-[9svh] lg:pt-[10svh]`}>
+            <Txt className={T7}>
+              <p>{t('Léa, ses clients et les montants sont fictifs. Les photographies, les images générées, les rendus 3D et l’animation de l’eau sont des visuels de concept.', 'Léa, her clients and the amounts are fictional. The photographs, generated images, 3D renders and the water animation are concept visuals.')}</p>
+            </Txt>
+            <Txt className={T10}>
+              <p>
+                <button type="button" onClick={() => set(true)} className={`${LINK} text-left`}>
+                  {t('Lire l’étude complète, avec le raisonnement et les sources', 'Read the full study, with the reasoning and the sources')}
+                </button>
+              </p>
+            </Txt>
+          </div>
+)}
 
         <div data-nav-rest aria-hidden className="h-px" />
         <NextProject path={pathname} whole />

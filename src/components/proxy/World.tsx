@@ -243,12 +243,15 @@ export function ProductStage({
   screens,
   note,
   close,
+  closeUp = true,
   children,
 }: {
   labels: Record<Shown, string>;
   screens: Record<Shown, { id: ScreenId; phone: ScreenId; rect: Rect; name: string; label: string; says: string; to?: { id: string; time: string } }>;
   note?: ReactNode;
   close?: ReactNode;
+  /** the presence and its sentence shown again from closer, under the screen */
+  closeUp?: boolean;
   /** what the product is, in words: placed under the screen, on the left */
   children: ReactNode;
 }) {
@@ -404,6 +407,7 @@ export function ProductStage({
             </figure>
           ))}
         </div>
+{closeUp && (
         <figure className="hidden md:col-span-12 md:block md:w-full md:max-w-[960px] min-[1400px]:col-span-9 min-[1400px]:col-start-4 min-[1400px]:max-w-none min-[1400px]:pt-[5px]">
           <div className="relative bg-white" style={{ aspectRatio: '960 / 196', boxShadow: EDGE }}>
             {ORDER.map((s) => (
@@ -419,6 +423,7 @@ export function ProductStage({
             </figcaption>
           )}
         </figure>
+)}
       </div>
     </section>
   );
